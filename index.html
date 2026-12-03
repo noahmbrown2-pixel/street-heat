@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Street Heat — Car Shootout</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'Segoe UI',Arial,sans-serif}
-canvas{display:block;cursor:none}
+canvas{display:block;cursor:none;touch-action:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -73,6 +74,20 @@ cv.addEventListener('mousedown',e=>{initAudio();if(e.button===0)mL=true;if(e.but
   if(state==='menu'||(state==='over'&&overT>160)){reset();mL=false}});
 addEventListener('mouseup',e=>{if(e.button===0)mL=false;if(e.button===2)mR=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+
+// ---------- touch: left stick = drive, right stick = aim + shoot ----------
+let isTouch=false,touchRocket=null;const sticks={L:null,R:null},STICK_R=60;
+const RB=()=>({x:W-80,y:H-235,r:36}),PB=()=>({x:W/2,y:30,r:22});
+function stickVec(s){if(!s)return null;let dx=s.x-s.ox,dy=s.y-s.oy;const d=Math.hypot(dx,dy);if(d>STICK_R){dx*=STICK_R/d;dy*=STICK_R/d}return{dx,dy,m:Math.min(1,d/STICK_R),a:Math.atan2(dy,dx)}}
+cv.addEventListener('touchstart',e=>{e.preventDefault();isTouch=true;initAudio();
+  if(state==='menu'||(state==='over'&&overT>160)){reset();return}
+  for(const t of e.changedTouches){const x=t.clientX,y=t.clientY,rb=RB(),pb=PB();
+    if(Math.hypot(x-pb.x,y-pb.y)<pb.r+12){if(state==='play')paused=!paused;continue}
+    if(Math.hypot(x-rb.x,y-rb.y)<rb.r+10){touchRocket=t.identifier;continue}
+    const side=x<W/2?'L':'R';if(!sticks[side])sticks[side]={id:t.identifier,ox:x,oy:y,x,y}}},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)for(const k in sticks){const s=sticks[k];if(s&&s.id===t.identifier){s.x=t.clientX;s.y=t.clientY}}},{passive:false});
+function touchEnd(e){e.preventDefault();for(const t of e.changedTouches){for(const k in sticks)if(sticks[k]&&sticks[k].id===t.identifier)sticks[k]=null;if(t.identifier===touchRocket)touchRocket=null}}
+cv.addEventListener('touchend',touchEnd,{passive:false});cv.addEventListener('touchcancel',touchEnd,{passive:false});
 
 // ---------- entities ----------
 const TYPES={
@@ -182,11 +197,15 @@ function spawnEnemy(stars){let type='gang';const r=Math.random();
 // ---------- update ----------
 function update(){time++;
   if(!P.dead){
-    const thr=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),st=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+    let thr=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),st=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+    const L=stickVec(sticks.L),R=stickVec(sticks.R);
+    if(L&&L.m>.15){const diff=angDiff(L.a,P.a);st=clamp(diff*2.5,-1,1);thr=L.m*(Math.abs(diff)>1.2?.6:1)} // car steers toward the stick direction
     drive(P,thr,st,!!keys.Space);
-    P.aim=Math.atan2(my+cam.y-P.y,mx+cam.x-P.x);P.cd--;P.rcd--;if(P.flash>0)P.flash--;if(P.muz>0)P.muz--;
-    if(mL&&P.cd<=0&&P.ammo>0){fire(P,P.aim,16,9,'p',.05);P.cd=6;P.ammo--;sfx('shot',.8)}
-    if((mR||keys.KeyQ)&&P.rcd<=0&&P.rockets>0){fireRocket();P.rcd=45;P.rockets--}
+    const stickFire=R&&R.m>.25;
+    if(stickFire)P.aim=R.a;else if(!isTouch)P.aim=Math.atan2(my+cam.y-P.y,mx+cam.x-P.x);
+    P.cd--;P.rcd--;if(P.flash>0)P.flash--;if(P.muz>0)P.muz--;
+    if((mL||stickFire)&&P.cd<=0&&P.ammo>0){fire(P,P.aim,16,9,'p',.05);P.cd=6;P.ammo--;sfx('shot',.8)}
+    if((mR||keys.KeyQ||touchRocket!==null)&&P.rcd<=0&&P.rockets>0){fireRocket();P.rcd=45;P.rockets--}
     if(P.hp<P.max*.3&&Math.random()<.3)smoke(P.x,P.y);
     heat+=.00045;
   }else if(state==='play'&&++overT>110){state='over';if(cash>best){best=cash;localStorage.sh_best=best}}
@@ -321,9 +340,11 @@ function render(){
   ctx.restore();
 
   if(state!=='menu')hud();
+  if(state==='play'&&isTouch)touchUI();
   if(state==='menu')menu();
   if(state==='over')overScreen();
-  if(paused&&state==='play')center('PAUSED','Press P to resume');
+  if(paused&&state==='play')center('PAUSED',isTouch?'Tap II to resume':'Press P to resume');
+  if(isTouch)return;
   // crosshair
   ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(mx,my,10,0,TAU);ctx.moveTo(mx-16,my);ctx.lineTo(mx-6,my);ctx.moveTo(mx+6,my);ctx.lineTo(mx+16,my);ctx.moveTo(mx,my-16);ctx.lineTo(mx,my-6);ctx.moveTo(mx,my+6);ctx.lineTo(mx,my+16);ctx.stroke()}
 
@@ -341,12 +362,27 @@ function hud(){
   for(let k=0;k<5;k++)drawStar(W-36-k*34,74,13,k<stars&&!(blink&&k===stars-1));
   if(banner){ctx.textAlign='center';ctx.font='bold 30px Segoe UI';ctx.globalAlpha=Math.min(1,banner.t/30);ctx.fillStyle='#ffd23f';ctx.fillText('★ '.repeat(stars)+banner.s,W/2,90);ctx.globalAlpha=1}
   // minimap
-  const mx0=16,my0=H-MM-16,sc=MM/WORLD;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(mx0-4,my0-4,MM+8,MM+8);ctx.drawImage(mmc,mx0,my0);
+  const mx0=16,my0=isTouch?110:H-MM-16,sc=MM/WORLD;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(mx0-4,my0-4,MM+8,MM+8);ctx.drawImage(mmc,mx0,my0);
   ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1;ctx.strokeRect(mx0+cam.x*sc,my0+cam.y*sc,W*sc,H*sc);
   for(const p of pickups){ctx.fillStyle=PK[p.kind].c;ctx.fillRect(mx0+p.x*sc-1,my0+p.y*sc-1,2,2)}
   for(const e of enemies){ctx.fillStyle=e.type==='gang'?'#b14dff':(frame>>3)%2?'#ff2040':'#2a6bff';ctx.beginPath();ctx.arc(mx0+e.x*sc,my0+e.y*sc,3,0,TAU);ctx.fill()}
   ctx.save();ctx.translate(mx0+P.x*sc,my0+P.y*sc);ctx.rotate(P.a);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,-4);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();ctx.restore();
-  ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.45)';ctx.font='12px Segoe UI';ctx.fillText('P pause · M mute'+(muted?' (muted)':'')+' · R restart',W-16,H-14)}
+  if(!isTouch){ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.45)';ctx.font='12px Segoe UI';ctx.fillText('P pause · M mute'+(muted?' (muted)':'')+' · R restart',W-16,H-14)}}
+
+function touchUI(){ctx.textAlign='center';ctx.textBaseline='middle';
+  const pad=(def,s,label,col)=>{const ox=s?s.ox:def[0],oy=s?s.oy:def[1],v=stickVec(s);
+    ctx.globalAlpha=s?.9:.35;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(ox,oy,STICK_R,0,TAU);ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(ox+(v?v.dx:0),oy+(v?v.dy:0),26,0,TAU);ctx.fill();
+    if(!s){ctx.fillStyle='#fff';ctx.font='bold 13px Segoe UI';ctx.fillText(label,ox,oy+STICK_R+16)}ctx.globalAlpha=1};
+  pad([110,H-120],sticks.L,'DRIVE','#00e5ff');
+  pad([W-110,H-120],sticks.R,'AIM + SHOOT','#ff2e88');
+  // aim marker in front of the car while shooting
+  const R=stickVec(sticks.R);if(R&&R.m>.25&&!P.dead){const ax=P.x-cam.x+Math.cos(P.aim)*120,ay=P.y-cam.y+Math.sin(P.aim)*120;ctx.strokeStyle='#ff2e88';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ax,ay,10,0,TAU);ctx.stroke()}
+  const rb=RB();ctx.globalAlpha=touchRocket!==null?1:.7;ctx.fillStyle='rgba(255,122,41,.35)';ctx.beginPath();ctx.arc(rb.x,rb.y,rb.r,0,TAU);ctx.fill();ctx.strokeStyle='#ff7a29';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='bold 14px Segoe UI';ctx.fillText('ROCKET',rb.x,rb.y-6);ctx.fillText('×'+P.rockets,rb.x,rb.y+12);
+  const pb=PB();ctx.globalAlpha=.75;ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.arc(pb.x,pb.y,pb.r,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(pb.x-7,pb.y-8,5,16);ctx.fillRect(pb.x+2,pb.y-8,5,16);
+  ctx.globalAlpha=1;ctx.textBaseline='alphabetic'}
 
 function center(t,sub){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 64px Segoe UI';ctx.fillStyle='#fff';ctx.fillText(t,W/2,H/2-20);ctx.font='20px Segoe UI';ctx.fillStyle='#ccc';ctx.fillText(sub,W/2,H/2+30);ctx.textBaseline='alphabetic'}
 function menu(){ctx.fillStyle='rgba(5,3,20,.6)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';
@@ -355,13 +391,14 @@ function menu(){ctx.fillStyle='rgba(5,3,20,.6)';ctx.fillRect(0,0,W,H);ctx.textAl
   ctx.font='18px Segoe UI';ctx.fillStyle='#ddd';
   ['W/S or ↑/↓  —  gas / brake / reverse','A/D or ←/→  —  steer     SPACE  —  handbrake drift','MOUSE  —  aim     LEFT CLICK  —  shoot     RIGHT CLICK or Q  —  rocket','Wreck gang cars & cops for cash. Heat rises over time — survive!']
     .forEach((s,k)=>ctx.fillText(s,W/2,H/2-25+k*30));
-  ctx.font='bold 28px Segoe UI';ctx.fillStyle=(frame>>4)%2?'#fff':'#ff2e88';ctx.fillText('CLICK TO START',W/2,H/2+125);
+  ctx.font='bold 28px Segoe UI';ctx.fillStyle=(frame>>4)%2?'#fff':'#ff2e88';ctx.fillText(isTouch?'TAP TO START':'CLICK TO START',W/2,H/2+125);
+  ctx.font='15px Segoe UI';ctx.fillStyle='#9ad';ctx.fillText('Mobile: left thumb = drive joystick, right thumb = aim + shoot joystick',W/2,H/2+95);
   if(best){ctx.font='18px Segoe UI';ctx.fillStyle='#7CFC00';ctx.fillText('BEST: $'+best,W/2,H/2+170)}ctx.textBaseline='alphabetic'}
 function overScreen(){const a=Math.min(1,overT/60);ctx.fillStyle=`rgba(40,0,10,${.55*a})`;ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.font='italic 900 96px Segoe UI';ctx.fillStyle='#ff2e4a';ctx.fillText('TOTALED',W/2,H/2-90);
   ctx.font='bold 26px Segoe UI';ctx.fillStyle='#7CFC00';ctx.fillText('CASH  $'+cash+(cash>=best&&cash>0?'   ★ NEW BEST':''),W/2,H/2-10);
   const s=time/60|0;ctx.fillStyle='#ddd';ctx.font='20px Segoe UI';ctx.fillText(`Kills ${kills}   ·   Survived ${s/60|0}:${String(s%60).padStart(2,'0')}   ·   Heat ${Math.min(5,Math.floor(heat))}★   ·   Best $${best}`,W/2,H/2+30);
-  if(overT>160){ctx.font='bold 24px Segoe UI';ctx.fillStyle=(frame>>4)%2?'#fff':'#ff2e88';ctx.fillText('CLICK or press R to drive again',W/2,H/2+90)}
+  if(overT>160){ctx.font='bold 24px Segoe UI';ctx.fillStyle=(frame>>4)%2?'#fff':'#ff2e88';ctx.fillText(isTouch?'TAP to drive again':'CLICK or press R to drive again',W/2,H/2+90)}
   ctx.globalAlpha=1;ctx.textBaseline='alphabetic'}
 
 // ---------- loop ----------
