@@ -67,6 +67,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;
   if(e.code==='KeyP'&&state==='play')paused=!paused;
   if(e.code==='KeyR'&&state!=='menu')reset();
   if(e.code==='KeyM')muted=!muted;
+  if(e.code==='Digit3'&&state==='menu')location.href='street-heat-3d.html';
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 cv.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
@@ -153,7 +154,9 @@ function fireRocket(){const a=P.aim;bullets.push({x:P.x+Math.cos(a)*26,y:P.y+Mat
 function hurt(c,d){if(c.dead)return;c.hp-=d;c.flash=5;if(c===P)shake=Math.max(shake,4);if(c.hp<=0)kill(c)}
 function explode(x,y,R,dmg){
   const vol=P?clamp(1-Math.hypot(x-P.x,y-P.y)/1100,.1,1):1;sfx('boom',vol);shake=Math.max(shake,16*vol);
-  lights.push({x,y,r:R*2.4,t:14,m:14});
+  lights.push({x,y,r:R*3,t:18,m:18});
+  for(let i=0;i<12;i++){const a=Math.random()*TAU,v=rnd(6,13);part(x,y,Math.cos(a)*v,Math.sin(a)*v,rnd(30,55),'#ff9a3a',rnd(3,5),true,.95)}
+  for(let i=0;i<10;i++){const a=Math.random()*TAU,v=rnd(3,9);part(x,y,Math.cos(a)*v,Math.sin(a)*v,rnd(50,90),'#1c1a18',rnd(3,6),false,.95)}
   for(let i=0;i<34;i++){const a=Math.random()*TAU,v=rnd(1,7);part(x,y,Math.cos(a)*v,Math.sin(a)*v,rnd(18,40),`rgb(255,${rnd(80,220)|0},40)`,rnd(4,9),true,.9,-.05)}
   for(let i=0;i<18;i++){const a=Math.random()*TAU,v=rnd(.5,2.5);part(x,y,Math.cos(a)*v,Math.sin(a)*v,rnd(60,110),'#3d3d42',rnd(8,14),false,.96,.3)}
   for(let i=0;i<10;i++){const a=Math.random()*TAU,v=rnd(4,10);part(x,y,Math.cos(a)*v,Math.sin(a)*v,rnd(25,45),'#222',3,false,.93)}
@@ -190,7 +193,7 @@ function ai(c){const T=TYPES[c.type];c.cd--;if(c.flash>0)c.flash--;if(c.muz>0)c.
     fire(c,Math.atan2(ay-c.y,ax-c.x),13,T.dmg,'e',.09);c.cd=T.fire+(Math.random()*20|0);sfx('shot',.5*clamp(1-d/800,0,1))}
   if(c.hp<c.max*.35&&Math.random()<.3)smoke(c.x,c.y)}
 function spawnEnemy(stars){let type='gang';const r=Math.random();
-  if(stars>=2&&r<.45)type='cop';if(stars>=4&&r<.2)type='swat';if(stars>=5&&r<.35)type='swat';
+  if(stars>=2&&r<.45)type='cop';if(stars>=4&&r<.2)type='swat';if(stars>=5&&r<.35)type='swat';if(stars>=6&&r<.55)type='swat';
   for(let t=0;t<40;t++){const x=Math.floor(Math.random()*(N+1))*BLK+ROAD/2,y=Math.floor(Math.random()*(N+1))*BLK+ROAD/2,d=Math.hypot(x-P.x,y-P.y);
     if(d>700&&d<1300){const e=mkCar(x,y,Math.atan2(P.y-y,P.x-x),type);e.side=Math.random()<.5?-1:1;enemies.push(e);return}}}
 
@@ -211,7 +214,7 @@ function update(){time++;
   }else if(state==='play'&&++overT>110){state='over';if(cash>best){best=cash;localStorage.sh_best=best}}
   else if(state==='over')overT++;
 
-  const stars=Math.min(5,Math.floor(heat));
+  const stars=Math.min(6,Math.floor(heat));
   if(stars>lastStars){banner={s:'HEAT RISING',t:130};lastStars=stars}
   if(!P.dead&&--spawnT<=0&&enemies.length<2+stars*2){spawnT=Math.max(50,200-stars*30);spawnEnemy(stars)}
   for(const e of enemies)if(!e.dead)ai(e);
@@ -358,8 +361,8 @@ function hud(){
   ctx.fillStyle='#bbb';ctx.font='13px Segoe UI';const s=time/60|0;ctx.fillText(`KILLS ${kills}   TIME ${s/60|0}:${String(s%60).padStart(2,'0')}`,28,90);
   // cash + stars
   ctx.textAlign='right';ctx.font='bold 34px Segoe UI';ctx.fillStyle='#000';ctx.fillText('$'+cash,W-18,48);ctx.fillStyle='#7CFC00';ctx.fillText('$'+cash,W-20,46);
-  const stars=Math.min(5,Math.floor(heat)),blink=banner&&(frame>>3)%2;
-  for(let k=0;k<5;k++)drawStar(W-36-k*34,74,13,k<stars&&!(blink&&k===stars-1));
+  const stars=Math.min(6,Math.floor(heat)),blink=banner&&(frame>>3)%2;
+  for(let k=0;k<6;k++)drawStar(W-36-k*34,74,13,k<stars&&!(blink&&k===stars-1));
   if(banner){ctx.textAlign='center';ctx.font='bold 30px Segoe UI';ctx.globalAlpha=Math.min(1,banner.t/30);ctx.fillStyle='#ffd23f';ctx.fillText('★ '.repeat(stars)+banner.s,W/2,90);ctx.globalAlpha=1}
   // minimap
   const mx0=16,my0=isTouch?110:H-MM-16,sc=MM/WORLD;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(mx0-4,my0-4,MM+8,MM+8);ctx.drawImage(mmc,mx0,my0);
@@ -391,13 +394,14 @@ function menu(){ctx.fillStyle='rgba(5,3,20,.6)';ctx.fillRect(0,0,W,H);ctx.textAl
   ctx.font='18px Segoe UI';ctx.fillStyle='#ddd';
   ['W/S or ↑/↓  —  gas / brake / reverse','A/D or ←/→  —  steer     SPACE  —  handbrake drift','MOUSE  —  aim     LEFT CLICK  —  shoot     RIGHT CLICK or Q  —  rocket','Wreck gang cars & cops for cash. Heat rises over time — survive!']
     .forEach((s,k)=>ctx.fillText(s,W/2,H/2-25+k*30));
+  if(!isTouch){ctx.font='bold 17px Segoe UI';ctx.fillStyle='#00e5ff';ctx.fillText('Press 3 for the NEW 3D HIGHWAY CHASE',W/2,H/2+210)}
   ctx.font='bold 28px Segoe UI';ctx.fillStyle=(frame>>4)%2?'#fff':'#ff2e88';ctx.fillText(isTouch?'TAP TO START':'CLICK TO START',W/2,H/2+125);
   ctx.font='15px Segoe UI';ctx.fillStyle='#9ad';ctx.fillText('Mobile: left thumb = drive joystick, right thumb = aim + shoot joystick',W/2,H/2+95);
   if(best){ctx.font='18px Segoe UI';ctx.fillStyle='#7CFC00';ctx.fillText('BEST: $'+best,W/2,H/2+170)}ctx.textBaseline='alphabetic'}
 function overScreen(){const a=Math.min(1,overT/60);ctx.fillStyle=`rgba(40,0,10,${.55*a})`;ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.font='italic 900 96px Segoe UI';ctx.fillStyle='#ff2e4a';ctx.fillText('TOTALED',W/2,H/2-90);
   ctx.font='bold 26px Segoe UI';ctx.fillStyle='#7CFC00';ctx.fillText('CASH  $'+cash+(cash>=best&&cash>0?'   ★ NEW BEST':''),W/2,H/2-10);
-  const s=time/60|0;ctx.fillStyle='#ddd';ctx.font='20px Segoe UI';ctx.fillText(`Kills ${kills}   ·   Survived ${s/60|0}:${String(s%60).padStart(2,'0')}   ·   Heat ${Math.min(5,Math.floor(heat))}★   ·   Best $${best}`,W/2,H/2+30);
+  const s=time/60|0;ctx.fillStyle='#ddd';ctx.font='20px Segoe UI';ctx.fillText(`Kills ${kills}   ·   Survived ${s/60|0}:${String(s%60).padStart(2,'0')}   ·   Heat ${Math.min(6,Math.floor(heat))}★   ·   Best $${best}`,W/2,H/2+30);
   if(overT>160){ctx.font='bold 24px Segoe UI';ctx.fillStyle=(frame>>4)%2?'#fff':'#ff2e88';ctx.fillText(isTouch?'TAP to drive again':'CLICK or press R to drive again',W/2,H/2+90)}
   ctx.globalAlpha=1;ctx.textBaseline='alphabetic'}
 
