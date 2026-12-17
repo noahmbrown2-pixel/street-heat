@@ -75,7 +75,7 @@ body.playing{cursor:none}
   <h2>HIGHWAY CHASE</h2>
   <p><b>W / S</b> gas · brake &nbsp;&nbsp; <b>A / D</b> steer &nbsp;&nbsp; <b>SPACE</b> handbrake drift</p>
   <p><b>MOUSE</b> aim &nbsp;&nbsp; <b>LEFT CLICK</b> shoot &nbsp;&nbsp; <b>RIGHT CLICK / Q</b> rocket &nbsp;&nbsp; <b>C</b> look back</p>
-  <p><b>F</b> get out &amp; fight / steal any car &nbsp;&nbsp; on foot: <b>MOUSE</b> look · <b>LEFT</b> shoot · <b>RIGHT</b> aim · <b>R</b> reload · <b>SHIFT</b> sprint · <b>CTRL</b> crouch</p>
+  <p><b>F</b> get out &amp; fight / steal any car &nbsp;&nbsp; on foot: <b>MOUSE</b> look · <b>LEFT</b> shoot · <b>RIGHT</b> aim · <b>R</b> reload · <b>1/2/3</b> or wheel: pistol / rifle / shotgun · <b>G</b> grenade · <b>SHIFT</b> sprint · <b>CTRL</b> crouch</p>
   <p>How long can you survive the chase? Wreck cops, dodge roadblocks, outrun the helicopters.</p>
   <div class="lv"><span>START AT WANTED LEVEL</span></div>
   <p id="best" style="margin-top:16px;color:#9fe870"></p>
@@ -126,9 +126,13 @@ const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(innerWidt
 // adaptive resolution: keep ~60 fps by scaling the render size
 const PR_MAX=Math.min(devicePixelRatio,1.25);let PR=Math.min(1,PR_MAX),qT=0,qN=0;const PR_MIN=.62;
 composer.setPixelRatio(PR);composer.setSize(innerWidth,innerHeight);
-function adaptQuality(dt){qT+=dt;qN++;if(qT<1.2)return;const fps=qN/qT;qT=0;qN=0;let np=PR;
-  if(fps<52&&PR>PR_MIN)np=Math.max(PR_MIN,PR-(fps<35?.15:.08));else if(fps>59&&PR<PR_MAX)np=Math.min(PR_MAX,PR+.05);
-  if(np!==PR){PR=np;composer.setPixelRatio(PR);composer.setSize(innerWidth,innerHeight);setPx()}}
+let qLast=null,qFloor=0,qHold=0,qSkip=0;
+function adaptQuality(dt){qT+=dt;qN++;if(qT<1.2)return;const fps=qN/qT;qT=0;qN=0;let np=PR;qHold-=1.2;if(qHold<=0)qFloor=0;if(qSkip>0){qSkip--;return}
+  if(qLast&&fps<qLast.fps*1.04){np=qLast.pr;qFloor=qLast.pr;qHold=25;qLast=null}   // lowering res did not help: CPU bound, go back
+  else{qLast=null;
+    if(fps<52&&PR>Math.max(PR_MIN,qFloor)){np=Math.max(PR_MIN,qFloor,PR-(fps<35?.15:.08));if(np<PR)qLast={pr:PR,fps}}
+    else if(fps>59&&PR<PR_MAX)np=Math.min(PR_MAX,PR+.05)}
+  if(np!==PR){PR=np;qSkip=1;composer.setPixelRatio(PR);composer.setSize(innerWidth,innerHeight);setPx()}}
 function setPx(){grade.uniforms.px.value.set(1/(innerWidth*PR),1/(innerHeight*PR));grade.uniforms.shp.value=clamp(1.15-PR,.15,.6)}
 composer.addPass(new RenderPass(scene,camera));
 const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.32,.5,1.9);composer.addPass(bloom);
@@ -523,12 +527,13 @@ function sfx(kind,vol=1){if(!AC||muted||vol<=.01)return;if(kind==='shot'&&vol>.6
 
 // ================= input =================
 const keys={};let mx=innerWidth/2,my=innerHeight*.45,mL=false,mR=false,mMid=false,isTouch=false;const tch={};
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyF'&&!e.repeat)fPress=true;if(e.code==='KeyR'&&onFoot&&me.rel<=0&&me.ammo<30)me.rel=1.7;if(e.code==='KeyM')muted=!muted;if(e.code==='KeyP'&&state==='play')paused=!paused;
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyF'&&!e.repeat)fPress=true;if(e.code==='KeyR'&&onFoot)reload();if(e.code==='KeyM')muted=!muted;if(e.code==='KeyP'&&state==='play')paused=!paused;
   if(state==='menu'&&e.code>='Digit1'&&e.code<='Digit6')start(+e.code.slice(5));
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(onFoot&&document.pointerLockElement&&me){const k=mR?.55:1;me.yaw-=e.movementX*.0024*k;me.pitch=clamp(me.pitch-e.movementY*.0024*k,-1.05,.95)}});
-renderer.domElement.addEventListener('mousedown',e=>{initAudio();if(onFoot&&state==='play'&&!document.pointerLockElement)renderer.domElement.requestPointerLock();if(e.button===0)mL=true;if(e.button===2)mR=true;if(e.button===1){mMid=true;e.preventDefault()}});
+renderer.domElement.addEventListener('mousedown',e=>{initAudio();if(onFoot&&state==='play'&&!document.pointerLockElement)renderer.domElement.requestPointerLock();if(e.button===0){mL=true;mLPress=true}if(e.button===2)mR=true;if(e.button===1){mMid=true;e.preventDefault()}});
+addEventListener('wheel',e=>{if(onFoot&&me&&state==='play'){const L=['pistol','rifle','shotgun'];setWeapon(L[(L.indexOf(me.wpn)+(e.deltaY>0?1:2))%3])}});
 addEventListener('mouseup',e=>{if(e.button===0)mL=false;if(e.button===2)mR=false;if(e.button===1)mMid=false});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('touchstart',()=>{if(!isTouch){isTouch=true;$('touch').style.display=state==='play'?'block':'none'}initAudio()},{passive:true});
@@ -536,6 +541,7 @@ for(const id of['tL','tR','tB','tG','tF','tK','tD']){const b=$(id);b.addEventLis
   b.addEventListener('touchend',e=>{e.preventDefault();tch[id]=false},{passive:false});b.addEventListener('touchcancel',()=>tch[id]=false)}
 
 // ================= game state =================
+let mLPress=false,nadeT=0;const nades=[];
 let state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,msgT=0,flashOn=0;
 let best=JSON.parse(localStorage.sh3d_best||'{"t":0,"mi":0}');
 const TRAFFIC=['sedan','sedan','sedan','suv','suv','van','truck','truck'];
@@ -555,7 +561,7 @@ function reset(startStars){
   ents=[];onc=[];helis=[];rockets=[];
   for(const p of FX){p.s.visible=false;p.pool.push(p.s)}FX.length=0;for(const d of debris){d.t=0;d.m.visible=false}for(const m of decals){m.visible=false}for(const b of bloodPools)b.m.visible=false;for(const c of casings){c.t=0;c.m.visible=false}
   P=mkEnt('player',2,0,0,state==='menu'?36:28);rkts=5;
-  for(const p of peds)drop(p.mesh);peds=[];if(me)scene.remove(me.mesh);me=mkMe();onFoot=false;if(document.pointerLockElement)document.exitPointerLock();
+  for(const p of peds)drop(p.mesh);peds=[];for(const n of nades)scene.remove(n.m);nades.length=0;nadeT=0;if(me)scene.remove(me.mesh);me=mkMe();onFoot=false;if(document.pointerLockElement)document.exitPointerLock();
   heat=startStars+.02;time=0;dist=0;kills=0;shake=0;dmgFlash=0;spawnT=2;blockT=12;heliT=4;caughtT=0;deadT=0;rocketT=0;lastStars=stars();
   for(let i=0;i<16;i++)spawnTraffic(rnd(-620,-40),true);
   for(let i=0;i<10;i++)spawnOnc(rnd(-900,100));
@@ -758,10 +764,15 @@ function buildHuman(type){const C=HUM[type],top=std({color:C.top}),legM=std({col
   const arms=[];for(const s of[-1,1]){const sh=new THREE.Group();sh.position.set(s*.25,.56,0);sh.rotation.order='YXZ';torso.add(sh);add(humGeo.arm,top,0,0,0,sh);
     const el=new THREE.Group();el.position.y=-.32;sh.add(el);add(humGeo.fore,top,0,0,0,el);add(humGeo.hand,type==='swat'?MAT.black:SKIN,0,-.31,0,el);arms.push({sh,el})}
   const gun=new THREE.Group();gun.position.set(.1,.42,-.36);torso.add(gun);add(humGeo.gun,MAT.black,0,0,0,gun);add(humGeo.mag,MAT.black,0,-.12,-.08,gun);add(humGeo.stock,MAT.black,0,-.02,.36,gun);
-  const muzzleO=new THREE.Object3D();muzzleO.position.set(0,.02,-.36);gun.add(muzzleO);
+  const muzzleO=new THREE.Object3D();muzzleO.position.set(0,.02,-.36);gun.add(muzzleO);gun.userData.mz=muzzleO;let guns=null;
+  if(type==='player'){const mk=(parts,mz,z)=>{const g=new THREE.Group();g.position.set(.1,.42,z);torso.add(g);for(const [geo,x,y,zz] of parts)add(geo,MAT.black,x,y,zz,g);
+      const m=new THREE.Object3D();m.position.set(0,.02,mz);g.add(m);g.userData.mz=m;g.visible=false;mergeStatic(g);return g};
+    const B=(w,h,l)=>new THREE.BoxGeometry(w,h,l);
+    guns={rifle:gun,pistol:mk([[B(.045,.075,.22),0,0,-.02],[B(.04,.12,.05),0,-.08,.06]],-.14,-.42),
+      shotgun:mk([[B(.05,.07,.9),0,0,-.05],[B(.065,.06,.26),0,-.065,-.25],[B(.06,.14,.26),0,-.04,.42]],-.5,-.36)}}
   for(const g of [torso,gun,...legs.flatMap(L=>[L.hip,L.knee]),...arms.flatMap(A=>[A.sh,A.el])])mergeStatic(g);
-  G.userData={body,torso,legs,arms,gun,muzzle:muzzleO};return G}
-function mkMe(){return{kind:'foot',x:0,z:0,h:0,vx:0,vz:0,f:0,y:0,hp:220,max:220,dead:false,hw:.35,hl:.35,mesh:buildHuman('player'),yaw:0,pitch:-.05,ammo:30,rel:0,crouch:false,anim:0,aimK:0,shootT:0,fall:0,bloom:0,rcv:0}}
+  G.userData={body,torso,legs,arms,gun,muzzle:muzzleO,guns};return G}
+function mkMe(){return{kind:'foot',x:0,z:0,h:0,vx:0,vz:0,f:0,y:0,hp:220,max:220,dead:false,hw:.35,hl:.35,mesh:buildHuman('player'),yaw:0,pitch:-.05,ammo:30,wpn:'rifle',mag:{pistol:12,rifle:30,shotgun:6},nades:3,rel:0,crouch:false,anim:0,aimK:0,shootT:0,fall:0,bloom:0,rcv:0}}
 function poseHuman(o,dt,aiming,moving,crouch){const u=o.mesh.userData,sp=Math.min(1,o.f/4.5);o.anim+=dt*(4+o.f*1.6);
   const bob=crouch?-.32:0;u.body.position.y=lerp(u.body.position.y,bob,.25);
   u.legs.forEach((L,i)=>{const ph=Math.sin(o.anim+(i?Math.PI:0));if(crouch){L.hip.rotation.x=lerp(L.hip.rotation.x,i?-1.1:-.2,.3);L.knee.rotation.x=lerp(L.knee.rotation.x,i?1.5:1.9,.3)}
@@ -840,16 +851,34 @@ function impactMark(hit){if(shotN){decal(shotN.obj,shotN.local,shotN.n,rnd(.07,.
   if(!hit&&aimPt.y<.05){_n.set(0,1,0);decal(scene,aimPt,_n,rnd(.12,.2),chipMat)}}
 function hitMark(kill,head){hitT=.18;const u=$('xh').querySelector('u');u.className=kill?'k':'';u.style.transform=`scale(${head||kill?1.25:.9})`;blip(kill?1400:2100,kill?700:1800,kill?.12:.05,.05)}
 function shotFX(ox,oy,oz,rx,rz){tracer(ox,oy,oz,aimPt.x,aimPt.y,aimPt.z,0xfff0a0);muzzle(ox,oy,oz,.8);mzLight.position.set(ox,oy,oz);mzLight.intensity=60;casing(ox+rx*.05,oy,oz+rz*.05,rx,rz)}
-function footSpread(){return (mR?.0016:.011)+Math.min(me.f,7)*.0028+(me.crouch?-.001:0)+me.bloom}
-function footShoot(){me.ammo--;gunCd=.1;me.shootT=.6;const aiming=mR;
-  const {hit,head,dir}=centerRay(footSpread());const bdx=dir.x,bdz=dir.z;
-  me.bloom=Math.min(.03,me.bloom+(aiming?.0035:.006));const kick=aiming?.009:.014;me.pitch+=kick;me.rcv+=kick*.85;me.yaw+=rnd(-.0035,.0035);shake+=.04;
-  me.mesh.updateMatrixWorld(true);me.mesh.userData.muzzle.getWorldPosition(_v);shotFX(_v.x,_v.y,_v.z,Math.cos(me.h),-Math.sin(me.h));sfx('shot',.8);
-  impactMark(hit);
-  if(hit&&hit.isPed){const k=hurtPed(hit,head?120:34,bdx,bdz,head);hitMark(k,head)}
-  else if(hit&&hit.mesh&&hit.mesh.userData.rotor){hurtHeli(hit,14);spark(aimPt.x,aimPt.y,aimPt.z,6,5,2);hitMark(hit.dead,false)}
-  else if(hit){hurt(hit,6,me);spark(aimPt.x,aimPt.y,aimPt.z,8,5,2);sfx('hit',.25)}
-  else if(aimPt.y<.2){spark(aimPt.x,.05,aimPt.z,8,4,4);emit('smoke',aimPt.x,.3,aimPt.z,0,.8,0,rnd(.5,.9),.3,1.3,{col:0xb5aa96,a:.5,drag:2})}
+const WPN={pistol:{name:'PISTOL',rate:.2,mag:12,dmg:42,head:3,sp:[.0011,.006],kick:[.016,.022],auto:false,rel:1.15,pel:1,car:5},
+  rifle:{name:'RIFLE',rate:.1,mag:30,dmg:34,head:3.5,sp:[.0016,.011],kick:[.009,.014],auto:true,rel:1.7,pel:1,car:6},
+  shotgun:{name:'SHOTGUN',rate:.8,mag:6,dmg:17,head:1.6,sp:[.028,.04],kick:[.045,.06],auto:false,rel:2.2,pel:9,car:5}};
+
+function setWeapon(w){if(!me||me.wpn===w)return;me.wpn=w;me.rel=0;const u=me.mesh.userData;for(const k in u.guns)u.guns[k].visible=k===w;u.gun=u.guns[w];u.muzzle=u.guns[w].userData.mz;gunCd=.25;flashMsg(WPN[w].name)}
+function reload(){const W=WPN[me.wpn];if(me.rel<=0&&me.mag[me.wpn]<W.mag){me.rel=W.rel;blip(320,260,.08,.04)}}
+const nadeGeo=new THREE.SphereGeometry(.07,10,8),nadeMat=std({color:0x3b4a2a,roughness:.6});
+function throwNade(){me.nades--;const m=new THREE.Mesh(nadeGeo,nadeMat);m.castShadow=true;scene.add(m);camera.getWorldDirection(_v);
+  const rx=Math.cos(me.h),rz=-Math.sin(me.h);nades.push({m,x:me.x+rx*.3,y:1.6,z:me.z+rz*.3,vx:_v.x*17+me.vx,vy:_v.y*17+5.5,vz:_v.z*17+me.vz,t:2.3});me.shootT=.5;blip(200,120,.1,.05)}
+function updNades(dt){for(const n of nades){n.t-=dt;n.vy-=20*dt;n.x+=n.vx*dt;n.y+=n.vy*dt;n.z+=n.vz*dt;
+    if(n.y<.07){n.y=.07;n.vy*=-.38;n.vx*=.6;n.vz*=.6}
+    for(const e of ents){if(e.removed||Math.abs(e.z-n.z)>e.hl+1||Math.abs(e.x-n.x)>e.hl+1||n.y>1.6)continue;const c=circles(e);for(let i=0;i<c.length;i+=2){const dx=n.x-c[i],dz=n.z-c[i+1],d=Math.hypot(dx,dz);if(d<e.hw+.07){n.x=c[i]+dx/d*(e.hw+.08);n.z=c[i+1]+dz/d*(e.hw+.08);const dot=(n.vx*dx+n.vz*dz)/d;if(dot<0){n.vx-=1.6*dot*dx/d;n.vz-=1.6*dot*dz/d}}}}
+    n.m.position.set(n.x,n.y,n.z);n.m.rotation.x+=dt*8;if(n.t<=0){scene.remove(n.m);explosion(n.x,n.y+.3,n.z,.85)}}
+  for(let i=nades.length-1;i>=0;i--)if(nades[i].t<=0)nades.splice(i,1)}
+function footSpread(){const W=WPN[me.wpn];return (mR?W.sp[0]:W.sp[1])+Math.min(me.f,7)*.0028+(me.crouch?-.001:0)+me.bloom}
+function footShoot(){const W=WPN[me.wpn],aiming=mR;me.mag[me.wpn]--;me.ammo=me.mag[me.wpn];gunCd=W.rate;me.shootT=.6;
+  me.mesh.updateMatrixWorld(true);me.mesh.userData.muzzle.getWorldPosition(_v);const ox=_v.x,oy=_v.y,oz=_v.z;
+  const spread=footSpread();let hm=null;
+  for(let k=0;k<W.pel;k++){const {hit,head,dir}=centerRay(spread);const bdx=dir.x,bdz=dir.z;
+    if(k<3||W.pel===1)tracer(ox,oy,oz,aimPt.x,aimPt.y,aimPt.z,0xfff0a0);impactMark(hit);
+    if(hit&&hit.isPed){const kl=hurtPed(hit,W.dmg*(head?W.head:1),bdx,bdz,head);hm={k:kl||(hm&&hm.k),h:head||(hm&&hm.h)}}
+    else if(hit&&hit.mesh&&hit.mesh.userData.rotor){hurtHeli(hit,W.dmg*.4);spark(aimPt.x,aimPt.y,aimPt.z,6,5,2);hm={k:hit.dead,h:false}}
+    else if(hit){hurt(hit,W.car,me);spark(aimPt.x,aimPt.y,aimPt.z,8,5,2);if(k===0)sfx('hit',.25)}
+    else if(aimPt.y<.2){spark(aimPt.x,.05,aimPt.z,W.pel>1?3:8,4,4);if(k<2)emit('smoke',aimPt.x,.3,aimPt.z,0,.8,0,rnd(.5,.9),.3,1.3,{col:0xb5aa96,a:.5,drag:2})}}
+  if(hm)hitMark(hm.k,hm.h);
+  me.bloom=Math.min(.03,me.bloom+(aiming?.0035:.006)*(W.auto?1:.7));const kick=W.kick[aiming?0:1];me.pitch+=kick;me.rcv+=kick*.85;me.yaw+=rnd(-.0035,.0035);shake+=W.pel>1?.15:.04;
+  muzzle(ox,oy,oz,W.pel>1?1.3:me.wpn==='pistol'?.6:.8);mzLight.position.set(ox,oy,oz);mzLight.intensity=W.pel>1?110:60;casing(ox,oy,oz,Math.cos(me.h),-Math.sin(me.h));
+  sfx('shot',W.pel>1?1.1:me.wpn==='pistol'?.65:.8);if(W.pel>1)sfx('thump',1.2);
   for(const e of ents)if(!isCop(e)&&Math.abs(e.z-me.z)<150)e.panic=true}
 function updFoot(dt){const aiming=mR&&!me.rel;me.aimK=lerp(me.aimK,aiming?1:0,1-Math.exp(-12*dt));
   me.crouch=!!(keys.ControlLeft||keys.ControlRight||keys.KeyC);
@@ -860,9 +889,11 @@ function updFoot(dt){const aiming=mR&&!me.rel;me.aimK=lerp(me.aimK,aiming?1:0,1-
   pushOutOfCars(me,.38);if(Math.abs(me.x+12)<.45)me.x=me.x<-12?-12.45:-11.55;me.x=clamp(me.x,-34.6,70);
   if(time-(me.lastHit||0)>4)me.hp=Math.min(me.max,me.hp+6*dt);
   me.bloom=Math.max(0,me.bloom-dt*.05);{const rc=Math.min(me.rcv,dt*.12);me.pitch-=rc;me.rcv-=rc}
-  me.shootT-=dt;if(me.rel>0){me.rel-=dt;if(me.rel<=0){me.rel=0;me.ammo=30}}
+  me.shootT-=dt;if(me.rel>0){me.rel-=dt;if(me.rel<=0){me.rel=0;me.mag[me.wpn]=WPN[me.wpn].mag}}
+  if(keys.Digit1)setWeapon('pistol');if(keys.Digit2)setWeapon('rifle');if(keys.Digit3)setWeapon('shotgun');
+  if(keys.KeyG&&!me.gHeld&&me.nades>0)throwNade();me.gHeld=!!keys.KeyG;if((nadeT+=dt)>20&&me.nades<5){nadeT=0;me.nades++}
   gunCd-=dt;rkCd-=dt;hitT-=dt;{const r=castShot(0,0,0);aimTarget=r.hit&&!r.hit.dead?r.hit:null}
-  if(mL&&gunCd<=0&&me.rel<=0&&(document.pointerLockElement||isTouch)){if(me.ammo>0)footShoot();else me.rel=1.7}
+  if(mL&&gunCd<=0&&me.rel<=0&&(WPN[me.wpn].auto||mLPress)&&(document.pointerLockElement||isTouch)){if(me.mag[me.wpn]>0)footShoot();else reload()}mLPress=false;
   if(keys.KeyQ&&rkCd<=0&&rkts>0){centerRay(0);rkCd=.9;rkts--;playerRocket()}
   const face=aiming||me.shootT>0?me.yaw:me.f>.5?Math.atan2(-me.vx,-me.vz):me.h;me.h+=angDiff(face,me.h)*(1-Math.exp(-14*dt));
   if(fPress){const c=nearCar();if(c)enterCar(c)}
@@ -944,7 +975,7 @@ function update(dt){time+=state==='play'?dt:0;
     const ud=inner.userData;if(ud.wheels)for(const w of ud.wheels)w.rotation.x-=e.f*dt/SPEC[e.kind].r;if(ud.fronts)for(const p of ud.fronts)p.rotation.y=e.steer*.45}
   {const gm=P.mesh.userData.glass,want=P.hp<P.max*.65?crackTex:null;if(gm&&gm.emissiveMap!==want){gm.emissiveMap=want;gm.emissive.set(want?0x9a9a9a:0);gm.needsUpdate=true}}
   // ---------- fx ----------
-  updFX(dt);updSparks(dt);updDebris(dt);updSmall(dt);carBloom=Math.max(0,carBloom-dt*.04);if(!onFoot)hitT-=dt;
+  updFX(dt);updSparks(dt);updDebris(dt);updSmall(dt);updNades(dt);carBloom=Math.max(0,carBloom-dt*.04);if(!onFoot)hitT-=dt;
   for(const T of tracers)if(T.t>0){T.t-=dt;T.m.material.opacity=Math.max(0,T.t/.06);if(T.t<=0)T.m.visible=false}
   for(const L of flashes)if(L.userData.t>0){L.userData.t-=dt;L.intensity*=Math.exp(-7*dt);if(L.userData.t<=0)L.intensity=0}
   // ---------- states ----------
@@ -980,7 +1011,7 @@ function syncWorld(){world.position.z=Math.round(P.z/P_LEN)*P_LEN;
 // ================= HUD =================
 const starsEl=$('stars'),hpSeg=[...document.querySelectorAll('#hpbar b')],mm=$('mm').getContext('2d');
 let lastHud='';
-function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<span class="${i<st?'on':''}">★</span>`;
+let wpnKey='';function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<span class="${i<st?'on':''}">★</span>`;
   if(h!==lastHud){starsEl.innerHTML=h;lastHud=h}
   const k=Math.max(0,P.hp/P.max);hpSeg.forEach((b,i)=>{b.style.width=clamp(k*4-i,0,1)*100+'%';b.style.background=k<.25?'#ff4a4a':'#f08cb2'});
   const s=time|0;$('info').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}  ·  ${(dist/1609).toFixed(2)} mi  ·  ${kills} takedowns`;
@@ -991,7 +1022,8 @@ function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<span class="${
     const sp=onFoot?footSpread():carSpread(),g=Math.round(3+sp*innerHeight*.62),b=xh.children;
     b[0].style.top=(-g-8)+'px';b[1].style.top=g+'px';b[2].style.left=(-g-8)+'px';b[3].style.left=g+'px';
     xh.classList.toggle('on',!!aimTarget&&(aimTarget.isPed||isCop(aimTarget)||!!aimTarget.mesh.userData.rotor));b[5].style.opacity=hitT>0?1:0}
-  if(onFoot){$('spd').firstChild.textContent=me.rel>0?'…':me.ammo;$('spd').lastChild.textContent=me.rel>0?'RELOADING':'/ 30';
+  {const k=onFoot?me.wpn+me.nades:'car';if(k!==wpnKey){wpnKey=k;$('wpn').innerHTML=onFoot?['pistol','rifle','shotgun'].map((w,i)=>`<div class="${w===me.wpn?'sel':''}">${['PST','RFL','SHG'][i]}</div>`).join('')+`<div>G×${me.nades}</div>`:'<div class="sel">SMG</div><div>RKT</div>'}}
+  if(onFoot){$('spd').firstChild.textContent=me.rel>0?'…':me.mag[me.wpn];$('spd').lastChild.textContent=me.rel>0?'RELOADING':'/ '+WPN[me.wpn].mag;
     $('warn').textContent=!document.pointerLockElement&&!isTouch?'CLICK TO AIM':nearCar()?'PRESS F TO ENTER VEHICLE':''}
   else{$('spd').lastChild.textContent='MPH';if(!$('warn').textContent&&Math.abs(P.f)<3)$('warn').textContent='PRESS F TO GET OUT AND FIGHT'}
   // minimap (player-centred, up = forward along the highway)
@@ -1024,7 +1056,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=(now-last)/1000;let dt=
   if(!paused){const n=dt>1/28?2:1;for(let i=0;i<n;i++)update(dt/n)}
   if(!window.__freeCam)updateCamera(dt);syncWorld();if(state!=='menu')hud();grade.uniforms.dmg.value=Math.min(.8,dmgFlash);grade.uniforms.tm.value=(time*60%97)|0;grade.uniforms.spd.value=state==='play'&&!onFoot&&P?clamp((Math.abs(P.f)-35)/40,0,1)*(lookBackT>0?0:1):0;composer.render()}
 requestAnimationFrame(loop);
-window.__game={get PR(){return PR},grade,composer,footShoot,mkPed,mkEnt,hurtPed,get aimTarget(){return aimTarget},get me(){return me},get peds(){return peds},get onFoot(){return onFoot},exitCar,camera,scene,THREE,renderer,get P(){return P},get ents(){return ents},start,explosion,spark,get state(){return state},set heat(v){heat=v},updateCamera};
+window.__game={setWeapon,throwNade,get nadesList(){return nades},get PR(){return PR},grade,composer,footShoot,mkPed,mkEnt,hurtPed,get aimTarget(){return aimTarget},get me(){return me},get peds(){return peds},get onFoot(){return onFoot},exitCar,camera,scene,THREE,renderer,get P(){return P},get ents(){return ents},start,explosion,spark,get state(){return state},set heat(v){heat=v},updateCamera};
 </script>
 </body>
 </html>

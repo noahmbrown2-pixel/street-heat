@@ -18,4 +18,4 @@ Survive a 1-6 star wanted level: cops, SWAT, roadblocks and helicopters.
 - **W/S** gas/brake, **A/D** steer, **Space** drift, **C** look back
 - **Mouse** aim, **Left click** shoot, **Right click / Q** rocket
 - **F** get out and fight on foot, or steal any car
-- On foot: **mouse** look, **left** shoot, **right** aim, **R** reload, **Shift** sprint, **Ctrl** crouch
+- On foot: **mouse** look, **left** shoot, **right** aim, **R** reload, **1/2/3** or wheel: pistol / rifle / shotgun, **G** grenade, **Shift** sprint, **Ctrl** crouch
