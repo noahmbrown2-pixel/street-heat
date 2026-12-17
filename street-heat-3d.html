@@ -112,7 +112,7 @@ const srnd=(a,b)=>a+srand()*(b-a);
 
 // ================= renderer / scene =================
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio(1);
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
@@ -122,23 +122,30 @@ const scene=new THREE.Scene();
 const FOGC=[0.80,0.85,0.89];
 scene.fog=new THREE.Fog(new THREE.Color().setRGB(FOGC[0],FOGC[1],FOGC[2],THREE.SRGBColorSpace),150,1150);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.5,5000);
-const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,samples:4}));
-composer.setPixelRatio(Math.min(devicePixelRatio,1.5));composer.setSize(innerWidth,innerHeight);
+const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(innerWidth,innerHeight,{type:THREE.HalfFloatType,samples:2}));
+// adaptive resolution: keep ~60 fps by scaling the render size
+const PR_MAX=Math.min(devicePixelRatio,1.25);let PR=Math.min(1,PR_MAX),qT=0,qN=0;const PR_MIN=.62;
+composer.setPixelRatio(PR);composer.setSize(innerWidth,innerHeight);
+function adaptQuality(dt){qT+=dt;qN++;if(qT<1.2)return;const fps=qN/qT;qT=0;qN=0;let np=PR;
+  if(fps<52&&PR>PR_MIN)np=Math.max(PR_MIN,PR-(fps<35?.15:.08));else if(fps>59&&PR<PR_MAX)np=Math.min(PR_MAX,PR+.05);
+  if(np!==PR){PR=np;composer.setPixelRatio(PR);composer.setSize(innerWidth,innerHeight);setPx()}}
+function setPx(){grade.uniforms.px.value.set(1/(innerWidth*PR),1/(innerHeight*PR));grade.uniforms.shp.value=clamp(1.15-PR,.15,.6)}
 composer.addPass(new RenderPass(scene,camera));
 const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.32,.5,1.9);composer.addPass(bloom);
 composer.addPass(new OutputPass());
-const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},dmg:{value:0},spd:{value:0},tm:{value:0}},
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},dmg:{value:0},spd:{value:0},tm:{value:0},px:{value:new THREE.Vector2(1/1280,1/720)},shp:{value:.5}},
   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader:`uniform sampler2D tDiffuse;uniform float dmg,spd,tm;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float dmg,spd,tm,shp;uniform vec2 px;varying vec2 vUv;
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   void main(){vec2 d0=vUv-vec2(.5,.47);float r2=dot(d0,d0);vec4 c=texture2D(tDiffuse,vUv);
     float ca=.0016+r2*.006;c.r=texture2D(tDiffuse,vUv+d0*ca).r;c.b=texture2D(tDiffuse,vUv-d0*ca).b;
     if(spd>.01){vec3 acc=c.rgb;float w=1.;for(int i=1;i<7;i++){float k=float(i)/6.;vec2 o=d0*k*spd*.06*smoothstep(.02,.18,r2);acc+=texture2D(tDiffuse,vUv-o).rgb*(1.-k*.5);w+=1.-k*.5;}c.rgb=acc/w;}
-    vec3 col=c.rgb;float l=dot(col,vec3(.299,.587,.114));
+    vec3 nb=texture2D(tDiffuse,vUv+vec2(px.x,0.)).rgb+texture2D(tDiffuse,vUv-vec2(px.x,0.)).rgb+texture2D(tDiffuse,vUv+vec2(0.,px.y)).rgb+texture2D(tDiffuse,vUv-vec2(0.,px.y)).rgb;
+    c.rgb=max(c.rgb+(c.rgb-nb*.25)*shp,0.);vec3 col=c.rgb;float l=dot(col,vec3(.299,.587,.114));
     col=mix(vec3(l),col,1.14-dmg*.7);col=(col-.5)*1.07+.5;col*=vec3(1.03,1.0,.96);
     vec2 d=vUv-.5;col*=1.-dot(d,d)*.62;col=mix(col,col*vec3(1.25,.55,.55),dmg*dot(d,d)*2.5);col+=(h(vUv*vec2(1280.,720.)+tm)-.5)*.035;gl_FragColor=vec4(col,c.a);}`});
-composer.addPass(grade);
-addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
+composer.addPass(grade);setPx();
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);setPx();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
 const MAXANI=renderer.capabilities.getMaxAnisotropy();
 
 // ================= textures =================
@@ -243,7 +250,7 @@ for(const gx of[11.55,-35.2]){const r=new THREE.Mesh(new THREE.BoxGeometry(.07,.
 
 const _o=new THREE.Object3D();
 function M4(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx){_o.position.set(x,y,z);_o.rotation.set(rx,ry,rz);_o.scale.set(sx,sy,sz);_o.updateMatrix();return _o.matrix.clone()}
-function inst(geo,mat,list,shadow=true,colors){const B=new Map();list.forEach((x,i)=>{const k=Math.floor(-x.elements[14]/120);if(!B.has(k))B.set(k,[]);B.get(k).push(i)});
+function inst(geo,mat,list,shadow=true,colors){const B=new Map();list.forEach((x,i)=>{const k=Math.floor(-x.elements[14]/240);if(!B.has(k))B.set(k,[]);B.get(k).push(i)});
   for(const idx of B.values()){const m=new THREE.InstancedMesh(geo,mat,idx.length);idx.forEach((j,i)=>{m.setMatrixAt(i,list[j]);if(colors)m.setColorAt(i,colors[j])});
     m.castShadow=shadow;m.receiveShadow=true;m.computeBoundingSphere();world.add(m)}}
 function everyTile(fn){const out=[];for(const k of TILES)fn(-k*P_LEN,out);return out}
@@ -273,24 +280,29 @@ const leafGeo=(()=>{const g=new THREE.SphereGeometry(1,9,6),p=g.attributes.posit
 const leafTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#8a9a7a';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const s=rnd(3,9);g.fillStyle=['#5c6e4c','#b8c4a0','#748660','#a2b08a','#3f4f34'][i%5];g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,s,s*.6,Math.random()*3,0,TAU);g.fill()}},true);
 leafTex.repeat.set(3,3);
 const leafMat=std({color:0xffffff,map:leafTex,roughness:.9});
+const clumpTex=canvasTex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<150;i++){const a=Math.random()*TAU,r=Math.pow(Math.random(),.7)*50,x=64+Math.cos(a)*r,y=64+Math.sin(a)*r*.9,s=rnd(4,9),l=rnd(.55,1.2);
+    g.fillStyle=`rgb(${120*l|0},${150*l|0},${95*l|0})`;g.save();g.translate(x,y);g.rotate(Math.random()*TAU);g.beginPath();g.ellipse(0,0,s,s*.45,0,0,TAU);g.fill();g.restore()}});
+const clumpMat=std({map:clumpTex,alphaTest:.5,side:THREE.DoubleSide,roughness:.85});
+const clumpGeo=(()=>{const a=new THREE.PlaneGeometry(1,1),b=a.clone().rotateY(Math.PI/2),c=a.clone().rotateX(Math.PI/2);return mergeGeometries([a,b,c])})();
 const trunkGeo=new THREE.CylinderGeometry(.16,.28,4.4,6).translate(0,2.2,0),trunkMat=std({color:0x5b4a3a,roughness:1});
 const palmGeo=(()=>{const g=new THREE.CylinderGeometry(.15,.26,9,7,6).translate(0,4.5,0),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);p.setX(i,p.getX(i)+.018*y*y)}g.computeVertexNormals();return g})();
 const palmMat=std({color:0x8a7660,roughness:1});
 const frondGeo=(()=>{const g=new THREE.PlaneGeometry(4.6,1,10,2).translate(2.3,0,0),p=g.attributes.position;
   for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setXYZ(i,x,.42*x-.11*x*x,y*.85*(1-x/5.2))}g.computeVertexNormals();return g})();
 const frondMat=std({color:0x4e7d2f,roughness:.85,side:THREE.DoubleSide});
-{seed=777;const tr=[],lv=[],lc=[],pt=[],pf=[],bu=[],bc=[];const tmpl=[];
+{seed=777;const tr=[],lv=[],lc=[],pt=[],pf=[],bu=[],bc=[],cl=[],cc=[];const tmpl=[];
   const green=()=>new THREE.Color().setHSL(srnd(.22,.3),srnd(.35,.55),srnd(.2,.32));
   for(let i=0;i<120;i++){const side=srand()<.62?1:-1;const x=side>0?srnd(16,95):srnd(-110,-39);tmpl.push({t:'tree',x,z:srnd(0,P_LEN),s:srnd(.8,1.5),c:green()})}
   for(let i=0;i<34;i++){const r=srand();const x=r<.4?srnd(14,24):r<.65?srnd(-38,-36.5):r<.8?srnd(-11.5,-11.2)*0+srnd(26,60):srnd(-70,-40);tmpl.push({t:'palm',x,z:srnd(0,P_LEN),s:srnd(.85,1.25),ry:srnd(0,TAU)})}
   for(let i=0;i<70;i++){const x=srand()<.7?srnd(13,18):srnd(-39,-36);tmpl.push({t:'bush',x,z:srnd(0,P_LEN),s:srnd(.7,1.6),c:green()})}
   for(const k of TILES){const z0=-k*P_LEN;for(const d of tmpl){const z=z0-d.z;
     if(d.t==='tree'){tr.push(M4(d.x,0,z,0,0,0,d.s));for(let b=0;b<4;b++){const a=b*1.7+d.x;const r=b?1.3*d.s:0;
-        lv.push(M4(d.x+Math.cos(a)*r,(b?4.2:5.6)*d.s+srnd(-.3,.4),z+Math.sin(a)*r,0,a,0,(b?1.7:2.1)*d.s));lc.push(d.c)}}
+        const cx=d.x+Math.cos(a)*r,cy=(b?4.2:5.6)*d.s+srnd(-.3,.4),cz=z+Math.sin(a)*r,cr=(b?1.7:2.1)*d.s;lv.push(M4(cx,cy,cz,0,a,0,cr));lc.push(d.c);
+        for(let q=0;q<5;q++){const u=srnd(0,TAU),v=srnd(-.5,1),k=Math.sqrt(1-v*v);cl.push(M4(cx+Math.cos(u)*k*cr*.92,cy+v*cr*.75,cz+Math.sin(u)*k*cr*.92,srnd(0,3),srnd(0,3),0,cr*srnd(.9,1.3)));cc.push(d.c.clone().multiplyScalar(srnd(1.1,1.5)))}}}
     else if(d.t==='palm'){pt.push(M4(d.x,0,z,0,d.ry,0,d.s));const tx=d.x+Math.cos(d.ry)*1.46*d.s,tz=z-Math.sin(d.ry)*1.46*d.s;
       for(let f=0;f<9;f++)pf.push(M4(tx,9*d.s,tz,srnd(-.15,.15),f/9*TAU+srnd(-.2,.2),srnd(-.12,.12),d.s))}
     else{bu.push(M4(d.x,.4,z,0,d.x,0,d.s*1.1,d.s*.8,d.s*1.1));bc.push(d.c)}}}
-  inst(trunkGeo,trunkMat,tr);inst(leafGeo,leafMat,lv,true,lc);inst(palmGeo,palmMat,pt);inst(frondGeo,frondMat,pf);inst(leafGeo,leafMat,bu,true,bc)}
+  inst(trunkGeo,trunkMat,tr);inst(leafGeo,leafMat,lv,true,lc);inst(clumpGeo,clumpMat,cl,true,cc);inst(palmGeo,palmMat,pt);inst(frondGeo,frondMat,pf);inst(leafGeo,leafMat,bu,true,bc)}
 // overhead sign gantry + roadside billboard (one each per tile)
 {const g=new THREE.Group(),gm=std({color:0x9da3a8,metalness:.6,roughness:.4});
   for(const x of[-12,11.9]){const p=new THREE.Mesh(new THREE.BoxGeometry(.45,7.6,.45),gm);p.position.set(x,3.8,0);p.castShadow=true;g.add(p)}
@@ -332,6 +344,14 @@ const cargoTexs=[['COASTLINE','MOVERS','#e0582a'],['FRESH','PRODUCE CO.','#2a8a3
 function sideExtrude(pts,width,mat,bev=.05){const s=new THREE.Shape();pts.forEach(([u,v],i)=>i?s.lineTo(u,v):s.moveTo(u,v));
   const g=new THREE.ExtrudeGeometry(s,{depth:width-bev*2,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:2,curveSegments:1});
   g.rotateY(Math.PI/2);g.translate(-(width-bev*2)/2,0,0);const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;return m}
+// merge a group's static mesh children by material -> far fewer draw calls
+function mergeStatic(par,shadowMats){const by=new Map();
+  for(const c of [...par.children]){if(!c.isMesh||Array.isArray(c.material)||c.isInstancedMesh||c.userData.keep)continue;
+    c.updateMatrix();let g=c.geometry.index?c.geometry.toNonIndexed():c.geometry.clone();g.applyMatrix4(c.matrix);
+    for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);g.clearGroups();
+    if(!by.has(c.material))by.set(c.material,{gs:[],sh:false});const e=by.get(c.material);e.gs.push(g);e.sh=e.sh||c.castShadow;par.remove(c)}
+  for(const [mat,{gs,sh}] of by){const g=gs.length>1?mergeGeometries(gs):gs[0];g.userData.own=true;const m=new THREE.Mesh(g,mat);m.castShadow=sh&&(!shadowMats||shadowMats.includes(mat));m.receiveShadow=true;par.add(m)}}
+function drop(mesh){scene.remove(mesh);mesh.traverse(c=>{if(c.geometry&&c.geometry.userData.own)c.geometry.dispose()})}
 function box(w,h,l,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),mat);m.position.set(x,y,z);m.castShadow=true;return m}
 const wheelGeo=new THREE.CylinderGeometry(1,1,1,22).rotateZ(Math.PI/2),rimGeo=new THREE.CylinderGeometry(.66,.66,1.04,20).rotateZ(Math.PI/2);
 const rimTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#1a1b1d';g.fillRect(0,0,w,h);g.translate(64,64);
@@ -339,10 +359,13 @@ const rimTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#1a1b1d';g.fillRect(0,0,w,
   g.fillStyle=gr;g.beginPath();g.arc(0,0,62,0,TAU);g.fill();g.fillStyle='#16171a';
   for(let i=0;i<5;i++){g.save();g.rotate(i*TAU/5+TAU/10);g.beginPath();g.moveTo(-9,-16);g.lineTo(-17,-52);g.quadraticCurveTo(0,-58,17,-52);g.lineTo(9,-16);g.closePath();g.fill();g.restore()}
   g.fillStyle='#bfc3c7';g.beginPath();g.arc(0,0,13,0,TAU);g.fill();g.fillStyle='#3a3d40';for(let i=0;i<5;i++){const a=i*TAU/5;g.beginPath();g.arc(Math.cos(a)*7,Math.sin(a)*7,1.8,0,TAU);g.fill()}});
-const rimFace=std({map:rimTex,metalness:.85,roughness:.32}),rimMats=[MAT.rim,rimFace,rimFace];
+const rimFace=std({map:rimTex,metalness:.6,roughness:.4});
+// one geometry per wheel: tyre (uv pinned to the dark corner of rimTex) + rim caps
+const wheelOne=(()=>{const t=wheelGeo.clone().toNonIndexed(),uv=t.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.01,.01);
+  const r=rimGeo.clone().toNonIndexed();for(const g of[t,r])g.clearGroups();return mergeGeometries([t,r])})();
 function addWheels(G,L,W,r,wb,wide=.28){G.userData.wheels=[];G.userData.fronts=[];
   for(const u of[wb,-wb])for(const s of[-1,1]){const piv=new THREE.Group();piv.position.set(s*(W/2-wide/2+.02),r,-u);const sp=new THREE.Group();piv.add(sp);
-    const t=new THREE.Mesh(wheelGeo,MAT.tire);t.scale.set(wide,r,r);t.castShadow=true;sp.add(t);const rm=new THREE.Mesh(rimGeo,rimMats);rm.scale.set(wide,r,r);sp.add(rm);
+    const t=new THREE.Mesh(wheelOne,rimFace);t.scale.set(wide,r,r);t.castShadow=true;t.userData.keep=true;sp.add(t);
     G.add(piv);G.userData.wheels.push(sp);if(u>0)G.userData.fronts.push(piv)}}
 function lightbar(G,y,z,w=1.2){G.add(box(w,.1,.32,MAT.black,0,y,z));G.add(box(w*.42,.13,.28,MAT.red,-w*.26,y+.1,z));G.add(box(w*.42,.13,.28,MAT.blue,w*.26,y+.1,z))}
 const BODY={
@@ -391,6 +414,7 @@ function buildVehicle(kind,color){const S=SPEC[kind],G=new THREE.Group(),inner=n
     if(kind==='swat'){for(const s of[-1,1]){const d=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.7),std({map:srtTex}));d.position.set(s*(W/2+.012),1.45,.6);d.rotation.y=s*Math.PI/2;inner.add(d)}
       lightbar(inner,2.36,-.6,1.5);inner.add(box(2,.45,.15,MAT.black,0,.6,-rz-.14))}
     addWheels(inner,L,W,S.r,S.wb)}
+  mergeStatic(inner,[bodyMat,MAT.glass,G.userData.glass,MAT.plastic,MAT.cargo]);for(const c of inner.children)if(c.isGroup)mergeStatic(c,[bodyMat,MAT.glass]);
   G.userData.body=bodyMat;G.userData.L=L;G.userData.W=W;return G}
 function buildHeli(){const G=new THREE.Group(),inner=new THREE.Group();G.add(inner);const dark=paint(0x1a2230),white=MAT.white;
   const body=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),dark);body.scale.set(1.25,1.15,2.4);body.castShadow=true;inner.add(body);
@@ -523,15 +547,15 @@ function mkEnt(kind,x,z,h,v,color){const mesh=buildVehicle(kind,color??(kind==='
   scene.add(mesh);const S=SPEC[kind];const e={kind,mesh,x,z,h,vx:-Math.sin(h)*v,vz:-Math.cos(h)*v,w:0,hp:S.hp,max:S.hp,hl:mesh.userData.L/2,hw:mesh.userData.W/2,mass:S.mass,
     dead:false,y:0,vy:0,pitch:0,roll:0,pv:0,rv:0,burn:0,steer:0,f:v,lat:0,ctrl:0,cd:rnd(1,3),burst:0,bt:0,smT:0,stuck:0,rev:0,side:Math.random()<.5?-1:1,laneX:x,cruise:v,block:false};
   ents.push(e);return e}
-function removeEnt(e){scene.remove(e.mesh);e.removed=true}
+function removeEnt(e){drop(e.mesh);e.removed=true}
 function isCop(e){return e.kind==='cop'||e.kind==='swat'}
 
 function reset(startStars){
-  for(const e of ents)scene.remove(e.mesh);for(const o of onc)scene.remove(o.mesh);for(const h of helis)scene.remove(h.mesh);for(const r of rockets)scene.remove(r.m);
+  for(const e of ents)drop(e.mesh);for(const o of onc)drop(o.mesh);for(const h of helis)scene.remove(h.mesh);for(const r of rockets)scene.remove(r.m);
   ents=[];onc=[];helis=[];rockets=[];
   for(const p of FX){p.s.visible=false;p.pool.push(p.s)}FX.length=0;for(const d of debris){d.t=0;d.m.visible=false}for(const m of decals){m.visible=false}for(const b of bloodPools)b.m.visible=false;for(const c of casings){c.t=0;c.m.visible=false}
   P=mkEnt('player',2,0,0,state==='menu'?36:28);rkts=5;
-  for(const p of peds)scene.remove(p.mesh);peds=[];if(me)scene.remove(me.mesh);me=mkMe();onFoot=false;if(document.pointerLockElement)document.exitPointerLock();
+  for(const p of peds)drop(p.mesh);peds=[];if(me)scene.remove(me.mesh);me=mkMe();onFoot=false;if(document.pointerLockElement)document.exitPointerLock();
   heat=startStars+.02;time=0;dist=0;kills=0;shake=0;dmgFlash=0;spawnT=2;blockT=12;heliT=4;caughtT=0;deadT=0;rocketT=0;lastStars=stars();
   for(let i=0;i<16;i++)spawnTraffic(rnd(-620,-40),true);
   for(let i=0;i<10;i++)spawnOnc(rnd(-900,100));
@@ -735,6 +759,7 @@ function buildHuman(type){const C=HUM[type],top=std({color:C.top}),legM=std({col
     const el=new THREE.Group();el.position.y=-.32;sh.add(el);add(humGeo.fore,top,0,0,0,el);add(humGeo.hand,type==='swat'?MAT.black:SKIN,0,-.31,0,el);arms.push({sh,el})}
   const gun=new THREE.Group();gun.position.set(.1,.42,-.36);torso.add(gun);add(humGeo.gun,MAT.black,0,0,0,gun);add(humGeo.mag,MAT.black,0,-.12,-.08,gun);add(humGeo.stock,MAT.black,0,-.02,.36,gun);
   const muzzleO=new THREE.Object3D();muzzleO.position.set(0,.02,-.36);gun.add(muzzleO);
+  for(const g of [torso,gun,...legs.flatMap(L=>[L.hip,L.knee]),...arms.flatMap(A=>[A.sh,A.el])])mergeStatic(g);
   G.userData={body,torso,legs,arms,gun,muzzle:muzzleO};return G}
 function mkMe(){return{kind:'foot',x:0,z:0,h:0,vx:0,vz:0,f:0,y:0,hp:220,max:220,dead:false,hw:.35,hl:.35,mesh:buildHuman('player'),yaw:0,pitch:-.05,ammo:30,rel:0,crouch:false,anim:0,aimK:0,shootT:0,fall:0,bloom:0,rcv:0}}
 function poseHuman(o,dt,aiming,moving,crouch){const u=o.mesh.userData,sp=Math.min(1,o.f/4.5);o.anim+=dt*(4+o.f*1.6);
@@ -793,7 +818,7 @@ function updPeds(dt){for(const p of peds)aiPed(p,dt);
   for(const e of ents){if(e.removed||e.dead)continue;const sp=Math.hypot(e.vx,e.vz);if(sp<5)continue;const c=circles(e);
     for(const p of peds){if(p.dead||Math.abs(p.z-e.z)>e.hl+1)continue;for(let i=0;i<c.length;i+=2)if(Math.hypot(p.x-c[i],p.z-c[i+1])<e.hw+.35){killPed(p,e.vx*.8,sp*.25+2,e.vz*.8);if(e===P)shake+=.2;break}}
     if(onFoot&&e!==P&&!me.dead)for(let i=0;i<c.length;i+=2)if(Math.hypot(me.x-c[i],me.z-c[i+1])<e.hw+.35){hurt(me,sp*2.4);me.vx+=e.vx*.6;me.vz+=e.vz*.6;e.vx*=.8;e.vz*=.8;break}}
-  peds=peds.filter(p=>{const keep=!(p.dead&&p.deadT>30)&&Math.hypot(p.x-P.x,p.z-P.z)<300;if(!keep)scene.remove(p.mesh);return keep})}
+  peds=peds.filter(p=>{const keep=!(p.dead&&p.deadT>30)&&Math.hypot(p.x-P.x,p.z-P.z)<300;if(!keep)drop(p.mesh);return keep})}
 // --- player on foot ---
 const _inv=new THREE.Matrix4(),_box=new THREE.Box3(),_lr=new THREE.Ray();
 function centerRay(spread){return castShot(0,0,spread)}
@@ -908,7 +933,7 @@ function update(dt){time+=state==='play'?dt:0;
   for(const e of ents){if(e===P||e.removed)continue;const rel=e.z-P.z;
     if(rel>(isCop(e)&&!e.dead&&!e.block?420:160)||rel<-950){removeEnt(e)}}
   ents=ents.filter(e=>!e.removed);
-  for(const o of onc){o.z+=o.v*dt;o.mesh.position.set(o.x,0,o.z);for(const w of o.mesh.userData.inner.userData.wheels||[])w.rotation.x-=o.v*dt/.36;if(o.z-P.z>120){scene.remove(o.mesh);o.gone=true}}
+  for(const o of onc){o.z+=o.v*dt;o.mesh.position.set(o.x,0,o.z);for(const w of o.mesh.userData.inner.userData.wheels||[])w.rotation.x-=o.v*dt/.36;if(o.z-P.z>120){drop(o.mesh);o.gone=true}}
   onc=onc.filter(o=>!o.gone);
   for(const h of helis)aiHeli(h,dt);helis=helis.filter(h=>!h.gone&&Math.abs(h.z-P.z)<900);
   updRockets(dt);
@@ -995,11 +1020,11 @@ function showOver(){$('over').style.display='flex';$('overT').textContent=state=
 // ================= loop =================
 state='menu';reset(3);
 let last=performance.now();
-function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/1000);last=now;
-  if(!paused){const n=dt>1/45?2:1;for(let i=0;i<n;i++)update(dt/n)}
+function loop(now){requestAnimationFrame(loop);const rdt=(now-last)/1000;let dt=Math.min(.05,rdt);last=now;if(rdt<1)adaptQuality(rdt);
+  if(!paused){const n=dt>1/28?2:1;for(let i=0;i<n;i++)update(dt/n)}
   if(!window.__freeCam)updateCamera(dt);syncWorld();if(state!=='menu')hud();grade.uniforms.dmg.value=Math.min(.8,dmgFlash);grade.uniforms.tm.value=(time*60%97)|0;grade.uniforms.spd.value=state==='play'&&!onFoot&&P?clamp((Math.abs(P.f)-35)/40,0,1)*(lookBackT>0?0:1):0;composer.render()}
 requestAnimationFrame(loop);
-window.__game={footShoot,mkPed,mkEnt,hurtPed,get aimTarget(){return aimTarget},get me(){return me},get peds(){return peds},get onFoot(){return onFoot},exitCar,camera,scene,THREE,renderer,get P(){return P},get ents(){return ents},start,explosion,spark,get state(){return state},set heat(v){heat=v},updateCamera};
+window.__game={get PR(){return PR},grade,composer,footShoot,mkPed,mkEnt,hurtPed,get aimTarget(){return aimTarget},get me(){return me},get peds(){return peds},get onFoot(){return onFoot},exitCar,camera,scene,THREE,renderer,get P(){return P},get ents(){return ents},start,explosion,spark,get state(){return state},set heat(v){heat=v},updateCamera};
 </script>
 </body>
 </html>
