@@ -16,6 +16,7 @@ body.playing{cursor:none}
 #hpbar{display:flex;gap:3px}
 #hpbar div{width:46px;height:9px;background:rgba(40,40,48,.6);overflow:hidden}
 #hpbar div b{display:block;height:100%;width:100%;background:#f08cb2}
+#arbox{position:absolute;left:53px;top:36px;display:flex;gap:3px}#arbox div{width:46px;height:6px;background:rgba(40,40,48,.6);overflow:hidden}#arbox b{display:block;height:100%;background:#9a7cff}
 #stars{position:absolute;right:20px;top:14px;font-size:27px;letter-spacing:3px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #stars span{color:rgba(255,255,255,.18)}
 #stars span.on{color:#fff}
@@ -59,7 +60,7 @@ body.playing{cursor:none}
 <body>
 <div id="dmg"></div>
 <div id="hud">
-  <div id="hpbox"><div id="heart">&#10084;</div><div id="hpbar"><div><b></b></div><div><b></b></div><div><b></b></div><div><b></b></div></div></div>
+  <div id="arbox"><div><b></b></div><div><b></b></div><div><b></b></div><div><b></b></div></div><div id="hpbox"><div id="heart">&#10084;</div><div id="hpbar"><div><b></b></div><div><b></b></div><div><b></b></div><div><b></b></div></div></div>
   <div id="stars"></div>
   <div id="info"></div>
   <div id="wpn"><div class="sel">SMG</div><div id="wr">RKT</div></div>
@@ -698,7 +699,7 @@ function collidePair(a,b){if(Math.abs(a.z-b.z)>a.hl+b.hl+1||Math.abs(a.x-b.x)>a.
     if((a===P||b===P)&&!(a.dead||b.dead)&&!isCop(a===P?b:a))heat+=.015}}
 
 // ================= combat =================
-function hurt(e,d,src){if(e.dead||d<=0)return;if(e===P&&state!=='play')return;e.hp-=d;e.lastHit=time;if(e===P){dmgFlash=Math.min(1,dmgFlash+d/35);shake+=d*.012}
+function hurt(e,d,src){if(e.dead||d<=0)return;if(e===P&&state!=='play')return;if(e.kind==='foot'&&e.armor>0){const a=Math.min(e.armor,d*.7);e.armor-=a;d-=a}e.hp-=d;e.lastHit=time;if(e===P){dmgFlash=Math.min(1,dmgFlash+d/35);shake+=d*.012}
   if(e.hp<=0)kill(e,src)}
 function charMesh(m){m.traverse(o=>{if(o.isMesh&&o.material!==MAT.tire&&o.material!==MAT.glass)o.material=MAT.char})}
 function kill(e){if(e.kind==='foot'){e.dead=true;e.fall=0;e.fx=Math.random()<.5?-1.45:1.45;state='dead';deadT=0;document.body.classList.remove('playing');$('xh').style.display='none';if(document.pointerLockElement)document.exitPointerLock();return}
@@ -773,8 +774,11 @@ function aiTraffic(e,dt){if(e.ctrl>0){e.ctrl-=dt;drive(e,0,0,true,dt);return}
 function aiCop(e,dt){if(e.block){if(e.ctrl>0)e.ctrl-=dt;drive(e,0,0,true,dt);
     if(onFoot&&!e.unloaded&&Math.hypot(P.x-e.x,P.z-e.z)<75)unload(e);
     if(!e.unloaded)copShoot(e,dt);if(P.z<e.z-30&&!e.unloaded&&!onFoot){e.block=false}return}
-  if(onFoot&&state==='play'&&!P.dead&&e.ctrl<=0){const d=Math.hypot(P.x-e.x,P.z-e.z),want=clamp((d-24)*.7,0,20);
-    const hdes=Math.atan2(-(P.x-e.x),-(P.z-e.z));drive(e,e.f<want-.5?1:e.f>want+1?-1:0,clamp(angDiff(hdes,e.h)*2.5,-1,1),false,dt);
+  if(onFoot&&state==='play'&&!P.dead&&e.ctrl<=0){const d=Math.hypot(P.x-e.x,P.z-e.z);let tx=P.x,tz=P.z,want=clamp((d-24)*.7,0,20);
+    const pdz=tileDz(P.z),PL=P.x>12.5&&LOTS.find(L=>pdz>L.z0&&pdz<L.z1);
+    if(PL&&e.x<11.9){const n=Math.round((-P.z-pdz)/P_LEN);let bz=null,bd=1e9;for(const g of[PL.z0+8,PL.z1-8]){const gz=-n*P_LEN-g,dd=Math.abs(gz-e.z);if(dd<bd){bd=dd;bz=gz}}
+      tx=Math.abs(e.z-bz)<10?16:6;tz=bz;want=clamp(Math.abs(e.z-bz)*.4,7,22)}
+    const hdes=Math.atan2(-(tx-e.x),-(tz-e.z));drive(e,e.f<want-.5?1:e.f>want+1?-1:0,clamp(angDiff(hdes,e.h)*2.5,-1,1),false,dt);
     if(d<40&&Math.abs(e.f)<1.5){if(!e.unloaded)unload(e);e.block=true}else if(!e.unloaded)copShoot(e,dt);return}
   if(e.ctrl>0){e.ctrl-=dt;drive(e,0,0,true,dt);return}
   const rel=e.z-P.z,pf=Math.max(0,-P.vz);let tx,want;
@@ -840,7 +844,7 @@ function buildHuman(type){const C=HUM[type],top=std({color:C.top}),legM=std({col
       shotgun:mk([[B(.05,.07,.9),0,0,-.05],[B(.065,.06,.26),0,-.065,-.25],[B(.06,.14,.26),0,-.04,.42]],-.5,-.36)}}
   for(const g of [torso,gun,...legs.flatMap(L=>[L.hip,L.knee]),...arms.flatMap(A=>[A.sh,A.el])])mergeStatic(g);
   G.userData={body,torso,legs,arms,gun,muzzle:muzzleO,guns};return G}
-function mkMe(){return{kind:'foot',x:0,z:0,h:0,vx:0,vz:0,f:0,y:0,hp:220,max:220,dead:false,hw:.35,hl:.35,mesh:buildHuman('player'),yaw:0,pitch:-.05,ammo:30,wpn:'rifle',mag:{pistol:12,rifle:30,shotgun:6},nades:3,rel:0,crouch:false,anim:0,aimK:0,shootT:0,fall:0,bloom:0,rcv:0}}
+function mkMe(){return{kind:'foot',x:0,z:0,h:0,vx:0,vz:0,f:0,y:0,hp:220,max:220,dead:false,hw:.35,hl:.35,mesh:buildHuman('player'),yaw:0,pitch:-.05,ammo:30,armor:100,wpn:'rifle',mag:{pistol:12,rifle:30,shotgun:6},nades:3,rel:0,crouch:false,anim:0,aimK:0,shootT:0,fall:0,bloom:0,rcv:0}}
 function poseHuman(o,dt,aiming,moving,crouch){const u=o.mesh.userData,sp=Math.min(1,o.f/4.5);o.anim+=dt*(4+o.f*1.6);
   const bob=crouch?-.32:0;u.body.position.y=lerp(u.body.position.y,bob,.25);
   u.legs.forEach((L,i)=>{const ph=Math.sin(o.anim+(i?Math.PI:0));if(crouch){L.hip.rotation.x=lerp(L.hip.rotation.x,i?-1.1:-.2,.3);L.knee.rotation.x=lerp(L.knee.rotation.x,i?1.5:1.9,.3)}
@@ -882,14 +886,19 @@ function killPed(p,vx,vy,vz){if(p.dead)return;p.dead=true;p.pool=.6;if(p.marker)
 function aiPed(p,dt){if(p.dead){fallHuman(p,dt);p.deadT+=dt;if(p.pool>0&&(p.pool-=dt)<=0){p.pool=-1;bloodPool(p.x-Math.sin(p.h)*(p.fx>0?-.7:.7),p.z-Math.cos(p.h)*(p.fx>0?-.7:.7),rnd(1.6,2.3))}return}
   if(!p.marker){p.marker=new THREE.Sprite(mkMat);p.marker.scale.set(.016,.016,1);p.marker.position.y=2.25;p.marker.renderOrder=9;p.mesh.add(p.marker)}p.marker.visible=onFoot;
   const d=Math.hypot(P.x-p.x,P.z-p.z);p.t-=dt;
-  if(p.t<=0){p.t=rnd(3,7);let best=null,bd=28;for(const e of ents){if(e.removed||e===P)continue;const dd=Math.hypot(e.x-p.x,e.z-p.z);if(dd<bd){bd=dd;best=e}}
-    if(best&&Math.random()<.75){const ax=best.x-P.x,az=best.z-P.z,al=Math.hypot(ax,az)||1;p.tx=best.x+ax/al*(best.hw+.9)+rnd(-1,1);p.tz=best.z+az/al*(best.hw+.9)+rnd(-1,1)}
-    else{const a=Math.atan2(p.z-P.z,p.x-P.x)+rnd(-.7,.7),r=clamp(d*.7,9,24);p.tx=P.x+Math.cos(a)*r;p.tz=P.z+Math.sin(a)*r}}
+  if(p.t<=0||(p.cover&&p.burst<=0&&!blocker(p.x,p.z,P.x,P.z,null)&&p.t<5.5)){p.t=rnd(4,8);p.flank=p.flank??Math.random()<.3;
+    // ideal spot: flankers circle 70-110 deg around you, others stay on their side; pick the car nearest to it and hide behind it
+    const a0=Math.atan2(p.z-P.z,p.x-P.x),a=p.flank?a0+(p.side||(p.side=Math.random()<.5?-1:1))*rnd(.9,1.6):a0+rnd(-.35,.35),r=clamp(d*.85,10,26),ix=P.x+Math.cos(a)*r,iz=P.z+Math.sin(a)*r;
+    let best=null,bd=16;for(const e of ents){if(e.removed||e===P||e.dead&&e.burn>0)continue;const dd=Math.hypot(e.x-ix,e.z-iz);if(dd<bd&&Math.hypot(e.x-P.x,e.z-P.z)>6){bd=dd;best=e}}
+    if(best){const ax=best.x-P.x,az=best.z-P.z,al=Math.hypot(ax,az)||1;p.tx=best.x+ax/al*(best.hw+.8)+rnd(-.8,.8);p.tz=best.z+az/al*(best.hw+.8)+rnd(-.8,.8);p.cover=best}
+    else{p.tx=ix;p.tz=iz;p.cover=null}}
   const mx=p.tx-p.x,mz=p.tz-p.z,ml=Math.hypot(mx,mz),spd=p.type==='swat'?3.6:4.3;
   let tvx=0,tvz=0;if(ml>.6&&p.burst<=0){tvx=mx/ml*spd;tvz=mz/ml*spd}
   p.vx=lerp(p.vx,tvx,1-Math.exp(-10*dt));p.vz=lerp(p.vz,tvz,1-Math.exp(-10*dt));p.x+=p.vx*dt;p.z+=p.vz*dt;p.f=Math.hypot(p.vx,p.vz);pushOutOfCars(p,.38);pushOutOfBuildings(p,.38);
-  p.crouch=ml<=.6&&p.burst<=0&&p.cd>.5;const face=p.f>1&&p.burst<=0?Math.atan2(-p.vx,-p.vz):Math.atan2(-(P.x-p.x),-(P.z-p.z));p.h+=angDiff(face,p.h)*(1-Math.exp(-10*dt));
-  if(state==='play'&&!P.dead&&d<80){p.cd-=dt;if(p.burst>0){if((p.bt-=dt)<=0){p.bt=p.type==='swat'?.1:.16;p.burst--;enemyShot(p)}}else if(p.cd<=0){p.burst=p.type==='swat'?6:3;p.cd=p.type==='swat'?rnd(1,1.8):rnd(1.4,2.8)}}
+  p.crouch=ml<=.6&&p.burst<=0&&p.cd>.4&&!!p.cover;const face=p.f>1&&p.burst<=0?Math.atan2(-p.vx,-p.vz):Math.atan2(-(P.x-p.x),-(P.z-p.z));p.h+=angDiff(face,p.h)*(1-Math.exp(-10*dt));
+  if(state==='play'&&!P.dead&&d<80){p.cd-=dt;const moving=ml>.6;
+    if(p.burst>0){if((p.bt-=dt)<=0){p.bt=p.type==='swat'?.11:.3;p.burst--;enemyShot(p)}}
+    else if(p.cd<=0&&(!moving||Math.random()<.4)){p.burst=p.type==='swat'?rnd(4,7)|0:rnd(2,4)|0;p.cd=p.type==='swat'?rnd(1.2,2.2):rnd(1.6,3)}}
   p.pitch=0;poseHuman(p,dt,p.burst>0||d<45,p.f>1,p.crouch);
   if(p.flinch>0){p.flinch-=dt;const u=p.mesh.userData,k=Math.sin(p.flinch/.22*Math.PI)*.35;u.torso.rotation.x-=k;u.torso.rotation.z=k*.4*(p.fdx>0?1:-1)}else p.mesh.userData.torso.rotation.z=0}
 function updPeds(dt){for(const p of peds)aiPed(p,dt);
@@ -975,7 +984,14 @@ function footCam(dt){if(me.dead){fallHuman(me,dt)}
   const a=me.aimK,yaw=me.yaw,pt=me.pitch,fx=-Math.sin(yaw)*Math.cos(pt),fy=Math.sin(pt),fz=-Math.cos(yaw)*Math.cos(pt),rx=Math.cos(yaw),rz=-Math.sin(yaw);
   const dist=lerp(3.6,2.05,a),side=lerp(.8,.68,a),h=me.crouch?1.2:1.68;
   const px=me.x+rx*side,py=h,pz=me.z+rz*side,s=shake*.2;
-  camera.position.set(px-fx*dist+rnd(-s,s),Math.max(.35,py-fy*dist)+rnd(-s,s),pz-fz*dist+rnd(-s,s));camera.lookAt(px+fx*30,py-.35+fy*30,pz+fz*30);
+  // pull the camera in when a car or wall is between it and the player
+  let cd=dist;_lr.origin.set(px,py,pz);_lr.direction.set(-fx,-fy,-fz);
+  for(const e of ents){if(e.removed||Math.abs(e.x-px)>e.hl+dist+1||Math.abs(e.z-pz)>e.hl+dist+1)continue;const ht=e.kind==='truck'?3.8:SPEC[e.kind].shape==='van'?2.5:1.6;
+    _inv.copy(e.mesh.matrixWorld).invert();const r2=_lr.clone().applyMatrix4(_inv);_box.min.set(-e.hw,0,-e.hl);_box.max.set(e.hw,ht,e.hl);if(r2.intersectBox(_box,_hit)){_hit.applyMatrix4(e.mesh.matrixWorld);cd=Math.min(cd,_hit.distanceTo(_lr.origin)-.25)}}
+  {const n0=Math.round(-pz/P_LEN);for(let n=n0-1;n<=n0+1;n++)for(const b of BLD){_box.min.set(b.x0,0,-n*P_LEN-b.z1);_box.max.set(b.x1,b.h,-n*P_LEN-b.z0);if(_lr.intersectBox(_box,_hit))cd=Math.min(cd,_hit.distanceTo(_lr.origin)-.25)}}
+  cd=Math.max(.35,cd);me.camD=me.camD===undefined?cd:cd<me.camD?cd:lerp(me.camD,cd,1-Math.exp(-5*dt));const cdd=me.camD;
+  camera.position.set(px-fx*cdd+rnd(-s,s),Math.max(.35,py-fy*cdd)+rnd(-s,s),pz-fz*cdd+rnd(-s,s));
+  me.mesh.visible=cdd>.7;camera.lookAt(px+fx*30,py-.35+fy*30,pz+fz*30);
   const fov=lerp(62,40,a);if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,.2);camera.updateProjectionMatrix()}}
 
 // ================= update =================
@@ -1083,10 +1099,11 @@ function syncWorld(){world.position.z=Math.round(P.z/P_LEN)*P_LEN;
   sun.position.set(P.x+SUN.x*150,SUN.y*150,P.z+SUN.z*150);sun.target.position.set(P.x,0,P.z-15)}
 
 // ================= HUD =================
-const starsEl=$('stars'),hpSeg=[...document.querySelectorAll('#hpbar b')],mm=$('mm').getContext('2d');
+const arSeg=[...document.querySelectorAll('#arbox b')],starsEl=$('stars'),hpSeg=[...document.querySelectorAll('#hpbar b')],mm=$('mm').getContext('2d');
 let lastHud='';
 let wpnKey='';function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<span class="${i<st?'on':''}">★</span>`;
   if(h!==lastHud){starsEl.innerHTML=h;lastHud=h}
+  {const a=onFoot?me.armor/100:0;$('arbox').style.display=onFoot?'flex':'none';arSeg.forEach((b,i)=>b.style.width=clamp(a*4-i,0,1)*100+'%')}
   const k=Math.max(0,P.hp/P.max);hpSeg.forEach((b,i)=>{b.style.width=clamp(k*4-i,0,1)*100+'%';b.style.background=k<.25?'#ff4a4a':'#f08cb2'});
   const s=time|0;$('info').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}  ·  ${(dist/1609).toFixed(2)} mi  ·  ${kills} takedowns`;
   $('spd').firstChild.textContent=Math.round(Math.abs(P.f)*2.237);$('rk').textContent='ROCKETS × '+rkts;
