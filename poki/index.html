@@ -1107,7 +1107,7 @@ function footCam(dt){if(me.dead){fallHuman(me,dt)}
   cd=Math.max(.35,cd);me.camD=me.camD===undefined?cd:cd<me.camD?cd:lerp(me.camD,cd,1-Math.exp(-5*dt));const cdd=me.camD;
   camera.position.set(px-fx*cdd+rnd(-s,s),Math.max(.35,py-fy*cdd)+rnd(-s,s),pz-fz*cdd+rnd(-s,s));
   me.mesh.visible=cdd>.7;camera.lookAt(px+fx*30,py-.35+fy*30,pz+fz*30);
-  const fov=lerp(62,40,a);if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,.2);camera.updateProjectionMatrix()}}
+  const fov=lerp(62,40,a)+clamp((me.f-4.8)*1.6,0,4)*(1-a);if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,.12);camera.updateProjectionMatrix()}}
 
 // ================= update =================
 let camH=0,lookBackT=0;const camPos=new THREE.Vector3();
