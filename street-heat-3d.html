@@ -1218,7 +1218,7 @@ let wpnKey='';function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<
   const s=time|0;$('info').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}  ·  ${(dist/1609).toFixed(2)} mi  ·  ${kills} takedowns`;
   $('spd').firstChild.textContent=Math.round(Math.abs(P.f)*2.237);$('rk').textContent='ROCKETS × '+rkts;
   $('warn').textContent=caughtT>2?'COPS ARE BOXING YOU IN — DRIVE OR GET OUT (F)!':'';
-  $('dmg').style.opacity=Math.min(.9,dmgFlash);
+  {const lo=k<.3&&state==='play'?(1-k/.3)*(.22+.18*Math.sin(time*(5+(1-k/.3)*4))):0;$('dmg').style.opacity=Math.min(.9,Math.max(dmgFlash,lo))}
   if(ddT>0){ddT=Math.max(0,ddT-.016*.8);camera.getWorldDirection(_v);const d=$('dd');d.style.opacity=Math.min(1,ddT*1.6);d.style.transform=`rotate(${-angDiff(ddA,Math.atan2(_v.x,_v.z))*57.3}deg)`}else $('dd').style.opacity=0;
   $('touch').classList.toggle('foot',onFoot);
   const xh=$('xh');if(state==='play'&&(!isTouch||onFoot)){xh.style.display='block';xh.style.left=(onFoot?innerWidth/2:mx)+'px';xh.style.top=(onFoot?innerHeight/2:my)+'px';
