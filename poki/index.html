@@ -600,7 +600,7 @@ function casing(x,y,z,rx,rz,cvx=0,cvz=0){const c=casings[csI++%casings.length];c
 const mkMat=new THREE.SpriteMaterial({map:dTex((g,n)=>{g.fillStyle='#ff2a2a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=5;g.beginPath();g.moveTo(n*.18,n*.25);g.lineTo(n*.82,n*.25);g.lineTo(n/2,n*.78);g.closePath();g.stroke();g.fill()}),sizeAttenuation:false,depthTest:false,toneMapped:false,transparent:true});
 const mzLight=new THREE.PointLight(0xffb060,0,14,1.6);scene.add(mzLight);
 function updSmall(dt){for(const c of casings){if(c.t<=0)continue;c.t-=dt;if(c.t<=0){c.m.visible=false;continue}c.vy-=18*dt;c.m.position.x+=c.vx*dt;c.m.position.y+=c.vy*dt;c.m.position.z+=c.vz*dt;c.m.rotation.y+=14*dt;c.m.rotation.x+=9*dt;
-    if(c.m.position.y<.03){c.m.position.y=.03;c.vy*=-.35;c.vx*=.5;c.vz*=.5}}
+    if(c.m.position.y<.03){c.m.position.y=.03;c.vy*=-.35;c.vx*=.5;c.vz*=.5;if(c.b++<2)sfx('tink',c.b<2?1:.5)}}
   for(const b of bloodPools){if(!b.m.visible||b.t>4)continue;b.t+=dt;b.m.scale.setScalar(b.s*Math.min(1,.15+b.t/3.5))}
   mzLight.intensity*=Math.exp(-40*dt)}
 // debris
@@ -632,7 +632,7 @@ function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
 function blip(f0,f1,dur,vol){if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur)}
 function sfx(kind,vol=1){if(!AC||muted||vol<=.01)return;if(kind==='shot'&&vol>.6)sfx('thump',vol);const t=AC.currentTime,src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;src.connect(f);f.connect(g);g.connect(AC.destination);
-  const S={thump:['lowpass',240,.16,.5],shot:['bandpass',1600,.08,.12],boom:['lowpass',380,1.4,.7],rocket:['lowpass',900,.45,.25],hit:['highpass',2800,.06,.1],crash:['lowpass',650,.35,.35],scrape:['highpass',1800,.12,.05]}[kind];
+  const S={thump:['lowpass',240,.16,.5],shot:['bandpass',1600,.08,.12],boom:['lowpass',380,1.4,.7],rocket:['lowpass',900,.45,.25],hit:['highpass',2800,.06,.1],crash:['lowpass',650,.35,.35],scrape:['highpass',1800,.12,.05],tink:['highpass',5200,.04,.07]}[kind];
   if(kind==='shot'||kind==='boom'||kind==='rocket'){const eg=AC.createGain();eg.gain.value=kind==='boom'?.5:.28;g.connect(eg);eg.connect(echo)}
   f.type=S[0];f.frequency.value=S[1];g.gain.setValueAtTime(S[3]*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+S[2]);src.start(t,Math.random()*.5);src.stop(t+S[2])}
 
