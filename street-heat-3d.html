@@ -632,7 +632,7 @@ function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
 function blip(f0,f1,dur,vol){if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur)}
 function sfx(kind,vol=1){if(!AC||muted||vol<=.01)return;if(kind==='shot'&&vol>.6)sfx('thump',vol);const t=AC.currentTime,src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;src.connect(f);f.connect(g);g.connect(AC.destination);
-  const S={thump:['lowpass',240,.16,.5],shot:['bandpass',1600,.08,.12],boom:['lowpass',380,1.4,.7],rocket:['lowpass',900,.45,.25],hit:['highpass',2800,.06,.1],crash:['lowpass',650,.35,.35],scrape:['highpass',1800,.12,.05],tink:['highpass',5200,.04,.07],step:['lowpass',420,.07,.22]}[kind];
+  const S={thump:['lowpass',240,.16,.5],shot:['bandpass',1600,.08,.12],boom:['lowpass',380,1.4,.7],rocket:['lowpass',900,.45,.25],hit:['highpass',2800,.06,.1],crash:['lowpass',650,.35,.35],scrape:['highpass',1800,.12,.05],tink:['highpass',5200,.04,.07],step:['lowpass',420,.07,.22],beat:['lowpass',150,.16,.55]}[kind];
   if(kind==='shot'||kind==='boom'||kind==='rocket'){const eg=AC.createGain();eg.gain.value=kind==='boom'?.5:.28;g.connect(eg);eg.connect(echo)}
   f.type=S[0];f.frequency.value=S[1];g.gain.setValueAtTime(S[3]*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+S[2]);src.start(t,Math.random()*.5);src.stop(t+S[2])}
 
@@ -664,7 +664,7 @@ addEventListener('touchend',tEnd);addEventListener('touchcancel',tEnd);
 
 // ================= game state =================
 let mLPress=false,nadeT=0,exitReq=false;const nades=[];
-let slowT=0,state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,ddT=0,ddA=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,msgT=0,flashOn=0;
+let hbPh=0,slowT=0,state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,ddT=0,ddA=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,msgT=0,flashOn=0;
 let best=JSON.parse(localStorage.sh3d_best||'{"t":0,"mi":0}');
 const TRAFFIC=['sedan','sedan','sedan','suv','suv','van','truck','truck'];
 const CIV=[0xf2f2f2,0xbfc3c7,0x8a8f95,0x222428,0x5a6068,0x9a1b1b,0x1d3d7a,0xc9b48a,0x2f5d3a,0xe8e2d0];
@@ -1231,6 +1231,7 @@ let wpnKey='';function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<
   const s=time|0;$('info').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}  ·  ${(dist/1609).toFixed(2)} mi  ·  ${kills} takedowns`;
   $('spd').firstChild.textContent=Math.round(Math.abs(P.f)*2.237);$('rk').textContent='ROCKETS × '+rkts;
   $('warn').textContent=caughtT>2?'COPS ARE BOXING YOU IN — DRIVE OR GET OUT (F)!':'';
+  if(k<.3&&state==='play'&&k>0){const r=1.1+(1-k/.3)*.9,ph=time*r%1;if(ph<hbPh){sfx('beat',.9);setTimeout(()=>sfx('beat',.55),170)}hbPh=ph}
   {const lo=k<.3&&state==='play'?(1-k/.3)*(.22+.18*Math.sin(time*(5+(1-k/.3)*4))):0;$('dmg').style.opacity=Math.min(.9,Math.max(dmgFlash,lo))}
   if(ddT>0){ddT=Math.max(0,ddT-.016*.8);camera.getWorldDirection(_v);const d=$('dd');d.style.opacity=Math.min(1,ddT*1.6);d.style.transform=`rotate(${-angDiff(ddA,Math.atan2(_v.x,_v.z))*57.3}deg)`}else $('dd').style.opacity=0;
   $('touch').classList.toggle('foot',onFoot);
