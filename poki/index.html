@@ -576,7 +576,7 @@ const tracers=[],trGeo=new THREE.BoxGeometry(.05,.05,1).translate(0,0,-.5);
 for(let i=0;i<50;i++){const m=new THREE.Mesh(trGeo,new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,toneMapped:false,blending:THREE.AdditiveBlending,depthWrite:false}));m.visible=false;scene.add(m);tracers.push({m,t:0})}
 let trI=0;const _v=new THREE.Vector3();
 function tracer(x0,y0,z0,x1,y1,z1,col){const T=tracers[trI++%tracers.length];T.m.visible=true;T.t=.06;T.m.material.color.set(col);
-  T.m.position.set(x0,y0,z0);_v.set(x1,y1,z1);T.m.lookAt(_v);T.m.scale.set(1,1,Math.hypot(x1-x0,y1-y0,z1-z0));T.m.material.opacity=1}
+  T.m.position.set(x0,y0,z0);_v.set(x1,y1,z1);T.m.lookAt(_v);T.m.scale.set(1,1,Math.hypot(x1-x0,y1-y0,z1-z0));T.m.material.opacity=1;T.vx=T.vz=0;return T}
 // bullet holes (cars + ground), blood pools, shell casings, enemy markers, muzzle light
 function dTex(fn,n=64){const c=document.createElement('canvas');c.width=c.height=n;fn(c.getContext('2d'),n);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 const holeTex=dTex((g,n)=>{let gr=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);gr.addColorStop(0,'rgba(5,5,5,1)');gr.addColorStop(.28,'rgba(15,14,13,1)');gr.addColorStop(.38,'rgba(200,200,205,.9)');gr.addColorStop(.55,'rgba(60,58,55,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,n,n)});
@@ -596,7 +596,7 @@ const bloodPools=[];for(let i=0;i<24;i++){const m=new THREE.Mesh(new THREE.Plane
 function bloodPool(x,z,size){const b=bloodPools[bpI++%bloodPools.length];b.m.visible=true;b.m.position.set(x,.035,z);b.m.rotation.y=Math.random()*6.28;b.t=0;b.s=size;b.m.scale.setScalar(.01)}
 const casGeo=new THREE.CylinderGeometry(.012,.012,.05,6).rotateZ(Math.PI/2),casMat=new THREE.MeshStandardMaterial({color:0xc9a24a,metalness:1,roughness:.3});
 const casings=[];for(let i=0;i<40;i++){const m=new THREE.Mesh(casGeo,casMat);m.visible=false;scene.add(m);casings.push({m,t:0})}let csI=0;
-function casing(x,y,z,rx,rz){const c=casings[csI++%casings.length];c.m.visible=true;c.m.position.set(x,y,z);Object.assign(c,{vx:rx*rnd(2,3.2),vy:rnd(2.2,3.4),vz:rz*rnd(2,3.2),t:2.5,b:0})}
+function casing(x,y,z,rx,rz,cvx=0,cvz=0){const c=casings[csI++%casings.length];c.m.visible=true;c.m.position.set(x,y,z);Object.assign(c,{vx:cvx*.92+rx*rnd(2,3.2),vy:rnd(2.2,3.4),vz:cvz*.92+rz*rnd(2,3.2),t:2.5,b:0})}
 const mkMat=new THREE.SpriteMaterial({map:dTex((g,n)=>{g.fillStyle='#ff2a2a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=5;g.beginPath();g.moveTo(n*.18,n*.25);g.lineTo(n*.82,n*.25);g.lineTo(n/2,n*.78);g.closePath();g.stroke();g.fill()}),sizeAttenuation:false,depthTest:false,toneMapped:false,transparent:true});
 const mzLight=new THREE.PointLight(0xffb060,0,14,1.6);scene.add(mzLight);
 function updSmall(dt){for(const c of casings){if(c.t<=0)continue;c.t-=dt;if(c.t<=0){c.m.visible=false;continue}c.vy-=18*dt;c.m.position.x+=c.vx*dt;c.m.position.y+=c.vy*dt;c.m.position.z+=c.vz*dt;c.m.rotation.y+=14*dt;c.m.rotation.x+=9*dt;
@@ -806,7 +806,7 @@ function playerShoot(){let hit,head=false,dir;
   else{const r=castShot(mx/innerWidth*2-1,-(my/innerHeight)*2+1,carSpread());hit=r.hit;head=r.head;dir=r.dir}
   carBloom=Math.min(.02,carBloom+.003);
   const tx=aimPt.x-P.x,tz=aimPt.z-P.z,dd=Math.hypot(tx,tz)||1;const ox=P.x+tx/dd*1.1,oy=1.25,oz=P.z+tz/dd*1.1;
-  shotFX(ox,oy,oz,tz/dd,-tx/dd);sfx('shot',.7);impactMark(hit);
+  shotFX(ox,oy,oz,tz/dd,-tx/dd,P.vx,P.vz);sfx('shot',.7);impactMark(hit);
   if(hit){if(hit.isPed){const k=hurtPed(hit,head?120:30,dir?dir.x:tx/dd,dir?dir.z:tz/dd,head);hitMark(k,head)}
     else if(hit.mesh&&hit.mesh.userData.rotor){hurtHeli(hit,9);hitMark(hit.dead,false)}else{hurt(hit,9,P);sfx('hit',.3)}spark(aimPt.x,aimPt.y,aimPt.z,6,5,2)}
   else if(aimPt.y<.5)spark(aimPt.x,.05,aimPt.z,8,5,4)}
@@ -1039,7 +1039,8 @@ function impactMark(hit){if(shotN&&shotN.wall){decal(scene,shotN.local,shotN.n,r
   if(shotN){decal(shotN.obj,shotN.local,shotN.n,rnd(.07,.1),holeMat);return}
   if(!hit&&aimPt.y<.05){_n.set(0,1,0);decal(scene,aimPt,_n,rnd(.12,.2),chipMat)}}
 function hitMark(kill,head){hitT=.18;const u=$('xh').querySelector('u');u.className=kill?'k':'';u.style.transform=`scale(${head||kill?1.25:.9})`;blip(kill?1400:2100,kill?700:1800,kill?.12:.05,.05)}
-function shotFX(ox,oy,oz,rx,rz){tracer(ox,oy,oz,aimPt.x,aimPt.y,aimPt.z,0xfff0a0);muzzle(ox,oy,oz,.8);mzLight.position.set(ox,oy,oz);mzLight.intensity=60;casing(ox+rx*.05,oy,oz+rz*.05,rx,rz)}
+// cv = shooter's velocity (car SMG): flash, tracer and shells ride along with the car instead of being left behind
+function shotFX(ox,oy,oz,rx,rz,cvx=0,cvz=0){const T=tracer(ox,oy,oz,aimPt.x,aimPt.y,aimPt.z,0xfff0a0);T.vx=cvx;T.vz=cvz;emit('glow',ox,oy,oz,cvx,0,cvz,.06,1.2*.8,1.8*.8,{col:0xffd080,a:1,k:4});mzLight.position.set(ox,oy,oz);mzLight.intensity=60;casing(ox+rx*.05,oy,oz+rz*.05,rx,rz,cvx,cvz)}
 const WPN={pistol:{name:'PISTOL',rate:.2,mag:12,dmg:42,head:3,sp:[.0011,.006],kick:[.016,.022],auto:false,rel:1.15,pel:1,car:5},
   rifle:{name:'RIFLE',rate:.1,mag:30,dmg:34,head:3.5,sp:[.0016,.011],kick:[.009,.014],auto:true,rel:1.7,pel:1,car:6},
   shotgun:{name:'SHOTGUN',rate:.8,mag:6,dmg:17,head:1.6,sp:[.028,.04],kick:[.045,.06],auto:false,rel:2.2,pel:9,car:5}};
@@ -1175,7 +1176,7 @@ function update(dt){time+=state==='play'?dt:0;
   {const gm=P.mesh.userData.glass,want=P.hp<P.max*.65?crackTex:null;if(gm&&gm.emissiveMap!==want){gm.emissiveMap=want;gm.emissive.set(want?0x9a9a9a:0);gm.needsUpdate=true}}
   // ---------- fx ----------
   updFX(dt);updSparks(dt);updDebris(dt);updSmall(dt);updNades(dt);carBloom=Math.max(0,carBloom-dt*.04);if(!onFoot)hitT-=dt;
-  for(const T of tracers)if(T.t>0){T.t-=dt;T.m.material.opacity=Math.max(0,T.t/.06);if(T.t<=0)T.m.visible=false}
+  for(const T of tracers)if(T.t>0){T.t-=dt;T.m.position.x+=(T.vx||0)*dt;T.m.position.z+=(T.vz||0)*dt;T.m.material.opacity=Math.max(0,T.t/.06);if(T.t<=0)T.m.visible=false}
   for(const L of flashes)if(L.userData.t>0){L.userData.t-=dt;L.intensity*=Math.exp(-7*dt);if(L.userData.t<=0)L.intensity=0}
   // ---------- states ----------
   if(state==='dead'||state==='caught'){deadT+=dt;if(deadT>2.2&&$('over').style.display!=='flex')showOver()}
