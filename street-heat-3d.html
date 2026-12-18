@@ -597,6 +597,7 @@ const casings=[];for(let i=0;i<40;i++){const m=new THREE.Mesh(casGeo,casMat);m.v
 function casing(x,y,z,rx,rz,cvx=0,cvz=0){const c=casings[csI++%casings.length];c.m.visible=true;c.m.position.set(x,y,z);Object.assign(c,{vx:cvx*.92+rx*rnd(2,3.2),vy:rnd(2.2,3.4),vz:cvz*.92+rz*rnd(2,3.2),t:2.5,b:0})}
 const mkMat=new THREE.SpriteMaterial({map:dTex((g,n)=>{g.fillStyle='#ff2a2a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=5;g.beginPath();g.moveTo(n*.18,n*.25);g.lineTo(n*.82,n*.25);g.lineTo(n/2,n*.78);g.closePath();g.stroke();g.fill()}),sizeAttenuation:false,depthTest:false,toneMapped:false,transparent:true});
 const mzLight=new THREE.PointLight(0xffb060,0,14,1.6);scene.add(mzLight);
+const sirenL=new THREE.PointLight(0xff1130,0,26,1.6);scene.add(sirenL);
 function updSmall(dt){for(const c of casings){if(c.t<=0)continue;c.t-=dt;if(c.t<=0){c.m.visible=false;continue}c.vy-=18*dt;c.m.position.x+=c.vx*dt;c.m.position.y+=c.vy*dt;c.m.position.z+=c.vz*dt;c.m.rotation.y+=14*dt;c.m.rotation.x+=9*dt;
     if(c.m.position.y<.03){c.m.position.y=.03;c.vy*=-.35;c.vx*=.5;c.vz*=.5;if(c.b++<2)sfx('tink',c.b<2?1:.5)}}
   for(const b of bloodPools){if(!b.m.visible||b.t>4)continue;b.t+=dt;b.m.scale.setScalar(b.s*Math.min(1,.15+b.t/3.5))}
@@ -1174,6 +1175,7 @@ function update(dt){time+=state==='play'?dt:0;
   updRockets(dt);
   // ---------- mesh sync ----------
   flashOn+=dt;const on=(flashOn*6|0)%2,ph=(flashOn*12|0)%4;MAT.red.emissiveIntensity=on?16:.3;MAT.blue.emissiveIntensity=on?.3:34;MAT.red2.emissiveIntensity=on?.3:16;MAT.blue2.emissiveIntensity=on?34:.3;MAT.strobe.emissiveIntensity=((flashOn*3)%1<.08)?22:0;
+  {let nc=null,nd=1e9;for(const e of ents)if(isCop(e)&&!e.dead&&!e.block){const d=(e.x-P.x)**2+(e.z-P.z)**2;if(d<nd){nd=d;nc=e}}if(nc&&nd<60*60){sirenL.position.set(nc.x,3.2,nc.z);sirenL.color.setHex(on?0x2a55ff:0xff1130);sirenL.intensity=on?50:60}else sirenL.intensity=0}
   for(const e of ents){const m=e.mesh,inner=m.userData.inner;m.position.set(e.x,e.y,e.z);
     if(e.dead)m.rotation.set(e.pitch,e.h,e.roll,'YXZ');else{m.rotation.set(0,e.h,0);inner.rotation.z=lerp(inner.rotation.z,clamp(-e.lat*.012-e.steer*e.f*.0016,-.08,.08),.2);inner.rotation.x=lerp(inner.rotation.x,0,.1)}
     const ud=inner.userData;if(ud.wheels)for(const w of ud.wheels)w.rotation.x-=e.f*dt/SPEC[e.kind].r;if(ud.fronts)for(const p of ud.fronts)p.rotation.y=e.steer*.45}
