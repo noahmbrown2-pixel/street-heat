@@ -9,6 +9,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:'Sego
 canvas{display:block}
 body.playing{cursor:none}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 58%,rgba(0,0,0,.42) 100%)}
+#dd{position:fixed;inset:0;pointer-events:none;opacity:0}#dd i{position:absolute;top:7vh;left:50%;width:44vmin;height:10vmin;margin-left:-22vmin;background:radial-gradient(ellipse at 50% 0%,rgba(230,20,20,.85),rgba(230,20,20,0) 70%)}
 #dmg{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(160,0,0,0) 45%,rgba(190,0,0,.65) 100%)}
 #hud{position:fixed;inset:0;pointer-events:none;color:#fff;display:none}
 #hpbox{position:absolute;left:22px;top:18px;display:flex;align-items:center;gap:9px}
@@ -66,7 +67,7 @@ body.touch #spd{right:auto;left:50%;bottom:auto;top:10px;transform:translateX(-5
 <script>if(!window.PokiSDK){const ok=()=>Promise.resolve();window.PokiSDK={init:ok,gameLoadingFinished(){},gameplayStart(){},gameplayStop(){},commercialBreak:ok,rewardedBreak:()=>Promise.resolve(false)}}</script>
 </head>
 <body>
-<div id="dmg"></div>
+<div id="dmg"></div><div id="dd"><i></i></div>
 <div id="hud">
   <div id="arbox"><div><b></b></div><div><b></b></div><div><b></b></div><div><b></b></div></div><div id="hpbox"><div id="heart">&#10084;</div><div id="hpbar"><div><b></b></div><div><b></b></div><div><b></b></div><div><b></b></div></div></div>
   <div id="stars"></div>
@@ -660,7 +661,7 @@ addEventListener('touchend',tEnd);addEventListener('touchcancel',tEnd);
 
 // ================= game state =================
 let mLPress=false,nadeT=0,exitReq=false;const nades=[];
-let state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,msgT=0,flashOn=0;
+let state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,ddT=0,ddA=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,msgT=0,flashOn=0;
 let best={t:0,mi:0};try{best=JSON.parse(localStorage.sh3d_best||'{"t":0,"mi":0}')}catch(e){}
 const TRAFFIC=['sedan','sedan','sedan','suv','suv','van','truck','truck'];
 const CIV=[0xf2f2f2,0xbfc3c7,0x8a8f95,0x222428,0x5a6068,0x9a1b1b,0x1d3d7a,0xc9b48a,0x2f5d3a,0xe8e2d0];
@@ -680,7 +681,7 @@ function reset(startStars){
   for(const p of FX){p.s.visible=false;p.pool.push(p.s)}FX.length=0;for(const d of debris){d.t=0;d.m.visible=false}for(const m of decals){m.visible=false}for(const b of bloodPools)b.m.visible=false;for(const c of casings){c.t=0;c.m.visible=false}
   P=mkEnt('player',2,0,0,state==='menu'?36:28);rkts=5;
   lotDone.clear();for(const p of peds)drop(p.mesh);peds=[];for(const n of nades)scene.remove(n.m);nades.length=0;nadeT=0;if(me)scene.remove(me.mesh);me=mkMe();onFoot=false;if(document.pointerLockElement)document.exitPointerLock();
-  heat=startStars+.02;time=0;dist=0;kills=0;shake=0;dmgFlash=0;spawnT=2;blockT=12;heliT=4;caughtT=0;deadT=0;rocketT=0;lastStars=stars();
+  heat=startStars+.02;time=0;dist=0;kills=0;shake=0;dmgFlash=0;ddT=0;spawnT=2;blockT=12;heliT=4;caughtT=0;deadT=0;rocketT=0;lastStars=stars();
   for(let i=0;i<16;i++)spawnTraffic(rnd(-620,-40),true);
   for(let i=0;i<10;i++)spawnOnc(rnd(-900,100));
   camH=P.h}
@@ -771,16 +772,17 @@ function explosion(x,y,z,big=1,src){const vol=clamp(1-Math.hypot(x-P.x,z-P.z)/70
   for(const p of peds){const d=Math.hypot(p.x-x,p.z-z);if(d<10*big){const a=Math.atan2(p.z-z,p.x-x),k=1-d/(10*big);if(!p.dead)killPed(p,Math.cos(a)*12*k,9*k+3,Math.sin(a)*12*k);}}
   if(onFoot&&!me.dead){const d=Math.hypot(me.x-x,me.z-z);if(d<9*big){const k=1-d/(9*big),a=Math.atan2(me.z-z,me.x-x);hurt(me,170*k*big);me.vx+=Math.cos(a)*9*k;me.vz+=Math.sin(a)*9*k}}}
 function muzzle(x,y,z,s=1){emit('glow',x,y,z,0,0,0,.06,1.2*s,1.8*s,{col:0xffd080,a:1,k:4})}
+function dirHit(x,z){ddA=Math.atan2(x-P.x,z-P.z);ddT=1}
 function enemyShot(e,isHeli){const ox=e.x,oy=isHeli?e.y-1.5:e.isPed?(e.crouch?1.05:1.42):1.4,oz=e.z,d=Math.hypot(P.x-ox,P.z-oz);
   let hitP=clamp(.5-d/170-Math.abs(P.f)/260,.06,.5);let tx,ty,tz;
   if(onFoot){hitP=clamp(.3-d/140,.04,.3)*(me.f>2?.7:1)*(me.crouch?.6:1)*(e.isPed?1:.8);
     const b=!isHeli&&blocker(ox,oz,P.x,P.z,e.isPed?null:e);if(b&&(me.crouch||Math.random()<.6)){const t=rnd(.55,.9);tx=lerp(ox,P.x,t);tz=lerp(oz,P.z,t);ty=rnd(.5,1.2);spark(tx,ty,tz,6,4,2);
       tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz,.7);sfx('shot',.5*clamp(1-d/220,.05,1));sfx('hit',.2);return}
-    if(Math.random()<hitP){hurt(me,isHeli?7:e.kind==='swat'?7:5);tx=me.x;ty=rnd(.9,1.5);tz=me.z;emit('smoke',tx,ty,tz,0,.5,0,.4,.2,.6,{col:0x6e0b0b,a:.7});sfx('hit',.5);
+    if(Math.random()<hitP){dirHit(ox,oz);hurt(me,isHeli?7:e.kind==='swat'?7:5);tx=me.x;ty=rnd(.9,1.5);tz=me.z;emit('smoke',tx,ty,tz,0,.5,0,.4,.2,.6,{col:0x6e0b0b,a:.7});sfx('hit',.5);
       tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz,.7);sfx('shot',.55*clamp(1-d/220,.05,1));return}
     const a=Math.random()*TAU,r=rnd(.8,4);tx=P.x+Math.cos(a)*r;ty=.03;tz=P.z+Math.sin(a)*r;spark(tx,.05,tz,10,4,5);emit('smoke',tx,.3,tz,0,.8,0,rnd(.5,.9),.3,1.4,{col:0xb5aa96,a:.5,drag:2});
     tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz,.7);sfx('shot',.55*clamp(1-d/220,.05,1));return}
-  if(Math.random()<hitP){tx=P.x+rnd(-.7,.7);ty=rnd(.6,1.2);tz=P.z+rnd(-1.6,1.6);hurt(P,isHeli?6:e.kind==='swat'?5:4);spark(tx,ty,tz,7,5,2);sfx('hit',.45)}
+  if(Math.random()<hitP){dirHit(ox,oz);tx=P.x+rnd(-.7,.7);ty=rnd(.6,1.2);tz=P.z+rnd(-1.6,1.6);hurt(P,isHeli?6:e.kind==='swat'?5:4);spark(tx,ty,tz,7,5,2);sfx('hit',.45)}
   else{const a=Math.random()*TAU,r=rnd(2.2,8);tx=P.x+Math.cos(a)*r+P.vx*.12;ty=.03;tz=P.z+Math.sin(a)*r+P.vz*.12;spark(tx,.05,tz,16,6,7);
     emit('fire',tx,.25,tz,0,1,0,.08,.6,1.2,{a:.8});if(Math.random()<.45)emit('smoke',tx,.4,tz,P.vx*.3,1,P.vz*.3,rnd(.6,1.1),.5,2.6,{col:0xb5aa96,a:.55,drag:2})}
   tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz);sfx('shot',.55*clamp(1-d/220,.05,1))}
@@ -1216,6 +1218,7 @@ let wpnKey='';function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<
   $('spd').firstChild.textContent=Math.round(Math.abs(P.f)*2.237);$('rk').textContent='ROCKETS × '+rkts;
   $('warn').textContent=caughtT>2?'COPS ARE BOXING YOU IN — DRIVE OR GET OUT (F)!':'';
   $('dmg').style.opacity=Math.min(.9,dmgFlash);
+  if(ddT>0){ddT=Math.max(0,ddT-.016*.8);camera.getWorldDirection(_v);const d=$('dd');d.style.opacity=Math.min(1,ddT*1.6);d.style.transform=`rotate(${-angDiff(ddA,Math.atan2(_v.x,_v.z))*57.3}deg)`}else $('dd').style.opacity=0;
   $('touch').classList.toggle('foot',onFoot);
   const xh=$('xh');if(state==='play'&&(!isTouch||onFoot)){xh.style.display='block';xh.style.left=(onFoot?innerWidth/2:mx)+'px';xh.style.top=(onFoot?innerHeight/2:my)+'px';
     const sp=onFoot?footSpread():carSpread(),g=Math.round(3+sp*innerHeight*.62),b=xh.children;
