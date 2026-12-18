@@ -4,18 +4,18 @@ Reads street-heat-3d.html, bundles three.js locally (no CDN) and writes a
 folder plus a zip with index.html at its root. Rerun it after the game changes.
   poki: adds the Poki SDK hooks (loading finished, gameplay start/stop, ad
         breaks between runs) -> poki/ and street-heat-poki.zip
-  itch, newgrounds: no SDK, no ads -> itch/ or newgrounds/ and a matching zip
+  itch, newgrounds, gamejolt: no SDK, no ads -> a folder named after the target and a matching zip
   crazy: CrazyGames SDK v3 (midgame ad between runs, gameplay start/stop,
         respects the site's mute setting) -> crazy/ and street-heat-crazy.zip
 
-Usage: python build-poki.py <path to unpacked three@0.160.0 npm package> [poki|itch|crazy|newgrounds]
+Usage: python build-poki.py <path to unpacked three@0.160.0 npm package> [poki|itch|crazy|newgrounds|gamejolt]
 """
 import os, re, shutil, sys, zipfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PKG = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'node_modules', 'three')
 TARGET = sys.argv[2] if len(sys.argv) > 2 else 'poki'
-assert TARGET in ('poki', 'itch', 'crazy', 'newgrounds')
+assert TARGET in ('poki', 'itch', 'crazy', 'newgrounds', 'gamejolt')
 OUT = os.path.join(ROOT, TARGET)
 
 src = open(os.path.join(ROOT, 'street-heat-3d.html'), encoding='utf-8').read()
