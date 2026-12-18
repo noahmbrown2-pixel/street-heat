@@ -1087,7 +1087,7 @@ function updFoot(dt){const aiming=(mR||tch.tAim)&&!me.rel;me.aimK=lerp(me.aimK,a
   const spd=me.crouch?2.1:aiming?3:keys.ShiftLeft||Math.hypot(joy.dx,joy.dy)>.95?7.2:4.6,fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),rx=Math.cos(me.yaw),rz=-Math.sin(me.yaw);
   let vx=fx*iz+rx*ix,vz=fz*iz+rz*ix;const vl=Math.hypot(vx,vz);if(vl>0){const m=joy.id!==null?Math.min(1,vl):1;vx=vx/vl*spd*m;vz=vz/vl*spd*m}
   const k=1-Math.exp(-11*dt);me.vx=lerp(me.vx,vx,k);me.vz=lerp(me.vz,vz,k);me.x+=me.vx*dt;me.z+=me.vz*dt;me.f=Math.hypot(me.vx,me.vz);
-  if(me.f>1.2){me.stp=(me.stp||0)+me.f*dt;if(me.stp>(me.f>6?2.3:1.7)){me.stp=0;sfx('step',(me.crouch?.3:me.f>6?.9:.6)*rnd(.7,1))}}
+  if(me.f>1.2){me.stp=(me.stp||0)+me.f*dt;if(me.stp>(me.f>6?2.3:1.7)){me.stp=0;sfx('step',(me.crouch?.3:me.f>6?.9:.6)*rnd(.7,1));if(me.f>6&&!me.crouch)emit('smoke',me.x-me.vx/me.f*.3,.08,me.z-me.vz/me.f*.3,rnd(-.4,.4)-me.vx*.1,rnd(.3,.7),rnd(-.4,.4)-me.vz*.1,rnd(.4,.7),.15,.7,{col:0xb5aa96,a:.35,drag:2})}}
   pushOutOfCars(me,.38);pushOutOfBuildings(me,.38);if(Math.abs(me.x+12)<.45)me.x=me.x<-12?-12.45:-11.55;me.x=clamp(me.x,-34.6,70);
   if(time-(me.lastHit||0)>4)me.hp=Math.min(me.max,me.hp+6*dt);
   me.bloom=Math.max(0,me.bloom-dt*.05);{const rc=Math.min(me.rcv,dt*.12);me.pitch-=rc;me.rcv-=rc}
