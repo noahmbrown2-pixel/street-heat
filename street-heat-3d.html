@@ -500,7 +500,7 @@ function buildVehicle(kind,color){const S=SPEC[kind],G=new THREE.Group(),inner=n
     if(S.shape!=='van'){const g0=B.glass[0];for(const s of[-1,1]){const mr=box(.2,.12,.09,bodyMat,s*(W/2+.08),g0[1]+.04,-g0[0]+.05);inner.add(mr);inner.add(box(.1,.03,.05,MAT.black,s*(W/2),g0[1],-g0[0]+.1));
         inner.add(box(.012,.42,.012,MAT.black,s*(W/2+.004),.62,-g0[0]+.25));inner.add(box(.012,.42,.012,MAT.black,s*(W/2+.004),.62,-(g0[0]+B.glass[3][0])/2));
         inner.add(box(.03,.03,.16,MAT.chrome,s*(W/2+.01),.72,-(g0[0]+B.glass[3][0])/2+.2))}}
-    if(kind==='player'){for(const x of[-.78,-.5,.5,.78]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.06,14).rotateX(Math.PI/2),MAT.tail);t.position.set(x,.74,rz+.1);inner.add(t)}
+    if(kind==='player'){const tm=MAT.tail.clone();G.userData.tail=tm;for(const x of[-.78,-.5,.5,.78]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.06,14).rotateX(Math.PI/2),tm);t.position.set(x,.74,rz+.1);inner.add(t)}
       for(const s of[-1,1])inner.add(box(.06,.28,.18,bodyMat,s*.62,1.06,rz-.28));inner.add(box(1.82,.05,.36,bodyMat,0,1.22,rz-.3));
       for(const s of[-1,1])inner.add(box(.06,.14,.38,bodyMat,s*.91,1.22,rz-.3));
       const pl=new THREE.Mesh(new THREE.PlaneGeometry(.52,.26),std({map:plateTex}));pl.position.set(0,.52,rz+.11);inner.add(pl);
@@ -715,6 +715,7 @@ function drive(e,thr,steer,hb,dt){const S=SPEC[e.kind];
   f-=f*.04*dt;if(thr===0)f-=Math.sign(f)*Math.min(Math.abs(f),1.2*dt);
   f=clamp(f,-S.max*.3,S.max);
   const grip=hb?1.1:e.ctrl>0?1.3:7.5;l*=Math.exp(-grip*dt);
+  {const tl=e.mesh.userData.tail;if(tl)tl.emissiveIntensity=lerp(tl.emissiveIntensity,(thr<0&&f0>.5)||hb?4:1.25,1-Math.exp(-25*dt))}
   e.vx=f*dx+l*rx;e.vz=f*dz+l*rz;e.x+=e.vx*dt;e.z+=e.vz*dt;e.f=f;e.lat=l;e.steer=lerp(e.steer,steer,1-Math.exp(-10*dt));
   if((Math.abs(l)>3.2&&Math.abs(f)>5)||(hb&&Math.abs(f)>9)){const bx=e.x-dx*(e.hl-.9),bz=e.z-dz*(e.hl-.9);
     const sl=Math.max(1,Math.hypot(e.vx,e.vz)*dt/.5*1.15);addSkid(bx+rx*(e.hw-.25),bz+rz*(e.hw-.25),Math.atan2(-e.vx,-e.vz),sl);addSkid(bx-rx*(e.hw-.25),bz-rz*(e.hw-.25),Math.atan2(-e.vx,-e.vz),sl);
