@@ -55,6 +55,12 @@ body.playing{cursor:none}
 #over{display:none;background:rgba(40,0,6,.35)}
 #touch{position:fixed;inset:0;pointer-events:none;display:none}
 #touch button{position:absolute;pointer-events:auto;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font:800 15px 'Segoe UI';border-radius:50%;touch-action:none}
+#menu .tp{display:none}@media (pointer:coarse){#menu .kb{display:none}#menu .tp{display:block}}
+#touch.foot .dr,#touch:not(.foot) .ft{display:none}
+body.touch #mm{left:16px;top:48px;bottom:auto;width:140px;height:84px}body.touch #wpn{left:16px;top:140px;bottom:auto}
+body.touch #spd{right:auto;left:50%;bottom:auto;top:10px;transform:translateX(-50%);text-align:center}body.touch #spd b{font-size:34px}body.touch #rk{right:auto;left:50%;bottom:auto;top:52px;transform:translateX(-50%)}
+#joy{position:absolute;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.2);display:none}#joy b{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.45)}
+@media (max-height:520px){.panel h1{font-size:44px!important}.panel p{font-size:12px!important;margin:4px 0!important}}
 </style>
 </head>
 <body>
@@ -74,9 +80,10 @@ body.playing{cursor:none}
 <div id="menu" class="panel">
   <h1>STREET HEAT</h1>
   <h2>HIGHWAY CHASE</h2>
-  <p><b>W / S</b> gas · brake &nbsp;&nbsp; <b>A / D</b> steer &nbsp;&nbsp; <b>SPACE</b> handbrake drift</p>
-  <p><b>MOUSE</b> aim &nbsp;&nbsp; <b>LEFT CLICK</b> shoot &nbsp;&nbsp; <b>RIGHT CLICK / Q</b> rocket &nbsp;&nbsp; <b>C</b> look back</p>
-  <p><b>F</b> get out &amp; fight / steal any car &nbsp;&nbsp; on foot: <b>MOUSE</b> look · <b>LEFT</b> shoot · <b>RIGHT</b> aim · <b>R</b> reload · <b>1/2/3</b> or wheel: pistol / rifle / shotgun · <b>G</b> grenade · <b>SHIFT</b> sprint · <b>CTRL</b> crouch</p>
+  <p class="tp"><b>PHONE:</b> GAS · BRAKE · ◀ ▶ to drive, tap FIRE · <b>CAR</b> gets out &amp; fights · on foot: left thumb moves, drag to look, FIRE auto-aims</p>
+  <p class="kb"><b>W / S</b> gas · brake &nbsp;&nbsp; <b>A / D</b> steer &nbsp;&nbsp; <b>SPACE</b> handbrake drift</p>
+  <p class="kb"><b>MOUSE</b> aim &nbsp;&nbsp; <b>LEFT CLICK</b> shoot &nbsp;&nbsp; <b>RIGHT CLICK / Q</b> rocket &nbsp;&nbsp; <b>C</b> look back</p>
+  <p class="kb"><b>F</b> get out &amp; fight / steal any car &nbsp;&nbsp; on foot: <b>MOUSE</b> look · <b>LEFT</b> shoot · <b>RIGHT</b> aim · <b>R</b> reload · <b>1/2/3</b> or wheel: pistol / rifle / shotgun · <b>G</b> grenade · <b>SHIFT</b> sprint · <b>CTRL</b> crouch</p>
   <p>How long can you survive the chase? Wreck cops, dodge roadblocks, outrun the helicopters.</p>
   <div class="lv"><span>START AT WANTED LEVEL</span></div>
   <p id="best" style="margin-top:16px;color:#9fe870"></p>
@@ -88,13 +95,20 @@ body.playing{cursor:none}
   <div class="lv"></div>
 </div>
 <div id="touch">
-  <button id="tL" style="left:18px;bottom:30px;width:84px;height:84px">&#9664;</button>
-  <button id="tR" style="left:112px;bottom:30px;width:84px;height:84px">&#9654;</button>
-  <button id="tB" style="right:200px;bottom:30px;width:74px;height:74px">BRAKE</button>
-  <button id="tG" style="right:110px;bottom:30px;width:84px;height:84px">GAS</button>
-  <button id="tF" style="right:24px;bottom:130px;width:84px;height:84px">FIRE</button>
-  <button id="tK" style="right:120px;bottom:130px;width:70px;height:70px">RKT</button>
-  <button id="tD" style="right:24px;bottom:30px;width:74px;height:74px">DRIFT</button>
+  <div id="joy"><b></b></div>
+  <button id="tX" style="right:24px;top:90px;width:64px;height:64px">CAR</button>
+  <button class="ft" id="tSh" style="right:24px;bottom:120px;width:96px;height:96px">FIRE</button>
+  <button class="ft" id="tAim" style="right:130px;bottom:150px;width:70px;height:70px">AIM</button>
+  <button class="ft" id="tRl" style="right:130px;bottom:60px;width:62px;height:62px">RLD</button>
+  <button class="ft" id="tW" style="right:24px;bottom:30px;width:62px;height:62px">GUN</button>
+  <button class="ft" id="tN" style="right:200px;bottom:90px;width:58px;height:58px">NADE</button>
+  <button class="dr" id="tL" style="left:18px;bottom:30px;width:84px;height:84px">&#9664;</button>
+  <button class="dr" id="tR" style="left:112px;bottom:30px;width:84px;height:84px">&#9654;</button>
+  <button class="dr" id="tB" style="right:200px;bottom:30px;width:74px;height:74px">BRAKE</button>
+  <button class="dr" id="tG" style="right:110px;bottom:30px;width:84px;height:84px">GAS</button>
+  <button class="dr" id="tF" style="right:24px;bottom:130px;width:84px;height:84px">FIRE</button>
+  <button class="dr" id="tK" style="right:120px;bottom:130px;width:70px;height:70px">RKT</button>
+  <button class="dr" id="tD" style="right:24px;bottom:30px;width:74px;height:74px">DRIFT</button>
 </div>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -627,12 +641,23 @@ renderer.domElement.addEventListener('mousedown',e=>{initAudio();if(onFoot&&stat
 addEventListener('wheel',e=>{if(onFoot&&me&&state==='play'){const L=['pistol','rifle','shotgun'];setWeapon(L[(L.indexOf(me.wpn)+(e.deltaY>0?1:2))%3])}});
 addEventListener('mouseup',e=>{if(e.button===0)mL=false;if(e.button===2)mR=false;if(e.button===1)mMid=false});
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('touchstart',()=>{if(!isTouch){isTouch=true;$('touch').style.display=state==='play'?'block':'none'}initAudio()},{passive:true});
-for(const id of['tL','tR','tB','tG','tF','tK','tD']){const b=$(id);b.addEventListener('touchstart',e=>{e.preventDefault();tch[id]=true},{passive:false});
+addEventListener('touchstart',()=>{if(!isTouch){isTouch=true;document.body.classList.add('touch');$('touch').style.display=state==='play'?'block':'none'}initAudio()},{passive:true});
+const tAct={tX:()=>{fPress=true;if(!onFoot)exitReq=true},tSh:()=>mLPress=true,tRl:()=>onFoot&&reload(),tW:()=>{if(onFoot&&me){const L=['pistol','rifle','shotgun'];setWeapon(L[(L.indexOf(me.wpn)+1)%3])}},tN:()=>{if(onFoot&&me&&me.nades>0&&state==='play')throwNade()}};
+for(const id of['tL','tR','tB','tG','tF','tK','tD','tX','tSh','tAim','tRl','tW','tN']){const b=$(id);b.addEventListener('touchstart',e=>{e.preventDefault();tch[id]=true;tAct[id]&&tAct[id]()},{passive:false});
   b.addEventListener('touchend',e=>{e.preventDefault();tch[id]=false},{passive:false});b.addEventListener('touchcancel',()=>tch[id]=false)}
 
+// on-foot touch: left-side floating joystick to move, drag anywhere else to look
+const joy={id:null,x0:0,y0:0,dx:0,dy:0},lookT={id:null,x:0,y:0};
+addEventListener('touchstart',e=>{if(!onFoot||state!=='play')return;for(const t of e.changedTouches){if(t.target.tagName==='BUTTON')continue;
+  if(t.clientX<innerWidth*.42&&joy.id===null){joy.id=t.identifier;joy.x0=t.clientX;joy.y0=t.clientY;joy.dx=joy.dy=0;const j=$('joy');j.style.left=t.clientX+'px';j.style.top=t.clientY+'px';j.style.display='block';j.firstChild.style.transform=''}
+  else if(lookT.id===null){lookT.id=t.identifier;lookT.x=t.clientX;lookT.y=t.clientY}}},{passive:true});
+addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){let dx=(t.clientX-joy.x0)/55,dy=(t.clientY-joy.y0)/55;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}joy.dx=dx;joy.dy=dy;$('joy').firstChild.style.transform=`translate(${dx*40}px,${dy*40}px)`}
+  else if(t.identifier===lookT.id&&me){const k=tch.tAim?.004:.0065;me.yaw-=(t.clientX-lookT.x)*k;me.pitch=clamp(me.pitch-(t.clientY-lookT.y)*k,-1.05,.95);lookT.x=t.clientX;lookT.y=t.clientY}}},{passive:true});
+const tEnd=e=>{for(const t of e.changedTouches){if(t.identifier===joy.id){joy.id=null;joy.dx=joy.dy=0;$('joy').style.display='none'}if(t.identifier===lookT.id)lookT.id=null}};
+addEventListener('touchend',tEnd);addEventListener('touchcancel',tEnd);
+
 // ================= game state =================
-let mLPress=false,nadeT=0;const nades=[];
+let mLPress=false,nadeT=0,exitReq=false;const nades=[];
 let state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,msgT=0,flashOn=0;
 let best=JSON.parse(localStorage.sh3d_best||'{"t":0,"mi":0}');
 const TRAFFIC=['sedan','sedan','sedan','suv','suv','van','truck','truck'];
@@ -649,7 +674,7 @@ function isCop(e){return e.kind==='cop'||e.kind==='swat'}
 
 function reset(startStars){
   for(const e of ents)drop(e.mesh);for(const o of onc)drop(o.mesh);for(const h of helis)scene.remove(h.mesh);for(const r of rockets)scene.remove(r.m);
-  ents=[];onc=[];helis=[];rockets=[];
+  ents=[];onc=[];exitReq=false;helis=[];rockets=[];
   for(const p of FX){p.s.visible=false;p.pool.push(p.s)}FX.length=0;for(const d of debris){d.t=0;d.m.visible=false}for(const m of decals){m.visible=false}for(const b of bloodPools)b.m.visible=false;for(const c of casings){c.t=0;c.m.visible=false}
   P=mkEnt('player',2,0,0,state==='menu'?36:28);rkts=5;
   lotDone.clear();for(const p of peds)drop(p.mesh);peds=[];for(const n of nades)scene.remove(n.m);nades.length=0;nadeT=0;if(me)scene.remove(me.mesh);me=mkMe();onFoot=false;if(document.pointerLockElement)document.exitPointerLock();
@@ -1040,11 +1065,11 @@ function footShoot(){const W=WPN[me.wpn],aiming=mR;me.mag[me.wpn]--;me.ammo=me.m
   muzzle(ox,oy,oz,W.pel>1?1.3:me.wpn==='pistol'?.6:.8);mzLight.position.set(ox,oy,oz);mzLight.intensity=W.pel>1?110:60;casing(ox,oy,oz,Math.cos(me.h),-Math.sin(me.h));
   sfx('shot',W.pel>1?1.1:me.wpn==='pistol'?.65:.8);if(W.pel>1)sfx('thump',1.2);
   for(const e of ents)if(!isCop(e)&&Math.abs(e.z-me.z)<150)e.panic=true}
-function updFoot(dt){const aiming=mR&&!me.rel;me.aimK=lerp(me.aimK,aiming?1:0,1-Math.exp(-12*dt));
+function updFoot(dt){const aiming=(mR||tch.tAim)&&!me.rel;me.aimK=lerp(me.aimK,aiming?1:0,1-Math.exp(-12*dt));
   me.crouch=!!(keys.ControlLeft||keys.ControlRight||keys.KeyC);
-  const ix=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0),iz=((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0);
-  const spd=me.crouch?2.1:aiming?3:keys.ShiftLeft?7.2:4.6,fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),rx=Math.cos(me.yaw),rz=-Math.sin(me.yaw);
-  let vx=fx*iz+rx*ix,vz=fz*iz+rz*ix;const vl=Math.hypot(vx,vz);if(vl>0){vx=vx/vl*spd;vz=vz/vl*spd}
+  const ix=((keys.KeyD||keys.ArrowRight)?1:0)-((keys.KeyA||keys.ArrowLeft)?1:0)+joy.dx,iz=((keys.KeyW||keys.ArrowUp)?1:0)-((keys.KeyS||keys.ArrowDown)?1:0)-joy.dy;
+  const spd=me.crouch?2.1:aiming?3:keys.ShiftLeft||Math.hypot(joy.dx,joy.dy)>.95?7.2:4.6,fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw),rx=Math.cos(me.yaw),rz=-Math.sin(me.yaw);
+  let vx=fx*iz+rx*ix,vz=fz*iz+rz*ix;const vl=Math.hypot(vx,vz);if(vl>0){const m=joy.id!==null?Math.min(1,vl):1;vx=vx/vl*spd*m;vz=vz/vl*spd*m}
   const k=1-Math.exp(-11*dt);me.vx=lerp(me.vx,vx,k);me.vz=lerp(me.vz,vz,k);me.x+=me.vx*dt;me.z+=me.vz*dt;me.f=Math.hypot(me.vx,me.vz);
   pushOutOfCars(me,.38);pushOutOfBuildings(me,.38);if(Math.abs(me.x+12)<.45)me.x=me.x<-12?-12.45:-11.55;me.x=clamp(me.x,-34.6,70);
   if(time-(me.lastHit||0)>4)me.hp=Math.min(me.max,me.hp+6*dt);
@@ -1053,7 +1078,9 @@ function updFoot(dt){const aiming=mR&&!me.rel;me.aimK=lerp(me.aimK,aiming?1:0,1-
   if(keys.Digit1)setWeapon('pistol');if(keys.Digit2)setWeapon('rifle');if(keys.Digit3)setWeapon('shotgun');
   if(keys.KeyG&&!me.gHeld&&me.nades>0)throwNade();me.gHeld=!!keys.KeyG;if((nadeT+=dt)>20&&me.nades<5){nadeT=0;me.nades++}
   gunCd-=dt;rkCd-=dt;hitT-=dt;{const r=castShot(0,0,0);aimTarget=r.hit&&!r.hit.dead?r.hit:null}
-  if(mL&&gunCd<=0&&me.rel<=0&&(WPN[me.wpn].auto||mLPress)&&(document.pointerLockElement||isTouch)){if(me.mag[me.wpn]>0)footShoot();else reload()}mLPress=false;
+  if(isTouch&&(tch.tSh||tch.tAim)){let bt=null,ba=.38;for(const q of peds){if(q.dead)continue;const dx=q.x-me.x,dz=q.z-me.z,d=Math.hypot(dx,dz);if(d>60)continue;const a=Math.abs(angDiff(Math.atan2(-dx,-dz),me.yaw));if(a<ba){ba=a;bt=q}}
+    if(bt){const dx=bt.x-me.x,dz=bt.z-me.z,d=Math.hypot(dx,dz);me.yaw+=clamp(angDiff(Math.atan2(-dx,-dz),me.yaw),-2.2*dt,2.2*dt);me.pitch+=clamp(Math.atan2(1.15-1.5,d)-me.pitch,-1.2*dt,1.2*dt)}}  // touch aim assist
+  if((mL||tch.tSh)&&gunCd<=0&&me.rel<=0&&(WPN[me.wpn].auto||mLPress)&&(document.pointerLockElement||isTouch)){if(me.mag[me.wpn]>0)footShoot();else reload()}mLPress=false;
   if(keys.KeyQ&&rkCd<=0&&rkts>0){centerRay(0);rkCd=.9;rkts--;playerRocket()}
   const face=aiming||me.shootT>0?me.yaw:me.f>.5?Math.atan2(-me.vx,-me.vz):me.h;me.h+=angDiff(face,me.h)*(1-Math.exp(-14*dt));
   if(fPress){const c=nearCar();if(c)enterCar(c)}
@@ -1082,8 +1109,8 @@ function update(dt){time+=state==='play'?dt:0;
   if(!P.dead){
     if(state==='play'&&onFoot){updFoot(dt)}
     else if(state==='play'){
-      if(fPress&&Math.abs(P.f)<9){exitCar();updFoot(dt)}else{
-      const thr=((keys.KeyW||keys.ArrowUp||tch.tG)?1:0)-((keys.KeyS||keys.ArrowDown||tch.tB)?1:0);
+      if((fPress||exitReq)&&Math.abs(P.f)<9){exitReq=false;exitCar();updFoot(dt)}else{
+      const thr=exitReq?-1:((keys.KeyW||keys.ArrowUp||tch.tG)?1:0)-((keys.KeyS||keys.ArrowDown||tch.tB)?1:0);   // touch CAR button brakes to a stop, then gets out
       const steer=((keys.KeyA||keys.ArrowLeft||tch.tL)?1:0)-((keys.KeyD||keys.ArrowRight||tch.tR)?1:0);
       drive(P,thr,steer,!!(keys.Space||tch.tD),dt);
       updateAim();gunCd-=dt;rkCd-=dt;
@@ -1187,14 +1214,15 @@ let wpnKey='';function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<
   $('spd').firstChild.textContent=Math.round(Math.abs(P.f)*2.237);$('rk').textContent='ROCKETS × '+rkts;
   $('warn').textContent=caughtT>2?'COPS ARE BOXING YOU IN — DRIVE OR GET OUT (F)!':'';
   $('dmg').style.opacity=Math.min(.9,dmgFlash);
-  const xh=$('xh');if(state==='play'&&!isTouch){xh.style.display='block';xh.style.left=(onFoot?innerWidth/2:mx)+'px';xh.style.top=(onFoot?innerHeight/2:my)+'px';
+  $('touch').classList.toggle('foot',onFoot);
+  const xh=$('xh');if(state==='play'&&(!isTouch||onFoot)){xh.style.display='block';xh.style.left=(onFoot?innerWidth/2:mx)+'px';xh.style.top=(onFoot?innerHeight/2:my)+'px';
     const sp=onFoot?footSpread():carSpread(),g=Math.round(3+sp*innerHeight*.62),b=xh.children;
     b[0].style.top=(-g-8)+'px';b[1].style.top=g+'px';b[2].style.left=(-g-8)+'px';b[3].style.left=g+'px';
     xh.classList.toggle('on',!!aimTarget&&(aimTarget.isPed||isCop(aimTarget)||!!aimTarget.mesh.userData.rotor));b[5].style.opacity=hitT>0?1:0}
   {const k=onFoot?me.wpn+me.nades:'car';if(k!==wpnKey){wpnKey=k;$('wpn').innerHTML=onFoot?['pistol','rifle','shotgun'].map((w,i)=>`<div class="${w===me.wpn?'sel':''}">${['PST','RFL','SHG'][i]}</div>`).join('')+`<div>G×${me.nades}</div>`:'<div class="sel">SMG</div><div>RKT</div>'}}
   if(onFoot){$('spd').firstChild.textContent=me.rel>0?'…':me.mag[me.wpn];$('spd').lastChild.textContent=me.rel>0?'RELOADING':'/ '+WPN[me.wpn].mag;
-    $('warn').textContent=!document.pointerLockElement&&!isTouch?'CLICK TO AIM':nearCar()?'PRESS F TO ENTER VEHICLE':''}
-  else{$('spd').lastChild.textContent='MPH';if(!$('warn').textContent&&Math.abs(P.f)<3)$('warn').textContent='PRESS F TO GET OUT AND FIGHT'}
+    $('warn').textContent=!document.pointerLockElement&&!isTouch?'CLICK TO AIM':nearCar()?(isTouch?'TAP CAR TO ':'PRESS F TO ')+'ENTER VEHICLE':''}
+  else{$('spd').lastChild.textContent='MPH';if(!$('warn').textContent&&Math.abs(P.f)<3)$('warn').textContent=(isTouch?'TAP CAR TO ':'PRESS F TO ')+'GET OUT AND FIGHT'}
   // minimap (player-centred, up = forward along the highway)
   const W=220,H=130,sc=.32,cx=W/2,cy=H*.68,X=x=>cx+(x-P.x)*sc,Z=z=>cy+(z-P.z)*sc;
   mm.fillStyle='rgba(28,40,32,.82)';mm.fillRect(0,0,W,H);
