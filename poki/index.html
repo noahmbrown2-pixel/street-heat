@@ -19,8 +19,10 @@ body.playing{cursor:none}
 #hpbar div b{display:block;height:100%;width:100%;background:#f08cb2}
 #arbox{position:absolute;left:53px;top:36px;display:flex;gap:3px}#arbox div{width:46px;height:6px;background:rgba(40,40,48,.6);overflow:hidden}#arbox b{display:block;height:100%;background:#9a7cff}
 #stars{position:absolute;right:20px;top:14px;font-size:27px;letter-spacing:3px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
-#stars span{color:rgba(255,255,255,.18)}
+#stars span{color:rgba(255,255,255,.18);display:inline-block}
 #stars span.on{color:#fff}
+#stars span.up{animation:sp .6s ease-out;text-shadow:0 0 12px #ffd24a}
+@keyframes sp{0%{transform:scale(2.2);color:#ffd24a}100%{transform:scale(1)}}
 #stars.flash span.on{animation:fl .35s steps(1) infinite}
 @keyframes fl{50%{color:rgba(255,255,255,.2)}}
 #info{position:absolute;right:22px;top:52px;font-size:14px;font-weight:600;text-shadow:0 1px 3px #000;text-align:right;opacity:.92}
@@ -1263,7 +1265,7 @@ function syncWorld(){world.position.z=Math.round(P.z/P_LEN)*P_LEN;
 // ================= HUD =================
 const arSeg=[...document.querySelectorAll('#arbox b')],starsEl=$('stars'),hpSeg=[...document.querySelectorAll('#hpbar b')],mm=$('mm').getContext('2d');
 let lastHud='';
-let wpnKey='';function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<span class="${i<st?'on':''}">★</span>`;
+let wpnKey='',lastSt=0;function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<span class="${i<st?'on'+(st>lastSt&&i===st-1&&lastSt>0?' up':''):''}">★</span>`;lastSt=st;
   if(h!==lastHud){starsEl.innerHTML=h;lastHud=h}
   {const a=onFoot?me.armor/100:0;$('arbox').style.display=onFoot?'flex':'none';arSeg.forEach((b,i)=>b.style.width=clamp(a*4-i,0,1)*100+'%')}
   const k=Math.max(0,P.hp/P.max);hpSeg.forEach((b,i)=>{b.style.width=clamp(k*4-i,0,1)*100+'%';b.style.background=k<.25?'#ff4a4a':'#f08cb2'});
