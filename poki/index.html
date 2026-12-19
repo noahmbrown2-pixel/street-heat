@@ -1127,7 +1127,7 @@ function footShoot(){const W=WPN[me.wpn],aiming=mR;me.mag[me.wpn]--;me.ammo=me.m
   if(hm)hitMark(hm.k,hm.h);
   me.bloom=Math.min(.03,me.bloom+(aiming?.0035:.006)*(W.auto?1:.7));const kick=W.kick[aiming?0:1];me.pitch+=kick;me.rcv+=kick*.85;me.yaw+=rnd(-.0035,.0035);shake+=W.pel>1?.15:.04;
   muzzle(ox,oy,oz,W.pel>1?1.3:me.wpn==='pistol'?.6:.8);mzLight.position.set(ox,oy,oz);mzLight.intensity=W.pel>1?110:60;casing(ox,oy,oz,Math.cos(me.h),-Math.sin(me.h));emit('smoke',ox,oy,oz,rnd(-.2,.2),rnd(.3,.7),rnd(-.2,.2),rnd(.5,.9),.08,W.pel>1?.5:.3,{col:0xd0d0d0,a:W.pel>1?.4:.25,drag:2});
-  sfx('shot',W.pel>1?1.1:me.wpn==='pistol'?.65:.8);if(W.pel>1)sfx('thump',1.2);
+  sfx('shot',W.pel>1?1.1:me.wpn==='pistol'?.65:.8);if(W.pel>1){sfx('thump',1.2);setTimeout(()=>blip(160,70,.05,.05),260);setTimeout(()=>blip(380,200,.04,.05),400)}
   for(const e of ents)if(!isCop(e)&&Math.abs(e.z-me.z)<150)e.panic=true}
 function updFoot(dt){const aiming=(mR||tch.tAim)&&!me.rel;me.aimK=lerp(me.aimK,aiming?1:0,1-Math.exp(-12*dt));
   me.crouch=!!(keys.ControlLeft||keys.ControlRight||keys.KeyC);
