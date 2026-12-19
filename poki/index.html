@@ -649,6 +649,8 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyF'&&!e.repeat)f
   if(state==='menu'&&e.code>='Digit1'&&e.code<='Digit6')pokiStart(+e.code.slice(5));
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
+function honk(){if(!AC||muted)return;const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.07,t+.02);g.gain.setValueAtTime(.07,t+.28);g.gain.exponentialRampToValueAtTime(.001,t+.36);g.connect(AC.destination);for(const f of[392,494]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+.37)}}
+addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat&&state==='play'&&!onFoot)honk()});
 addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(onFoot&&document.pointerLockElement&&me){const k=mR?.55:1;me.yaw-=e.movementX*.0024*k;me.pitch=clamp(me.pitch-e.movementY*.0024*k,-1.05,.95)}});
 renderer.domElement.addEventListener('mousedown',e=>{initAudio();if(onFoot&&state==='play'&&!document.pointerLockElement)renderer.domElement.requestPointerLock();if(e.button===0){mL=true;mLPress=true}if(e.button===2)mR=true;if(e.button===1){mMid=true;e.preventDefault()}});
 addEventListener('wheel',e=>{if(onFoot&&me&&state==='play'){const L=['pistol','rifle','shotgun'];setWeapon(L[(L.indexOf(me.wpn)+(e.deltaY>0?1:2))%3])}});
