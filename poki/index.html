@@ -1022,14 +1022,14 @@ function aiPed(p,dt){if(p.dead){fallHuman(p,dt);p.deadT+=dt;if(p.pool>0&&(p.pool
     let best=null,bd=16;for(const e of ents){if(e.removed||e===P||e.dead&&e.burn>0)continue;const dd=Math.hypot(e.x-ix,e.z-iz);if(dd<bd&&Math.hypot(e.x-P.x,e.z-P.z)>6){bd=dd;best=e}}
     if(best){const ax=best.x-P.x,az=best.z-P.z,al=Math.hypot(ax,az)||1;p.tx=best.x+ax/al*(best.hw+.8)+rnd(-.8,.8);p.tz=best.z+az/al*(best.hw+.8)+rnd(-.8,.8);p.cover=best}
     else{p.tx=ix;p.tz=iz;p.cover=null}}
-  const mx=p.tx-p.x,mz=p.tz-p.z,ml=Math.hypot(mx,mz),spd=p.type==='swat'?3.6:4.3;
+  const mx=p.tx-p.x,mz=p.tz-p.z,ml=Math.hypot(mx,mz),wnd=p.hp<(p.type==='swat'?150:90)*.35,spd=(p.type==='swat'?3.6:4.3)*(wnd?.65:1);
   let tvx=0,tvz=0;if(ml>.6&&p.burst<=0){tvx=mx/ml*spd;tvz=mz/ml*spd}
   for(const n of nades)if(n.t>0&&Math.hypot(n.x-p.x,n.z-p.z)<7){const gx=p.x-n.x,gz=p.z-n.z,gl=Math.hypot(gx,gz)||1;tvx=gx/gl*spd*1.6;tvz=gz/gl*spd*1.6;p.burst=0;break}
   p.vx=lerp(p.vx,tvx,1-Math.exp(-10*dt));p.vz=lerp(p.vz,tvz,1-Math.exp(-10*dt));p.x+=p.vx*dt;p.z+=p.vz*dt;p.f=Math.hypot(p.vx,p.vz);pushOutOfCars(p,.38);pushOutOfBuildings(p,.38);
   p.crouch=ml<=.6&&p.burst<=0&&p.cd>.4&&!!p.cover;const face=p.f>1&&p.burst<=0?Math.atan2(-p.vx,-p.vz):Math.atan2(-(P.x-p.x),-(P.z-p.z));p.h+=angDiff(face,p.h)*(1-Math.exp(-10*dt));
   if(state==='play'&&!P.dead&&d<80){p.cd-=dt;const moving=ml>.6;
     if(p.burst>0){if((p.bt-=dt)<=0){p.bt=p.type==='swat'?.11:.3;p.burst--;enemyShot(p)}}
-    else if(p.cd<=0&&(!moving||Math.random()<.4)){p.burst=p.type==='swat'?rnd(4,7)|0:rnd(2,4)|0;p.cd=p.type==='swat'?rnd(1.2,2.2):rnd(1.6,3)}}
+    else if(p.cd<=0&&(!moving||Math.random()<.4)){p.burst=p.type==='swat'?rnd(4,7)|0:rnd(2,4)|0;p.cd=(p.type==='swat'?rnd(1.2,2.2):rnd(1.6,3))*(wnd?1.6:1)}}
   p.pitch=0;poseHuman(p,dt,p.burst>0||d<45,p.f>1,p.crouch);
   if(p.flinch>0){p.flinch-=dt;const u=p.mesh.userData,k=Math.sin(p.flinch/.22*Math.PI)*.35;u.torso.rotation.x-=k;u.torso.rotation.z=k*.4*(p.fdx>0?1:-1)}else p.mesh.userData.torso.rotation.z=0}
 function updPeds(dt){for(const p of peds)aiPed(p,dt);updGuns(dt);
