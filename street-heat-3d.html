@@ -306,6 +306,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   const bp=everyTile((z0,o)=>{for(let z=17;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.6,0,z0-z))});
   inst(new THREE.CylinderGeometry(.27,.23,.8,10).translate(0,.4,0),bm,bp);
   inst(new THREE.CylinderGeometry(.29,.29,.07,10).translate(0,.84,0),lm,bp,false)}
+// green mile-marker posts with reflective white plates behind the right guardrail
+{const mp=everyTile((z0,o)=>{for(let z=90;z<P_LEN;z+=160)if(!inGap(z))o.push(M4(12.3,0,z0-z))});
+  inst(new THREE.BoxGeometry(.08,1.5,.08).translate(0,.75,0),std({color:0x0e6b3c,roughness:.6}),mp);
+  inst(new THREE.BoxGeometry(.32,.5,.04).translate(0,1.3,.05),std({color:0xf2f2ea,emissive:0xf2f2ea,emissiveIntensity:.45,roughness:.3}),mp,false)}
 // power line poles + wires on the far left
 {const wood=std({color:0x5a4634,roughness:.95});const pg=new THREE.CylinderGeometry(.14,.2,12,7).translate(0,6,0),cg=new THREE.BoxGeometry(3.4,.16,.16);
   const pl=[],cl=[];everyTile((z0)=>{for(let z=0;z<P_LEN;z+=80){pl.push(M4(-45,0,z0-z));cl.push(M4(-45,11.3,z0-z));cl.push(M4(-45,10.2,z0-z,0,0,0,.7,1,1))}});
