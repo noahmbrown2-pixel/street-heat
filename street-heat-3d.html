@@ -301,6 +301,11 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.CylinderGeometry(.16,.2,.62,10).translate(0,.31,0),hm,everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.9,0,z0-z))}));
   inst(new THREE.SphereGeometry(.17,10,6,0,TAU,0,Math.PI/2).translate(0,.62,0),hm,everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.9,0,z0-z))}),false);
   inst(new THREE.CylinderGeometry(.06,.06,.44,6).rotateZ(Math.PI/2).translate(0,.44,0),hm,everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.9,0,z0-z))}),false)}
+// sidewalk trash bins (green body, dark lid)
+{const bm=std({color:0x2f5a3a,roughness:.7,metalness:.2}),lm=std({color:0x1c1c1e,roughness:.6});
+  const bp=everyTile((z0,o)=>{for(let z=17;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.6,0,z0-z))});
+  inst(new THREE.CylinderGeometry(.27,.23,.8,10).translate(0,.4,0),bm,bp);
+  inst(new THREE.CylinderGeometry(.29,.29,.07,10).translate(0,.84,0),lm,bp,false)}
 // power line poles + wires on the far left
 {const wood=std({color:0x5a4634,roughness:.95});const pg=new THREE.CylinderGeometry(.14,.2,12,7).translate(0,6,0),cg=new THREE.BoxGeometry(3.4,.16,.16);
   const pl=[],cl=[];everyTile((z0)=>{for(let z=0;z<P_LEN;z+=80){pl.push(M4(-45,0,z0-z));cl.push(M4(-45,11.3,z0-z));cl.push(M4(-45,10.2,z0-z,0,0,0,.7,1,1))}});
