@@ -306,6 +306,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   const bp=everyTile((z0,o)=>{for(let z=17;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.6,0,z0-z))});
   inst(new THREE.CylinderGeometry(.27,.23,.8,10).translate(0,.4,0),bm,bp);
   inst(new THREE.CylinderGeometry(.29,.29,.07,10).translate(0,.84,0),lm,bp,false)}
+// sidewalk benches (wood seat + backrest on a dark frame), facing the road
+{const wd=std({color:0x8a5a34,roughness:.85}),fr=std({color:0x26282b,roughness:.5,metalness:.5});
+  const bp=everyTile((z0,o)=>{for(let z=32;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(14.7,0,z0-z))});
+  inst(new THREE.BoxGeometry(.5,.06,1.5).translate(0,.45,0),wd,bp);
+  inst(new THREE.BoxGeometry(.05,.4,1.5).translate(.23,.7,0),wd,bp,false);
+  inst(new THREE.BoxGeometry(.4,.42,1.3).translate(0,.21,0),fr,bp,false)}
 // green mile-marker posts with reflective white plates behind the right guardrail
 {const mp=everyTile((z0,o)=>{for(let z=90;z<P_LEN;z+=160)if(!inGap(z))o.push(M4(12.3,0,z0-z))});
   inst(new THREE.BoxGeometry(.08,1.5,.08).translate(0,.75,0),std({color:0x0e6b3c,roughness:.6}),mp);
