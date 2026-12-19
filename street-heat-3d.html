@@ -39,6 +39,7 @@ body.playing{cursor:none}
 #xh .t,#xh .d{width:2px;height:8px;left:-1px}#xh .l,#xh .r{height:2px;width:8px;top:-1px}
 #xh .c{width:3px;height:3px;left:-1.5px;top:-1.5px;border-radius:50%}
 #xh.on b{background:#ff3030}
+#xh i{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;opacity:0;-webkit-mask:radial-gradient(circle,transparent 15px,#000 16px);mask:radial-gradient(circle,transparent 15px,#000 16px)}
 #xh u{position:absolute;left:-11px;top:-11px;width:22px;height:22px;opacity:0;transition:opacity .05s}
 #xh u:before,#xh u:after{content:'';position:absolute;left:10px;top:-2px;width:2.4px;height:26px;background:#fff;box-shadow:0 0 3px #000}
 #xh u:before{transform:rotate(45deg)}#xh u:after{transform:rotate(-45deg)}
@@ -77,7 +78,7 @@ body.touch #spd{right:auto;left:50%;bottom:auto;top:10px;transform:translateX(-5
   <div id="msg"></div>
   <div id="warn"></div>
 </div>
-<div id="xh"><b class="t"></b><b class="d"></b><b class="l"></b><b class="r"></b><b class="c"></b><u></u></div>
+<div id="xh"><b class="t"></b><b class="d"></b><b class="l"></b><b class="r"></b><b class="c"></b><u></u><i></i></div>
 <div id="menu" class="panel">
   <h1>STREET HEAT</h1>
   <h2>HIGHWAY CHASE</h2>
@@ -1239,7 +1240,8 @@ let wpnKey='';function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<
   const xh=$('xh');if(state==='play'&&(!isTouch||onFoot)){xh.style.display='block';xh.style.left=(onFoot?innerWidth/2:mx)+'px';xh.style.top=(onFoot?innerHeight/2:my)+'px';
     const sp=onFoot?footSpread():carSpread(),g=Math.round(3+sp*innerHeight*.62),b=xh.children;
     b[0].style.top=(-g-8)+'px';b[1].style.top=g+'px';b[2].style.left=(-g-8)+'px';b[3].style.left=g+'px';
-    xh.classList.toggle('on',!!aimTarget&&(aimTarget.isPed||isCop(aimTarget)||!!aimTarget.mesh.userData.rotor));b[5].style.opacity=hitT>0?1:0}
+    xh.classList.toggle('on',!!aimTarget&&(aimTarget.isPed||isCop(aimTarget)||!!aimTarget.mesh.userData.rotor));b[5].style.opacity=hitT>0?1:0;
+    {const r=b[6],on=onFoot&&me.rel>0;r.style.opacity=on?.85:0;if(on)r.style.background=`conic-gradient(#ffd24a ${(1-me.rel/WPN[me.wpn].rel)*360}deg,rgba(255,255,255,.18) 0)`}}
   {const k=onFoot?me.wpn+me.nades:'car';if(k!==wpnKey){wpnKey=k;$('wpn').innerHTML=onFoot?['pistol','rifle','shotgun'].map((w,i)=>`<div class="${w===me.wpn?'sel':''}">${['PST','RFL','SHG'][i]}</div>`).join('')+`<div>G×${me.nades}</div>`:'<div class="sel">SMG</div><div>RKT</div>'}}
   if(onFoot){$('spd').firstChild.textContent=me.rel>0?'…':me.mag[me.wpn];$('spd').style.color=me.rel<=0&&me.mag[me.wpn]<=Math.ceil(WPN[me.wpn].mag*.25)?(Math.sin(time*14)>0?'#ff4a3a':'#ffb0a0'):'';$('spd').lastChild.textContent=me.rel>0?'RELOADING':'/ '+WPN[me.wpn].mag;
     $('warn').textContent=!document.pointerLockElement&&!isTouch?'CLICK TO AIM':nearCar()?(isTouch?'TAP CAR TO ':'PRESS F TO ')+'ENTER VEHICLE':''}
