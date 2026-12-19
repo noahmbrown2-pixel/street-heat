@@ -1110,7 +1110,7 @@ function updFoot(dt){const aiming=(mR||tch.tAim)&&!me.rel;me.aimK=lerp(me.aimK,a
   gunCd-=dt;rkCd-=dt;hitT-=dt;{const r=castShot(0,0,0);aimTarget=r.hit&&!r.hit.dead?r.hit:null}
   if(isTouch&&(tch.tSh||tch.tAim)){let bt=null,ba=.38;for(const q of peds){if(q.dead)continue;const dx=q.x-me.x,dz=q.z-me.z,d=Math.hypot(dx,dz);if(d>60)continue;const a=Math.abs(angDiff(Math.atan2(-dx,-dz),me.yaw));if(a<ba){ba=a;bt=q}}
     if(bt){const dx=bt.x-me.x,dz=bt.z-me.z,d=Math.hypot(dx,dz);me.yaw+=clamp(angDiff(Math.atan2(-dx,-dz),me.yaw),-2.2*dt,2.2*dt);me.pitch+=clamp(Math.atan2(1.15-1.5,d)-me.pitch,-1.2*dt,1.2*dt)}}  // touch aim assist
-  if((mL||tch.tSh)&&gunCd<=0&&me.rel<=0&&(WPN[me.wpn].auto||mLPress)&&(document.pointerLockElement||isTouch)){if(me.mag[me.wpn]>0)footShoot();else reload()}mLPress=false;
+  if((mL||tch.tSh)&&gunCd<=0&&me.rel<=0&&(WPN[me.wpn].auto||mLPress)&&(document.pointerLockElement||isTouch)){if(me.mag[me.wpn]>0)footShoot();else reload()}else if(mLPress&&me.rel>0&&gunCd<=0){blip(1800,1200,.015,.03);gunCd=.25}mLPress=false;
   if(keys.KeyQ&&rkCd<=0&&rkts>0){centerRay(0);rkCd=.9;rkts--;playerRocket()}
   const face=aiming||me.shootT>0?me.yaw:me.f>.5?Math.atan2(-me.vx,-me.vz):me.h;me.h+=angDiff(face,me.h)*(1-Math.exp(-14*dt));
   if(fPress){const c=nearCar();if(c)enterCar(c)}
