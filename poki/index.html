@@ -1006,7 +1006,13 @@ function hurtPed(p,d,dx=0,dz=0,head=false){if(p.dead)return false;p.hp-=d;const 
   p.flinch=.22;p.fdx=dx;p.fdz=dz;p.t=Math.min(p.t,.4);
   if(Math.random()<.35)bloodPool(p.x+dx*rnd(.6,1.5)+rnd(-.2,.2),p.z+dz*rnd(.6,1.5)+rnd(-.2,.2),rnd(.35,.7));
   if(p.hp<=0){killPed(p,dx*3,1.5,dz*3);for(let i=0;i<(head?6:4);i++)emit('smoke',aimPt.x,y,aimPt.z,dx*rnd(2,5)+rnd(-.5,.5),rnd(1,3),dz*rnd(2,5)+rnd(-.5,.5),rnd(.3,.5),.1,.5,{col:0x6e0b0b,a:.9,drag:1.5});const fwx=-Math.sin(p.h),fwz=-Math.cos(p.h);p.fx=(dx*fwx+dz*fwz)<0?1.5:-1.5;if(head){popup('HEADSHOT');slowT=.35}return true}return false}
-function killPed(p,vx,vy,vz){if(p.dead)return;p.dead=true;p.pool=.6;if(p.marker)p.marker.visible=false;p.vx=vx;p.vy=vy;p.vz=vz;p.y=p.y||0;p.fx=Math.random()<.5?-1.5:1.5;kills++;heat=Math.min(6.99,heat+.1);p.mesh.userData.gun.visible=false}
+// dropped weapons: pooled boxes tossed from dead peds, bounce once and lie on the ground
+const dGunGeo=new THREE.BoxGeometry(.06,.07,.3),dGunMat=std({color:0x15171b,roughness:.5,metalness:.4}),dGuns=[];let dgI=0;
+for(let i=0;i<10;i++){const m=new THREE.Mesh(dGunGeo,dGunMat);m.visible=false;m.castShadow=true;scene.add(m);dGuns.push({m,vx:0,vy:0,vz:0,rest:true})}
+function dropGun(p,vx,vz){const g=dGuns[dgI++%dGuns.length];g.m.visible=true;g.m.position.set(p.x,1.1,p.z);g.m.rotation.set(0,Math.random()*TAU,0);g.vx=vx*.6+rnd(-1,1);g.vz=vz*.6+rnd(-1,1);g.vy=rnd(1.5,3);g.rest=false}
+function updGuns(dt){for(const g of dGuns){if(g.rest||!g.m.visible)continue;const m=g.m;g.vy-=20*dt;m.position.x+=g.vx*dt;m.position.y+=g.vy*dt;m.position.z+=g.vz*dt;m.rotation.y+=g.vx*dt*3;
+    if(m.position.y<.04){m.position.y=.04;if(g.vy<-2){g.vy*=-.3;g.vx*=.5;g.vz*=.5}else{g.rest=true;m.rotation.x=0;m.rotation.z=0}}else{m.rotation.x+=dt*9}}}
+function killPed(p,vx,vy,vz){if(p.dead)return;p.dead=true;dropGun(p,vx,vz);p.pool=.6;if(p.marker)p.marker.visible=false;p.vx=vx;p.vy=vy;p.vz=vz;p.y=p.y||0;p.fx=Math.random()<.5?-1.5:1.5;kills++;heat=Math.min(6.99,heat+.1);p.mesh.userData.gun.visible=false}
 function aiPed(p,dt){if(p.dead){fallHuman(p,dt);p.deadT+=dt;if(p.pool>0&&(p.pool-=dt)<=0){p.pool=-1;bloodPool(p.x-Math.sin(p.h)*(p.fx>0?-.7:.7),p.z-Math.cos(p.h)*(p.fx>0?-.7:.7),rnd(1.6,2.3))}return}
   if(!p.marker){p.marker=new THREE.Sprite(mkMat);p.marker.scale.set(.016,.016,1);p.marker.position.y=2.25;p.marker.renderOrder=9;p.mesh.add(p.marker)}p.marker.visible=onFoot;
   const d=Math.hypot(P.x-p.x,P.z-p.z);p.t-=dt;
@@ -1026,7 +1032,7 @@ function aiPed(p,dt){if(p.dead){fallHuman(p,dt);p.deadT+=dt;if(p.pool>0&&(p.pool
     else if(p.cd<=0&&(!moving||Math.random()<.4)){p.burst=p.type==='swat'?rnd(4,7)|0:rnd(2,4)|0;p.cd=p.type==='swat'?rnd(1.2,2.2):rnd(1.6,3)}}
   p.pitch=0;poseHuman(p,dt,p.burst>0||d<45,p.f>1,p.crouch);
   if(p.flinch>0){p.flinch-=dt;const u=p.mesh.userData,k=Math.sin(p.flinch/.22*Math.PI)*.35;u.torso.rotation.x-=k;u.torso.rotation.z=k*.4*(p.fdx>0?1:-1)}else p.mesh.userData.torso.rotation.z=0}
-function updPeds(dt){for(const p of peds)aiPed(p,dt);
+function updPeds(dt){for(const p of peds)aiPed(p,dt);updGuns(dt);
   // cars run people over
   for(const e of ents){if(e.removed||e.dead)continue;const sp=Math.hypot(e.vx,e.vz);if(sp<5)continue;const c=circles(e);
     for(const p of peds){if(p.dead||Math.abs(p.z-e.z)>e.hl+1)continue;for(let i=0;i<c.length;i+=2)if(Math.hypot(p.x-c[i],p.z-c[i+1])<e.hw+.35){killPed(p,e.vx*.8,sp*.25+2,e.vz*.8);if(e===P)shake+=.2;break}}
