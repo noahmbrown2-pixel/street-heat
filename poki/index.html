@@ -298,6 +298,11 @@ const poles=[],arms=[],heads=[];
 everyTile((z0)=>{for(let z=20;z<P_LEN;z+=60){poles.push(M4(12.7,0,z0-z));arms.push(M4(12.7,10.9,z0-z));heads.push(M4(9.9,10.82,z0-z));
   const z2=z0-z-30;poles.push(M4(-12,.9,z2));arms.push(M4(-12,11.8,z2));arms.push(M4(-12,11.8,z2,0,Math.PI));heads.push(M4(-14.8,11.72,z2));heads.push(M4(-9.2,11.72,z2))}});
 inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads);
+// fire hydrants along the right sidewalk
+{const hm=std({color:0xc4241c,roughness:.5,metalness:.15});
+  inst(new THREE.CylinderGeometry(.16,.2,.62,10).translate(0,.31,0),hm,everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.9,0,z0-z))}));
+  inst(new THREE.SphereGeometry(.17,10,6,0,TAU,0,Math.PI/2).translate(0,.62,0),hm,everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.9,0,z0-z))}),false);
+  inst(new THREE.CylinderGeometry(.06,.06,.44,6).rotateZ(Math.PI/2).translate(0,.44,0),hm,everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.9,0,z0-z))}),false)}
 // power line poles + wires on the far left
 {const wood=std({color:0x5a4634,roughness:.95});const pg=new THREE.CylinderGeometry(.14,.2,12,7).translate(0,6,0),cg=new THREE.BoxGeometry(3.4,.16,.16);
   const pl=[],cl=[];everyTile((z0)=>{for(let z=0;z<P_LEN;z+=80){pl.push(M4(-45,0,z0-z));cl.push(M4(-45,11.3,z0-z));cl.push(M4(-45,10.2,z0-z,0,0,0,.7,1,1))}});
