@@ -1219,7 +1219,7 @@ function update(dt){time+=state==='play'?dt:0;
 
 // ================= camera + render =================
 let menuA=0;
-function updateCamera(dt){
+let camRoll=0;function updateCamera(dt){
   if(state==='menu'){menuA+=dt*.12;const r=9.5;camera.position.set(P.x+Math.sin(menuA)*r,2.4+Math.sin(menuA*.7)*.6,P.z+Math.cos(menuA)*r);camera.lookAt(P.x,1,P.z);camera.fov=55;camera.updateProjectionMatrix();return}
   if(onFoot&&me.dead)fallHuman(me,dt);
   if(state!=='play'){menuA+=dt*.18;const r=13;camera.position.set(P.x+Math.sin(menuA)*r,4.5,P.z+Math.cos(menuA)*r);camera.lookAt(P.x,1,P.z);return}
@@ -1231,6 +1231,7 @@ function updateCamera(dt){
   camPos.set(P.x-dx*dist*back,2.2,P.z-dz*dist*back);
   const s=shake*.35;camera.position.set(camPos.x+rnd(-s,s),camPos.y+rnd(-s,s),camPos.z+rnd(-s,s));
   camera.lookAt(P.x+dx*9*back,1.25,P.z+dz*9*back);
+  camRoll=lerp(camRoll,clamp(P.steer||0,-1,1)*Math.min(sp,60)/60*.028*back,1-Math.exp(-5*dt));camera.rotateZ(camRoll);
   const fov=60+Math.min(sp,75)*.17;if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,.08);camera.updateProjectionMatrix()}}
 function syncWorld(){world.position.z=Math.round(P.z/P_LEN)*P_LEN;
   skyGroup.position.set(camera.position.x,0,camera.position.z);sky.position.copy(camera.position);
