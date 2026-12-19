@@ -527,7 +527,7 @@ function buildVehicle(kind,color){const S=SPEC[kind],G=new THREE.Group(),inner=n
       const pl=new THREE.Mesh(new THREE.PlaneGeometry(.52,.26),std({map:plateTex}));pl.position.set(0,.52,rz+.11);inner.add(pl);
       for(const s of[-.45,-.3])inner.add(box(.09,.09,.2,MAT.chrome,s,.36,rz));
       inner.add(box(1.7,.18,.12,MAT.plastic,0,.38,rz+.06));inner.add(box(1.2,.1,.3,MAT.plastic,0,.31,rz-.05))}
-    else{let tm=MAT.tail;if(kind==='cop'||kind==='swat'){tm=MAT.tail.clone();G.userData.tail=tm}for(const s of[-1,1])inner.add(box(.42,.14,.06,tm,s*(W/2-.3),S.shape==='van'?1.0:.8,rz+.09));inner.add(box(W*.85,.2,.1,MAT.plastic,0,.42,rz+.01))}
+    else{let tm=MAT.tail;if(kind!=='fire'&&kind!=='ambulance'){tm=MAT.tail.clone();G.userData.tail=tm}for(const s of[-1,1])inner.add(box(.42,.14,.06,tm,s*(W/2-.3),S.shape==='van'?1.0:.8,rz+.09));inner.add(box(W*.85,.2,.1,MAT.plastic,0,.42,rz+.01))}
     for(const s of[-1,1])inner.add(box(.42,.12,.06,MAT.head,s*(W/2-.32),S.shape==='van'?.95:.66,-rz-.08));
     inner.add(box(W*.9,.22,.1,MAT.plastic,0,.4,-rz));
     if(kind==='cop'){for(const s of[-1,1]){const d=new THREE.Mesh(new THREE.PlaneGeometry(4.5,.56),std({map:LIVERY[s>0?1:0],transparent:true,alphaTest:.3,roughness:.35,polygonOffset:true,polygonOffsetFactor:-2}));d.position.set(s*(W/2+.006),.6,-.05);d.rotation.y=s*Math.PI/2;d.castShadow=false;inner.add(d)}
