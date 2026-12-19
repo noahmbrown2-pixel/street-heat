@@ -284,6 +284,10 @@ function everyTile(fn){const out=[];for(const k of TILES)fn(-k*P_LEN,out);return
 // guardrail posts
 const postGeo=new THREE.BoxGeometry(.13,.8,.13).translate(0,.4,0);
 inst(postGeo,metal,everyTile((z0,o)=>{for(let z=0;z<P_LEN;z+=4){if(!inGap(z))o.push(M4(11.65,0,z0-z));o.push(M4(-35.3,0,z0-z))}}),false);
+// reflective delineators on the guardrail (white right, amber left)
+{const rg=new THREE.BoxGeometry(.04,.12,.22),wm=std({color:0xe8e8e0,emissive:0xe8e8e0,emissiveIntensity:.5,roughness:.3}),am=std({color:0xffb020,emissive:0xffa010,emissiveIntensity:.6,roughness:.3});
+  inst(rg,wm,everyTile((z0,o)=>{for(let z=0;z<P_LEN;z+=8)if(!inGap(z))o.push(M4(11.5,.64,z0-z))}),false);
+  inst(rg,am,everyTile((z0,o)=>{for(let z=0;z<P_LEN;z+=8)o.push(M4(-35.12,.64,z0-z))}),false)}
 // street lights (right side + median)
 const poleMat=std({color:0x9aa0a6,metalness:.6,roughness:.45}),lampMat=std({color:0x333,emissive:0xfff2c0,emissiveIntensity:.3});
 const poleGeo=new THREE.CylinderGeometry(.1,.17,11,8).translate(0,5.5,0);
