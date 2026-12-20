@@ -695,6 +695,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyF'&&!e.repeat)f
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 function honk(){if(!AC||muted)return;const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.07,t+.02);g.gain.setValueAtTime(.07,t+.28);g.gain.exponentialRampToValueAtTime(.001,t+.36);g.connect(AC.destination);for(const f of[392,494]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+.37)}}
+function civHonk(e){if(!AC||muted)return;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d>70)return;const t=AC.currentTime,v=.05*(1-d/70),g=AC.createGain(),k=e.hkP||(e.hkP=.9+Math.random()*.3);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v+.001,t+.02);g.gain.setValueAtTime(v+.001,t+.2);g.gain.exponentialRampToValueAtTime(.001,t+.28);g.connect(AC.destination);for(const f of[392,494]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f*k;o.connect(g);o.start(t);o.stop(t+.3)}}
 addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat&&state==='play'&&!onFoot)honk()});
 addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;if(onFoot&&document.pointerLockElement&&me){const k=mR?.55:1;me.yaw-=e.movementX*.0024*k;me.pitch=clamp(me.pitch-e.movementY*.0024*k,-1.05,.95)}});
 renderer.domElement.addEventListener('mousedown',e=>{initAudio();if(onFoot&&state==='play'&&!document.pointerLockElement)renderer.domElement.requestPointerLock();if(e.button===0){mL=true;mLPress=true}if(e.button===2)mR=true;if(e.button===1){mMid=true;e.preventDefault()}});
@@ -883,7 +884,7 @@ function updRockets(dt){for(const r of rockets){if(r.done)continue;r.life-=dt;r.
 
 // ================= AI =================
 function aiTraffic(e,dt){if(e.ctrl>0){e.ctrl-=dt;drive(e,0,0,true,dt);return}
-  let want=e.panic?0:e.cruise;if(onFoot){const dz=e.z-P.z;if(dz>0&&dz<34&&Math.abs(P.x-e.x)<2.4)want=0}for(const o of ents){if(o===e||o.removed)continue;const dz=e.z-o.z;if(dz>0&&dz<26&&Math.abs(o.x-e.x)<2.6){const ov=-o.vz;want=Math.min(want,Math.max(0,ov+(dz-12)*.5))}}
+  let want=e.panic?0:e.cruise;if(onFoot){const dz=e.z-P.z;if(dz>0&&dz<34&&Math.abs(P.x-e.x)<2.4)want=0}for(const o of ents){if(o===e||o.removed)continue;const dz=e.z-o.z;if(dz>0&&dz<26&&Math.abs(o.x-e.x)<2.6){const ov=-o.vz;want=Math.min(want,Math.max(0,ov+(dz-12)*.5));if(o===P&&e.f>9&&e.f>ov+6&&time>(e.hk||0)){e.hk=time+rnd(3,6);civHonk(e)}}}
   const thr=e.f<want-1?1:e.f>want+1.5?-.6:0,hdes=Math.atan2(-(e.laneX-e.x),24);drive(e,thr,clamp(angDiff(hdes,e.h)*3,-1,1),false,dt)}
 function aiCop(e,dt){if(e.block){if(e.ctrl>0)e.ctrl-=dt;drive(e,0,0,true,dt);
     if(onFoot&&!e.unloaded&&Math.hypot(P.x-e.x,P.z-e.z)<75)unload(e);
