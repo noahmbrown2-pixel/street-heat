@@ -514,6 +514,7 @@ function addWheels(G,L,W,r,wb,wide=.28){G.userData.wheels=[];G.userData.fronts=[
   for(const u of[wb,-wb])for(const s of[-1,1]){const piv=new THREE.Group();piv.position.set(s*(W/2-wide/2+.02),r,-u);const sp=new THREE.Group();piv.add(sp);
     const t=new THREE.Mesh(wheelOne,rimFace);t.scale.set(wide,r,r);t.castShadow=true;t.userData.keep=true;sp.add(t);
     G.add(piv);G.userData.wheels.push(sp);if(u>0)G.userData.fronts.push(piv)}}
+const HALO={};
 function lightbar(G,y,z,w=1.2){G.add(box(w,.1,.32,MAT.black,0,y,z));G.add(box(w*.42,.13,.28,MAT.red,-w*.26,y+.1,z));G.add(box(w*.42,.13,.28,MAT.blue,w*.26,y+.1,z))}
 // modern low-profile LED bar: segments wig-wag (red/red2, blue/blue2), white takedown lights in the middle
 function ledBar(G,y,z,w=1.35){G.add(box(w+.06,.06,.34,MAT.black,0,y,z));for(const s of[-1,1])G.add(box(.05,.08,.05,MAT.black,s*(w/2-.1),y-.06,z));
@@ -564,6 +565,7 @@ function buildVehicle(kind,color){const S=SPEC[kind],G=new THREE.Group(),inner=n
       const[r0,r1,ry]=B.roof,white=MAT.white;inner.add(box(B.gw-.02,.07,r1-r0+.02,white,0,ry+.03,-(r0+r1)/2));
       {const n=new THREE.Mesh(new THREE.PlaneGeometry(.55,.55).rotateX(-Math.PI/2),std({map:roofNumTex}));n.position.set(0,ry+.075,-(r0+r1)/2+.35);inner.add(n)}
       ledBar(inner,ry+.1,-(r0+r1)/2-.15);
+      for(const s of[-1,1]){const h=new THREE.Sprite(s<0?HALO.r:HALO.b);h.scale.set(1.6,1.6,1);h.position.set(s*.3,ry+.3,-(r0+r1)/2-.15);h.raycast=noRay;inner.add(h)}
       // push bar with grille lights
       for(const s of[-1,1]){inner.add(box(.07,.5,.07,MAT.black,s*.45,.55,-rz-.25));inner.add(box(.05,.05,.25,MAT.black,s*.45,.42,-rz-.12));inner.add(box(.12,.06,.03,s<0?MAT.red:MAT.blue,s*.22,.5,-rz-.17))}
       for(const y of[.38,.62,.78])inner.add(box(1.0,.06,.07,MAT.black,0,y,-rz-.25));
@@ -648,6 +650,7 @@ const casings=[];for(let i=0;i<40;i++){const m=new THREE.Mesh(casGeo,casMat);m.v
 function casing(x,y,z,rx,rz,cvx=0,cvz=0){const c=casings[csI++%casings.length];c.m.visible=true;c.m.position.set(x,y,z);Object.assign(c,{vx:cvx*.92+rx*rnd(2,3.2),vy:rnd(2.2,3.4),vz:cvz*.92+rz*rnd(2,3.2),t:2.5,b:0})}
 const mkMat=new THREE.SpriteMaterial({map:dTex((g,n)=>{g.fillStyle='#ff2a2a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=5;g.beginPath();g.moveTo(n*.18,n*.25);g.lineTo(n*.82,n*.25);g.lineTo(n/2,n*.78);g.closePath();g.stroke();g.fill()}),sizeAttenuation:false,depthTest:false,toneMapped:false,transparent:true});
 const mzLight=new THREE.PointLight(0xffb060,0,14,1.6);scene.add(mzLight);
+for(const[k,c]of[['r',0xff2030],['b',0x3a66ff]])HALO[k]=new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
 const sirenL=new THREE.PointLight(0xff1130,0,26,1.6);scene.add(sirenL);
 function updSmall(dt){for(const c of casings){if(c.t<=0)continue;c.t-=dt;if(c.t<=0){c.m.visible=false;continue}c.vy-=18*dt;c.m.position.x+=c.vx*dt;c.m.position.y+=c.vy*dt;c.m.position.z+=c.vz*dt;c.m.rotation.y+=14*dt;c.m.rotation.x+=9*dt;
     if(c.m.position.y<.03){c.m.position.y=.03;c.vy*=-.35;c.vx*=.5;c.vz*=.5;if(c.b++<2)sfx('tink',c.b<2?1:.5)}}
@@ -1242,7 +1245,7 @@ function update(dt){time+=state==='play'?dt:0;
   for(const h of helis)aiHeli(h,dt);helis=helis.filter(h=>!h.gone&&Math.abs(h.z-P.z)<900);
   updRockets(dt);
   // ---------- mesh sync ----------
-  flashOn+=dt;const on=(flashOn*6|0)%2,ph=(flashOn*12|0)%4;MAT.red.emissiveIntensity=on?16:.3;MAT.blue.emissiveIntensity=on?.3:34;MAT.red2.emissiveIntensity=on?.3:16;MAT.blue2.emissiveIntensity=on?34:.3;MAT.strobe.emissiveIntensity=((flashOn*3)%1<.08)?22:0;
+  flashOn+=dt;const on=(flashOn*6|0)%2,ph=(flashOn*12|0)%4;MAT.red.emissiveIntensity=on?16:.3;HALO.r.opacity=on?.75:0;HALO.b.opacity=on?0:.75;MAT.blue.emissiveIntensity=on?.3:34;MAT.red2.emissiveIntensity=on?.3:16;MAT.blue2.emissiveIntensity=on?34:.3;MAT.strobe.emissiveIntensity=((flashOn*3)%1<.08)?22:0;
   {let nc=null,nd=1e9;for(const e of ents)if(isCop(e)&&!e.dead&&!e.block){const d=(e.x-P.x)**2+(e.z-P.z)**2;if(d<nd){nd=d;nc=e}}if(nc&&nd<60*60){sirenL.position.set(nc.x,3.2,nc.z);sirenL.color.setHex(on?0x2a55ff:0xff1130);sirenL.intensity=on?50:60}else sirenL.intensity=0}
   for(const e of ents){const m=e.mesh,inner=m.userData.inner;m.position.set(e.x,e.y,e.z);
     if(e.dead)m.rotation.set(e.pitch,e.h,e.roll,'YXZ');else{m.rotation.set(0,e.h,0);inner.rotation.z=lerp(inner.rotation.z,clamp(-e.lat*.012-e.steer*e.f*.0016,-.08,.08),.2);inner.rotation.x=lerp(inner.rotation.x,0,.1)}
