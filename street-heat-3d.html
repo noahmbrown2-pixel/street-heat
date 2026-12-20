@@ -46,6 +46,7 @@ body.playing{cursor:none}
 #xh u:before,#xh u:after{content:'';position:absolute;left:10px;top:-2px;width:2.4px;height:26px;background:#fff;box-shadow:0 0 3px #000}
 #xh u:before{transform:rotate(45deg)}#xh u:after{transform:rotate(-45deg)}
 #xh u.k:before,#xh u.k:after{background:#ff2a2a}
+#xh u.h:before,#xh u.h:after{background:#ffc83a}
 .panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.55))}
 .panel h1{margin:0;font-size:84px;font-style:italic;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:0 4px 0 #ff2e88,0 8px 26px rgba(0,0,0,.7)}
 .panel h2{margin:6px 0 22px;font-size:20px;letter-spacing:6px;color:#ffd84a;text-shadow:0 2px 6px #000}
@@ -1095,7 +1096,7 @@ function castShot(nx,ny,spread){const a=Math.random()*TAU,rr=Math.sqrt(Math.rand
 function impactMark(hit){if(shotN&&shotN.wall){decal(scene,shotN.local,shotN.n,rnd(.14,.22),chipMat);emit('smoke',aimPt.x,aimPt.y,aimPt.z,shotN.n.x*1.5,.4,shotN.n.z*1.5,rnd(.4,.7),.2,.9,{col:0xd8c3a0,a:.6,drag:2});spark(aimPt.x,aimPt.y,aimPt.z,3,3,1);return}
   if(shotN){decal(shotN.obj,shotN.local,shotN.n,rnd(.07,.1),holeMat);return}
   if(!hit&&aimPt.y<.05){_n.set(0,1,0);decal(scene,aimPt,_n,rnd(.12,.2),chipMat);emit('smoke',aimPt.x,.1,aimPt.z,rnd(-.4,.4),rnd(.8,1.5),rnd(-.4,.4),rnd(.35,.6),.1,.6,{col:0xb8a888,a:.5,drag:2});spark(aimPt.x,.1,aimPt.z,2,2,1)}}
-function hitMark(kill,head){hitT=.18;if(kill||head)shake+=head?.22:.12;const u=$('xh').querySelector('u');u.className=kill?'k':'';u.style.transform=`scale(${head||kill?1.25:.9})`;blip(kill?1400:2100,kill?700:1800,kill?.12:.05,.05)}
+function hitMark(kill,head){hitT=.18;if(kill||head)shake+=head?.22:.12;const u=$('xh').querySelector('u');u.className=kill?'k':head?'h':'';u.style.transform=`scale(${head||kill?1.25:.9})`;blip(kill?1400:2100,kill?700:1800,kill?.12:.05,.05)}
 // cv = shooter's velocity (car SMG): flash, tracer and shells ride along with the car instead of being left behind
 function shotFX(ox,oy,oz,rx,rz,cvx=0,cvz=0){const T=tracer(ox,oy,oz,aimPt.x,aimPt.y,aimPt.z,0xfff0a0);T.vx=cvx;T.vz=cvz;emit('glow',ox,oy,oz,cvx,0,cvz,.06,1.2*.8,1.8*.8,{col:0xffd080,a:1,k:4});mzLight.position.set(ox,oy,oz);mzLight.intensity=60;casing(ox+rx*.05,oy,oz+rz*.05,rx,rz,cvx,cvz)}
 const WPN={pistol:{name:'PISTOL',rate:.2,mag:12,dmg:42,head:3,sp:[.0011,.006],kick:[.016,.022],auto:false,rel:1.15,pel:1,car:5},
