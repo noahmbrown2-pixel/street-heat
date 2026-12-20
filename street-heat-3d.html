@@ -853,7 +853,7 @@ function enemyShot(e,isHeli){const ox=e.x,oy=isHeli?e.y-1.5:e.isPed?(e.crouch?1.
     tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz,.7);sfx('shot',.55*clamp(1-d/220,.05,1));setTimeout(()=>sfx('whiz',clamp(1.3-r*.25,.3,1)),30+d*1.5);return}
   if(Math.random()<hitP){dirHit(ox,oz);tx=P.x+rnd(-.7,.7);ty=rnd(.6,1.2);tz=P.z+rnd(-1.6,1.6);hurt(P,isHeli?6:e.kind==='swat'?5:4);spark(tx,ty,tz,7,5,2);sfx('hit',.45)}
   else{const a=Math.random()*TAU,r=rnd(2.2,8);tx=P.x+Math.cos(a)*r+P.vx*.12;ty=.03;tz=P.z+Math.sin(a)*r+P.vz*.12;spark(tx,.05,tz,16,6,7);
-    emit('fire',tx,.25,tz,0,1,0,.08,.6,1.2,{a:.8});if(Math.random()<.45)emit('smoke',tx,.4,tz,P.vx*.3,1,P.vz*.3,rnd(.6,1.1),.5,2.6,{col:0xb5aa96,a:.55,drag:2})}
+    emit('fire',tx,.25,tz,0,1,0,.08,.6,1.2,{a:.8});if(Math.random()<.45)emit('smoke',tx,.4,tz,P.vx*.3,1,P.vz*.3,rnd(.6,1.1),.5,2.6,{col:0xb5aa96,a:.55,drag:2});if(r<5)setTimeout(()=>sfx('whiz',clamp(1.1-r*.15,.25,.9)),30+d*1.5)}
   if(e.isPed&&d<45)casing(ox,oy,oz,Math.cos(e.h),-Math.sin(e.h));
   tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz);sfx('shot',.55*clamp(1-d/220,.05,1))}
 function hurtHeli(h,d){if(h.dead)return;h.hp-=d;if(h.hp<=0){h.dead=true;h.spin=rnd(2,4)*(Math.random()<.5?-1:1);explosion(h.x,h.y,h.z,.7);kills++;heat+=.4;popup('HELICOPTER DOWN')}}
