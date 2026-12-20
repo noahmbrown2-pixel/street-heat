@@ -1258,7 +1258,7 @@ function update(dt){time+=state==='play'?dt:0;
   flashOn+=dt;const on=(flashOn*6|0)%2,ph=(flashOn*12|0)%4;MAT.red.emissiveIntensity=on?16:.3;HALO.r.opacity=on?.75:0;HALO.b.opacity=on?0:.75;MAT.blue.emissiveIntensity=on?.3:34;MAT.red2.emissiveIntensity=on?.3:16;MAT.blue2.emissiveIntensity=on?34:.3;MAT.strobe.emissiveIntensity=((flashOn*3)%1<.08)?22:0;
   {let nc=null,nd=1e9;for(const e of ents)if(isCop(e)&&!e.dead&&!e.block){const d=(e.x-P.x)**2+(e.z-P.z)**2;if(d<nd){nd=d;nc=e}}if(nc&&nd<60*60){sirenL.position.set(nc.x,3.2,nc.z);sirenL.color.setHex(on?0x2a55ff:0xff1130);sirenL.intensity=on?50:60}else sirenL.intensity=0}
   for(const e of ents){const m=e.mesh,inner=m.userData.inner;m.position.set(e.x,e.y,e.z);
-    if(e.dead)m.rotation.set(e.pitch,e.h,e.roll,'YXZ');else{m.rotation.set(0,e.h,0);inner.rotation.z=lerp(inner.rotation.z,clamp(-e.lat*.012-e.steer*e.f*.0016,-.08,.08),.2);inner.rotation.x=lerp(inner.rotation.x,0,.1)}
+    if(e.dead)m.rotation.set(e.pitch,e.h,e.roll,'YXZ');else{m.rotation.set(0,e.h,0);inner.rotation.z=lerp(inner.rotation.z,clamp(-e.lat*.012-e.steer*e.f*.0016,-.08,.08),.2);{const f=e.f||0,ac=dt>0&&e.pf!==undefined?(f-e.pf)/dt:0;e.pf=f;inner.rotation.x=lerp(inner.rotation.x,clamp(ac*.0011,-.045,.03),.1)}}
     const ud=inner.userData;if(ud.wheels)for(const w of ud.wheels)w.rotation.x-=e.f*dt/SPEC[e.kind].r;if(ud.fronts)for(const p of ud.fronts)p.rotation.y=e.steer*.45}
   {const gm=P.mesh.userData.glass,want=P.hp<P.max*.65?crackTex:null;if(gm&&gm.emissiveMap!==want){gm.emissiveMap=want;gm.emissive.set(want?0x9a9a9a:0);gm.needsUpdate=true}}
   // ---------- fx ----------
