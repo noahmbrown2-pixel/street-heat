@@ -642,8 +642,10 @@ const chipTex=dTex((g,n)=>{for(let i=0;i<14;i++){const a=Math.random()*6.28,r=Ma
   g.fillStyle='rgba(10,10,10,.95)';g.beginPath();g.arc(n/2,n/2,4,0,6.28);g.fill()});
 const bloodTex=dTex((g,n)=>{g.fillStyle='rgba(120,6,8,.95)';for(let i=0;i<9;i++){const a=Math.random()*6.28,r=Math.random()*n*.2;g.beginPath();g.ellipse(n/2+Math.cos(a)*r,n/2+Math.sin(a)*r,n*(.12+Math.random()*.16),n*(.1+Math.random()*.12),Math.random()*3,0,6.28);g.fill()}
   g.globalCompositeOperation='source-atop';const gr=g.createRadialGradient(n*.4,n*.4,0,n/2,n/2,n/2);gr.addColorStop(0,'rgba(175,25,22,.55)');gr.addColorStop(1,'rgba(60,0,0,.45)');g.fillStyle=gr;g.fillRect(0,0,n,n)},128);
+const scorchTex=dTex((g,n)=>{let gr=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);gr.addColorStop(0,'rgba(8,7,6,.92)');gr.addColorStop(.45,'rgba(14,12,10,.7)');gr.addColorStop(.8,'rgba(25,22,18,.25)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,n,n);for(let i=0;i<10;i++){const a=Math.random()*6.28,r=n*(.18+Math.random()*.2);g.fillStyle='rgba(6,5,4,.5)';g.beginPath();g.arc(n/2+Math.cos(a)*r,n/2+Math.sin(a)*r,n*(.04+Math.random()*.07),0,6.28);g.fill()}},128);
 const decGeo=new THREE.PlaneGeometry(1,1),noRay=()=>{};
 const holeMat=new THREE.MeshStandardMaterial({map:holeTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,roughness:.6,metalness:.4});
+const scorchMat=new THREE.MeshStandardMaterial({map:scorchTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,roughness:1});
 const chipMat=new THREE.MeshStandardMaterial({map:chipTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,roughness:1});
 const decals=[];for(let i=0;i<160;i++){const m=new THREE.Mesh(decGeo,holeMat);m.raycast=noRay;m.visible=false;scene.add(m);decals.push(m)}let dcI=0;
 const _q=new THREE.Quaternion(),_z=new THREE.Vector3(0,0,1),_n=new THREE.Vector3();
@@ -835,6 +837,7 @@ function explosion(x,y,z,big=1,src){const vol=clamp(1-Math.hypot(x-P.x,z-P.z)/70
   for(let i=0;i<5;i++)emit('fire',x+rnd(-1,1),y+1+i*.6,z+rnd(-1,1),rnd(-1.5,1.5),rnd(3,8),rnd(-1.5,1.5),rnd(1,1.6),3*big,7*big,{drag:1.8,buoy:4});
   for(let i=0;i<16*big;i++){const a=Math.random()*TAU,v=rnd(1,4);emit('smoke',x,y+rnd(1,4),z,Math.cos(a)*v,rnd(3,8),Math.sin(a)*v,rnd(3,5),rnd(2.5,4),rnd(8,13)*big,{col:i%3?0x2a2724:0x45403a,a:.8,drag:1.2,buoy:2.5})}
   emit('glow',x,y+1,z,0,2,0,.55,10*big,22*big,{col:0xff8a30,a:.9,k:3});emit('glow',x,y+1,z,0,1,0,.25,6*big,12*big,{col:0xfff0c0,a:1,k:5});
+  if(y<3){_v.set(x,0,z);_n.set(0,1,0);decal(scene,_v,_n,rnd(6,8)*big,scorchMat)}
   spark(x,y,z,70*big,16,10);throwDebris(x,y+.5,z,10*big|0,10*big);
   for(const o of ents){if(o.dead||o===src)continue;const d=Math.hypot(o.x-x,o.z-z);if(d<11*big){const k=1-d/(11*big);hurt(o,(o===P?110:320)*k*big);const a=Math.atan2(o.z-z,o.x-x);o.vx+=Math.cos(a)*14*k;o.vz+=Math.sin(a)*14*k;o.w+=rnd(-2,2)*k;if(!o.dead&&o!==P)o.ctrl=2}}
   for(const h of helis)if(!h.dead&&Math.hypot(h.x-x,h.y-y,h.z-z)<9*big)hurtHeli(h,250);
