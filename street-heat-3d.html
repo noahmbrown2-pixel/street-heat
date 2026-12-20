@@ -320,6 +320,11 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.BoxGeometry(.4,.55,.4).translate(0,.5,0),mb,mp);
   inst(new THREE.CylinderGeometry(.2,.2,.4,10,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2).translate(0,.775,0),mb,mp,false);
   inst(new THREE.BoxGeometry(.06,.22,.06).translate(0,.11,0),std({color:0x26282b,roughness:.5}),mp,false)}
+// red newspaper vending boxes (body + glass window + dark base)
+{const np=everyTile((z0,o)=>{for(let z=62;z<P_LEN;z+=90)if(!inGap(z))o.push(M4(14.3,0,z0-z,0,-Math.PI/2))});
+  inst(new THREE.BoxGeometry(.42,.7,.5).translate(0,.62,0),std({color:0xb82a22,roughness:.45,metalness:.3}),np);
+  inst(new THREE.BoxGeometry(.3,.28,.02).translate(.05,.78,.26),std({color:0x9fc4d6,roughness:.15,metalness:.5}),np,false);
+  inst(new THREE.BoxGeometry(.36,.27,.44).translate(0,.135,0),std({color:0x26282b,roughness:.6}),np,false)}
 // orange traffic cones in small groups on the right shoulder (white reflective band)
 {const cp=everyTile((z0,o)=>{for(let z=70;z<P_LEN;z+=140)if(!inGap(z))for(let k=0;k<3;k++)o.push(M4(11.4,0,z0-z-k*2.2))});
   inst(new THREE.ConeGeometry(.17,.6,10).translate(0,.3,0),std({color:0xf26a14,roughness:.6}),cp);
