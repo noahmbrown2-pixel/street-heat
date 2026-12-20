@@ -1166,7 +1166,7 @@ function updFoot(dt){const aiming=(mR||tch.tAim)&&!me.rel;me.aimK=lerp(me.aimK,a
   pushOutOfCars(me,.38);pushOutOfBuildings(me,.38);if(Math.abs(me.x+12)<.45)me.x=me.x<-12?-12.45:-11.55;me.x=clamp(me.x,-34.6,70);
   if(time-(me.lastHit||0)>4)me.hp=Math.min(me.max,me.hp+6*dt);
   me.bloom=Math.max(0,me.bloom-dt*.05);{const rc=Math.min(me.rcv,dt*.12);me.pitch-=rc;me.rcv-=rc}
-  me.shootT-=dt;if(me.rel>0){me.rel-=dt;if(me.rel<=0){me.rel=0;me.mag[me.wpn]=WPN[me.wpn].mag;blip(900,500,.04,.05);setTimeout(()=>blip(260,180,.07,.06),60)}}
+  me.shootT-=dt;if(me.rel>0){const hf=WPN[me.wpn].rel*.45;me.rel-=dt;if(me.rel<=hf&&me.rel+dt>hf){blip(520,300,.05,.05);setTimeout(()=>blip(1500,900,.02,.04),45)}if(me.rel<=0){me.rel=0;me.mag[me.wpn]=WPN[me.wpn].mag;blip(900,500,.04,.05);setTimeout(()=>blip(260,180,.07,.06),60)}}
   if(keys.Digit1)setWeapon('pistol');if(keys.Digit2)setWeapon('rifle');if(keys.Digit3)setWeapon('shotgun');
   if(keys.KeyG&&!me.gHeld&&me.nades>0)throwNade();me.gHeld=!!keys.KeyG;if((nadeT+=dt)>20&&me.nades<5){nadeT=0;me.nades++}
   gunCd-=dt;rkCd-=dt;hitT-=dt;{const r=castShot(0,0,0);aimTarget=r.hit&&!r.hit.dead?r.hit:null}
