@@ -325,6 +325,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.BoxGeometry(.42,.7,.5).translate(0,.62,0),std({color:0xb82a22,roughness:.45,metalness:.3}),np);
   inst(new THREE.BoxGeometry(.3,.28,.02).translate(.05,.78,.26),std({color:0x9fc4d6,roughness:.15,metalness:.5}),np,false);
   inst(new THREE.BoxGeometry(.36,.27,.44).translate(0,.135,0),std({color:0x26282b,roughness:.6}),np,false)}
+// bus stop shelters on the right sidewalk (roof, glass back panel, posts)
+{const bs=everyTile((z0,o)=>{for(let z=110;z<P_LEN;z+=150)if(!inGap(z))o.push(M4(15.2,0,z0-z,0,-Math.PI/2))}),fm=std({color:0x26282b,roughness:.5,metalness:.5});
+  inst(new THREE.BoxGeometry(2.6,.08,1.1).translate(0,2.3,0),fm,bs);
+  inst(new THREE.BoxGeometry(2.4,1.9,.03).translate(0,1.2,-.5),std({color:0x9fc4d6,roughness:.1,metalness:.4,transparent:true,opacity:.45}),bs,false);
+  inst(new THREE.BoxGeometry(.08,2.3,.08).translate(1.25,1.15,.5),fm,bs,false);
+  inst(new THREE.BoxGeometry(.08,2.3,.08).translate(-1.25,1.15,.5),fm,bs,false)}
 // orange traffic cones in small groups on the right shoulder (white reflective band)
 {const cp=everyTile((z0,o)=>{for(let z=70;z<P_LEN;z+=140)if(!inGap(z))for(let k=0;k<3;k++)o.push(M4(11.4,0,z0-z-k*2.2))});
   inst(new THREE.ConeGeometry(.17,.6,10).translate(0,.3,0),std({color:0xf26a14,roughness:.6}),cp);
