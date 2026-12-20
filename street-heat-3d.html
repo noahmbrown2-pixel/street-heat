@@ -1065,7 +1065,7 @@ function aiPed(p,dt){if(p.dead){fallHuman(p,dt);p.deadT+=dt;if(p.pool>0&&(p.pool
     else if(p.cd<=0&&(!moving||Math.random()<.4)){p.burst=p.type==='swat'?rnd(4,7)|0:rnd(2,4)|0;p.cd=(p.type==='swat'?rnd(1.2,2.2):rnd(1.6,3))*(wnd?1.6:1)}}
   p.pitch=0;poseHuman(p,dt,p.burst>0||d<45,p.f>1,p.crouch);
   if(p.f>1.5&&d<40){p.stp=(p.stp||0)+p.f*dt;if(p.stp>2){p.stp=0;sfx('step',.5*(1-d/40)*rnd(.7,1))}}
-  if(p.flinch>0){p.flinch-=dt;const u=p.mesh.userData,k=Math.sin(p.flinch/.22*Math.PI)*.35;u.torso.rotation.x-=k;u.torso.rotation.z=k*.4*(p.fdx>0?1:-1)}else p.mesh.userData.torso.rotation.z=0}
+  if(p.flinch>0){p.flinch-=dt;const u=p.mesh.userData,k=Math.sin(p.flinch/.22*Math.PI)*.35;u.torso.rotation.x-=k;u.torso.rotation.z=k*.4*(p.fdx>0?1:-1)}else{const u=p.mesh.userData;u.torso.rotation.z=wnd?Math.sin(p.anim*.5)*.12*Math.min(1,p.f/2):0;if(wnd){u.torso.rotation.x+=.18;u.body.position.y-=.04*(.5+.5*Math.sin(p.anim))*Math.min(1,p.f/2)}}}
 function updPeds(dt){for(const p of peds)aiPed(p,dt);updGuns(dt);
   // cars run people over
   for(const e of ents){if(e.removed||e.dead)continue;const sp=Math.hypot(e.vx,e.vz);if(sp<5)continue;const c=circles(e);
