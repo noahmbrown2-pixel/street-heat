@@ -1087,9 +1087,9 @@ function killPed(p,vx,vy,vz){if(p.dead)return;p.dead=true;dropGun(p,vx,vz);p.poo
 function aiPed(p,dt){if(p.dead){fallHuman(p,dt);p.deadT+=dt;if(p.pool>0&&(p.pool-=dt)<=0){p.pool=-1;bloodPool(p.x-Math.sin(p.h)*(p.fx>0?-.7:.7),p.z-Math.cos(p.h)*(p.fx>0?-.7:.7),rnd(1.6,2.3))}return}
   if(!p.marker){p.marker=new THREE.Sprite(mkMat);p.marker.scale.set(.016,.016,1);p.marker.position.y=2.25;p.marker.renderOrder=9;p.mesh.add(p.marker)}p.marker.visible=onFoot;
   const d=Math.hypot(P.x-p.x,P.z-p.z);p.t-=dt;
-  if(p.t<=0||(p.cover&&p.burst<=0&&!blocker(p.x,p.z,P.x,P.z,null)&&p.t<5.5)){p.t=rnd(4,8);p.flank=p.flank??Math.random()<.3;
+  if(p.t<=0||(p.cover&&p.burst<=0&&!blocker(p.x,p.z,P.x,P.z,null)&&p.t<5.5)){p.t=rnd(4,8);const hurtP=p.hp<(p.type==='swat'?150:90)*.35;p.flank=hurtP?false:p.flank??Math.random()<.3;
     // ideal spot: flankers circle 70-110 deg around you, others stay on their side; pick the car nearest to it and hide behind it
-    const a0=Math.atan2(p.z-P.z,p.x-P.x),a=p.flank?a0+(p.side||(p.side=Math.random()<.5?-1:1))*rnd(.9,1.6):a0+rnd(-.35,.35),r=clamp(d*.85,10,26),ix=P.x+Math.cos(a)*r,iz=P.z+Math.sin(a)*r;
+    const a0=Math.atan2(p.z-P.z,p.x-P.x),a=p.flank?a0+(p.side||(p.side=Math.random()<.5?-1:1))*rnd(.9,1.6):a0+rnd(-.35,.35),r=hurtP?clamp(d*1.1,18,34):clamp(d*.85,10,26),ix=P.x+Math.cos(a)*r,iz=P.z+Math.sin(a)*r;
     let best=null,bd=16;for(const e of ents){if(e.removed||e===P||e.dead&&e.burn>0)continue;const dd=Math.hypot(e.x-ix,e.z-iz);if(dd<bd&&Math.hypot(e.x-P.x,e.z-P.z)>6){bd=dd;best=e}}
     if(best){const ax=best.x-P.x,az=best.z-P.z,al=Math.hypot(ax,az)||1;p.tx=best.x+ax/al*(best.hw+.8)+rnd(-.8,.8);p.tz=best.z+az/al*(best.hw+.8)+rnd(-.8,.8);p.cover=best}
     else{p.tx=ix;p.tz=iz;p.cover=null}}
