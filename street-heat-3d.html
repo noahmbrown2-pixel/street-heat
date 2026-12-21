@@ -1076,7 +1076,7 @@ const dGunGeo=new THREE.BoxGeometry(.06,.07,.3),dGunMat=std({color:0x15171b,roug
 for(let i=0;i<10;i++){const m=new THREE.Mesh(dGunGeo,dGunMat);m.visible=false;m.castShadow=true;scene.add(m);dGuns.push({m,vx:0,vy:0,vz:0,rest:true})}
 function dropGun(p,vx,vz){const g=dGuns[dgI++%dGuns.length];g.m.visible=true;g.m.position.set(p.x,1.1,p.z);g.m.rotation.set(0,Math.random()*TAU,0);g.vx=vx*.6+rnd(-1,1);g.vz=vz*.6+rnd(-1,1);g.vy=rnd(1.5,3);g.rest=false}
 function updGuns(dt){for(const g of dGuns){if(g.rest||!g.m.visible)continue;const m=g.m;g.vy-=20*dt;m.position.x+=g.vx*dt;m.position.y+=g.vy*dt;m.position.z+=g.vz*dt;m.rotation.y+=g.vx*dt*3;
-    if(m.position.y<.04){m.position.y=.04;if(g.vy<-2){g.vy*=-.3;g.vx*=.5;g.vz*=.5}else{g.rest=true;m.rotation.x=0;m.rotation.z=0}}else{m.rotation.x+=dt*9}}}
+    if(m.position.y<.04){m.position.y=.04;{const dv=Math.max(0,1-Math.hypot(m.position.x-P.x,m.position.z-P.z)/40);if(g.vy<-2){g.vy*=-.3;g.vx*=.5;g.vz*=.5;sfx('tink',.9*dv);sfx('step',.5*dv)}else{sfx('tink',.4*dv);g.rest=true;m.rotation.x=0;m.rotation.z=0}}}else{m.rotation.x+=dt*9}}}
 function killPed(p,vx,vy,vz){if(p.dead)return;p.dead=true;dropGun(p,vx,vz);p.pool=.6;if(p.marker)p.marker.visible=false;p.vx=vx;p.vy=vy;p.vz=vz;p.y=p.y||0;p.fx=Math.random()<.5?-1.5:1.5;kills++;heat=Math.min(6.99,heat+.1);p.mesh.userData.gun.visible=false}
 function aiPed(p,dt){if(p.dead){fallHuman(p,dt);p.deadT+=dt;if(p.pool>0&&(p.pool-=dt)<=0){p.pool=-1;bloodPool(p.x-Math.sin(p.h)*(p.fx>0?-.7:.7),p.z-Math.cos(p.h)*(p.fx>0?-.7:.7),rnd(1.6,2.3))}return}
   if(!p.marker){p.marker=new THREE.Sprite(mkMat);p.marker.scale.set(.016,.016,1);p.marker.position.y=2.25;p.marker.renderOrder=9;p.mesh.add(p.marker)}p.marker.visible=onFoot;
