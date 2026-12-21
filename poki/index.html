@@ -339,6 +339,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.BoxGeometry(.5,.06,1.5).translate(0,.45,0),wd,bp);
   inst(new THREE.BoxGeometry(.05,.4,1.5).translate(.23,.7,0),wd,bp,false);
   inst(new THREE.BoxGeometry(.4,.42,1.3).translate(0,.21,0),fr,bp,false)}
+// parking meters on the sidewalk (grey post, rounded head with a dark window and red expired flag)
+{const gm=std({color:0x6a6e74,roughness:.4,metalness:.6}),mp=everyTile((z0,o)=>{for(let z=40;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.4,0,z0-z))});
+  inst(new THREE.CylinderGeometry(.03,.03,.95,6).translate(0,.475,0),gm,mp);
+  inst(new THREE.BoxGeometry(.16,.24,.1).translate(0,1.05,0),gm,mp,false);
+  inst(new THREE.BoxGeometry(.1,.1,.02).translate(0,1.08,-.06),std({color:0x101418,roughness:.2,metalness:.5}),mp,false);
+  inst(new THREE.BoxGeometry(.04,.04,.02).translate(0,.95,-.06),std({color:0xc4241c,roughness:.5}),mp,false)}
 // blue street mailboxes (rounded body on a short stand)
 {const mb=std({color:0x1f4fa8,roughness:.5,metalness:.3}),mp=everyTile((z0,o)=>{for(let z=2;z<P_LEN;z+=120)if(!inGap(z))o.push(M4(13.7,0,z0-z))});
   inst(new THREE.BoxGeometry(.4,.55,.4).translate(0,.5,0),mb,mp);
