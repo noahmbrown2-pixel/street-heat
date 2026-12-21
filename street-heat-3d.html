@@ -294,6 +294,10 @@ inst(postGeo,metal,everyTile((z0,o)=>{for(let z=0;z<P_LEN;z+=4){if(!inGap(z))o.p
 // manhole covers on the road (deterministic scatter between lanes)
 {const mg=new THREE.CylinderGeometry(.42,.42,.02,14).translate(0,.03,0),mm=std({color:0x3a3a3c,metalness:.7,roughness:.5});
   inst(mg,mm,everyTile((z0,o)=>{for(let z=37,i=0;z<P_LEN;z+=53,i++)o.push(M4([-4,0,4,-8][i%4]+(i%3)*.3,0,z0-z-(i%5)*3))}),false)}
+// reflective road studs (cat's eyes): white between lanes, amber along the left edge
+{const sg=new THREE.BoxGeometry(.12,.025,.1).translate(0,.025,0),sw=std({color:0xf0f0e8,emissive:0xf0f0e8,emissiveIntensity:.6,roughness:.25}),sa=std({color:0xffb020,emissive:0xffa010,emissiveIntensity:.7,roughness:.25});
+  inst(sg,sw,everyTile((z0,o)=>{for(let z=6;z<P_LEN;z+=12){o.push(M4(-4,0,z0-z));o.push(M4(4,0,z0-z))}}),false);
+  inst(sg,sa,everyTile((z0,o)=>{for(let z=6;z<P_LEN;z+=12)o.push(M4(-7.85,0,z0-z))}),false)}
 // street lights (right side + median)
 const poleMat=std({color:0x9aa0a6,metalness:.6,roughness:.45}),lampMat=std({color:0x333,emissive:0xfff2c0,emissiveIntensity:.3});
 const poleGeo=new THREE.CylinderGeometry(.1,.17,11,8).translate(0,5.5,0);
