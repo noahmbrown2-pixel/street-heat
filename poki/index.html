@@ -855,6 +855,7 @@ function explosion(x,y,z,big=1,src){const vol=clamp(1-Math.hypot(x-P.x,z-P.z)/70
 function muzzle(x,y,z,s=1){emit('glow',x,y,z,0,0,0,.06,1.2*s,1.8*s,{col:0xffd080,a:1,k:4})}
 function dirHit(x,z){const o=onFoot&&me?me:P;ddA=Math.atan2(x-o.x,z-o.z);ddT=1}
 function enemyShot(e,isHeli){const ox=e.x,oy=isHeli?e.y-1.5:e.isPed?(e.crouch?1.05:1.42):1.4,oz=e.z,d=Math.hypot(P.x-ox,P.z-oz);
+  if(!isHeli&&d<45&&mzLight.intensity<8){mzLight.position.set(ox,oy,oz);mzLight.intensity=40*(1-d/60)}   // enemy gunfire briefly lights the street
   let hitP=clamp(.5-d/170-Math.abs(P.f)/260,.06,.5);let tx,ty,tz;
   if(onFoot){hitP=clamp(.3-d/140,.04,.3)*(me.f>2?.7:1)*(me.crouch?.6:1)*(e.isPed?1:.8);
     const b=!isHeli&&blocker(ox,oz,P.x,P.z,e.isPed?null:e);if(b&&(me.crouch||Math.random()<.6)){const t=rnd(.55,.9);tx=lerp(ox,P.x,t);tz=lerp(oz,P.z,t);ty=rnd(.5,1.2);spark(tx,ty,tz,6,4,2);
