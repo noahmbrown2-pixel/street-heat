@@ -1248,7 +1248,7 @@ function update(dt){time+=state==='play'?dt:0;
     if((spawnT-=dt)<=0&&cops<want){spawnT=[9,5,3.2,2.4,1.9,1.5,1.1][st];spawnCop(st)}
     if(st>=3&&(blockT-=dt)<=0){blockT=[0,0,0,30,23,17,13][st];spawnRoadblock(st)}
     const hw=st>=6?2:st>=5?1:0;if(helis.filter(h=>!h.dead).length<hw&&(heliT-=dt)<=0){heliT=12;spawnHeli()}
-    if(st>lastStars){$('stars').classList.add('flash');setTimeout(()=>$('stars').classList.remove('flash'),2200);flashMsg('WANTED LEVEL '+'★'.repeat(st));if(lastStars>0){blip(520,880,.16,.07);setTimeout(()=>blip(520,880,.16,.07),190)}}lastStars=Math.max(lastStars,st);
+    if(st>lastStars){$('stars').classList.add('flash');setTimeout(()=>$('stars').classList.remove('flash'),2200);flashMsg('WANTED LEVEL '+'★'.repeat(st));if(lastStars>0){blip(520,880,.16,.07);setTimeout(()=>blip(520,880,.16,.07),190);setTimeout(()=>{sfx('hit',.5);blip(1900,1750,.05,.03);setTimeout(()=>{sfx('flesh',.35);sfx('hit',.3);blip(1500,1500,.04,.03)},420)},480)}}lastStars=Math.max(lastStars,st);
   }
   const civ=ents.filter(e=>!e.removed&&!e.dead&&e.kind!=='player'&&!isCop(e)).length;
   if(civ<20&&Math.random()<.2)spawnTraffic(-rnd(480,720));
