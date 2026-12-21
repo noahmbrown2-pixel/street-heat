@@ -701,7 +701,7 @@ const mkMat=new THREE.SpriteMaterial({map:dTex((g,n)=>{g.fillStyle='#ff2a2a';g.s
 const mzLight=new THREE.PointLight(0xffb060,0,14,1.6);scene.add(mzLight);
 for(const[k,c]of[['r',0xff2030],['b',0x3a66ff]])HALO[k]=new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
 const sirenL=new THREE.PointLight(0xff1130,0,26,1.6);scene.add(sirenL);
-function updSmall(dt){for(const c of casings){if(c.t<=0)continue;c.t-=dt;if(c.t<=0){c.m.visible=false;continue}c.vy-=18*dt;c.m.position.x+=c.vx*dt;c.m.position.y+=c.vy*dt;c.m.position.z+=c.vz*dt;c.m.rotation.y+=14*dt;c.m.rotation.x+=9*dt;
+function updSmall(dt){for(const c of casings){if(c.t<=0)continue;c.t-=dt;if(c.t<=0){c.m.visible=false;continue}c.vy-=18*dt;c.m.position.x+=c.vx*dt;c.m.position.y+=c.vy*dt;c.m.position.z+=c.vz*dt;if(c.b<3){c.m.rotation.y+=14*dt;c.m.rotation.x+=9*dt}else{c.vx=c.vz=0;c.m.rotation.x=0}
     if(c.m.position.y<.03){c.m.position.y=.03;c.vy*=-.35;c.vx*=.5;c.vz*=.5;if(c.b++<2)sfx('tink',c.b<2?1:.5)}}
   for(const b of bloodPools){if(!b.m.visible||b.t>4)continue;b.t+=dt;b.m.scale.setScalar(b.s*Math.min(1,.15+b.t/3.5))}
   mzLight.intensity*=Math.exp(-40*dt)}
