@@ -469,6 +469,12 @@ const BLD=[];   // building colliders in tile-local coords {x0,x1,z0,z1,h}
   add(B(.3,1.4,sz1-sz0),[trim,std({map:tiled(shop,Math.max(1,(sz1-sz0)/16|0),1)}),trim,trim,trim,trim],sx0-.15,5.2,(sz0+sz1)/2);
   add(new THREE.CylinderGeometry(.2,.25,8,8),std({color:0x9aa0a6,metalness:.6}),15.5,4,gL.z1-6);
   add(B(2.4,3,.3),[trim,trim,trim,trim,std({map:textTex(256,320,'#d8282a',[{t:'QUIK',f:'900 60px Arial',x:128,y:60},{t:'GAS',f:'900 60px Arial',x:128,y:120},{t:'3.49',f:'bold 64px Arial',x:128,y:215,c:'#ffe066'},{t:'REGULAR',f:'bold 26px Arial',x:128,y:282}])}),trim],15.5,9,gL.z1-6);
+  // rooftop AC units + vent stacks
+  {const ac=std({color:0xa9adb0,metalness:.4,roughness:.6}),fan=std({color:0x2a2c2e,roughness:.8});
+    const roof=(x,z,y)=>{add(B(1.6,.9,1.2),ac,x,y+.45,z);add(new THREE.CylinderGeometry(.42,.42,.06,10),fan,x,y+.93,z,false)};
+    for(let i=0;i<4;i++)roof((bx0+bx1)/2+(i%2?1.6:-1.6),bz0+7+i*9,7.4);
+    add(new THREE.CylinderGeometry(.12,.12,1.2,8),fan,(bx0+bx1)/2,8,bz0+4);add(new THREE.CylinderGeometry(.12,.12,1.2,8),fan,(bx0+bx1)/2,8,bz1-5);
+    roof((sx0+sx1)/2-2,(sz0+sz1)/2-3,4.6);roof((sx0+sx1)/2+2,(sz0+sz1)/2+3,4.6)}
   mergeStatic(G);
   for(const k of TILES){const c=G.clone();c.position.z=-k*P_LEN;world.add(c)}}
 function pushOutOfBuildings(o,r){const dz=tileDz(o.z);for(const b of BLD){if(o.x<b.x0-r||o.x>b.x1+r||dz<b.z0-r||dz>b.z1+r)continue;
