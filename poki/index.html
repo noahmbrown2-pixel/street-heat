@@ -333,6 +333,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.BoxGeometry(2.4,1.9,.03).translate(0,1.2,-.5),std({color:0x9fc4d6,roughness:.1,metalness:.4,transparent:true,opacity:.45}),bs,false);
   inst(new THREE.BoxGeometry(.08,2.3,.08).translate(1.25,1.15,.5),fm,bs,false);
   inst(new THREE.BoxGeometry(.08,2.3,.08).translate(-1.25,1.15,.5),fm,bs,false)}
+// reflective delineator posts along the guardrail (white post, amber reflector band)
+{const dp=everyTile((z0,o)=>{for(let z=10;z<P_LEN;z+=24)if(!inGap(z))o.push(M4(11.85,0,z0-z))});
+  inst(new THREE.BoxGeometry(.07,.55,.05).translate(0,.9,0),std({color:0xe8e8e4,roughness:.6}),dp,false);
+  inst(new THREE.BoxGeometry(.08,.14,.06).translate(0,1.08,0),std({color:0xffb020,emissive:0xff9000,emissiveIntensity:.35,roughness:.3}),dp,false)}
 // concrete planters with shrubs on the right sidewalk
 {const pp=everyTile((z0,o)=>{for(let z=77;z<P_LEN;z+=120)if(!inGap(z))o.push(M4(14.6,0,z0-z))});
   inst(new THREE.BoxGeometry(1.1,.5,.7).translate(0,.25,0),std({color:0x8d8f91,roughness:.9}),pp);
