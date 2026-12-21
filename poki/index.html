@@ -315,6 +315,10 @@ const poles=[],arms=[],heads=[];
 everyTile((z0)=>{for(let z=20;z<P_LEN;z+=60){poles.push(M4(12.7,0,z0-z));arms.push(M4(12.7,10.9,z0-z));heads.push(M4(9.9,10.82,z0-z));
   const z2=z0-z-30;poles.push(M4(-12,.9,z2));arms.push(M4(-12,11.8,z2));arms.push(M4(-12,11.8,z2,0,Math.PI));heads.push(M4(-14.8,11.72,z2));heads.push(M4(-9.2,11.72,z2))}});
 inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads);
+// storm drain grates at the right road edge (dark slot + metal bars)
+{const dm=std({color:0x0c0c0e,roughness:1}),bm=std({color:0x4a4a4e,metalness:.7,roughness:.45}),dz=o=>everyTile((z0,o)=>{for(let z=29,i=0;z<P_LEN;z+=71,i++)o.push(M4(10.9,0,z0-z+(i%3)*2))});
+  inst(new THREE.BoxGeometry(.7,.02,1.1).translate(0,.025,0),dm,dz(),false);
+  inst(mergeGeometries([-2,-1,0,1,2].map(k=>new THREE.BoxGeometry(.7,.03,.06).translate(0,.035,k*.22))),bm,dz(),false)}
 // fire hydrants along the right sidewalk
 {const hm=std({color:0xc4241c,roughness:.5,metalness:.15});
   inst(new THREE.CylinderGeometry(.16,.2,.62,10).translate(0,.31,0),hm,everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.9,0,z0-z))}));
