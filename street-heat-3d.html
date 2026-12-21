@@ -702,7 +702,7 @@ function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
 function blip(f0,f1,dur,vol){if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur)}
 function sfx(kind,vol=1){if(!AC||muted||vol<=.01)return;if(kind==='shot'&&vol>.6)sfx('thump',vol);const t=AC.currentTime,src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;src.connect(f);f.connect(g);g.connect(AC.destination);
-  const S={thump:['lowpass',240,.16,.5],shot:['bandpass',1600,.08,.12],boom:['lowpass',380,1.4,.7],rocket:['lowpass',900,.45,.25],hit:['highpass',2800,.06,.1],crash:['lowpass',650,.35,.35],scrape:['highpass',1800,.12,.05],tink:['highpass',5200,.04,.07],flesh:['lowpass',520,.1,.32],step:['lowpass',420,.07,.22],beat:['lowpass',150,.16,.55],whiz:['bandpass',3600,.15,.2],screech:['bandpass',2300,.2,.1]}[kind];
+  const S={thump:['lowpass',240,.16,.5],shot:['bandpass',1600,.08,.12],boom:['lowpass',380,1.4,.7],rocket:['lowpass',900,.45,.25],hit:['highpass',2800,.06,.1],crash:['lowpass',650,.35,.35],scrape:['highpass',1800,.12,.05],tink:['highpass',5200,.04,.07],flesh:['lowpass',520,.1,.32],step:['lowpass',420,.07,.22],beat:['lowpass',150,.16,.55],whiz:['bandpass',3600,.15,.2],screech:['bandpass',2300,.2,.1],pass:['bandpass',650,.38,.22]}[kind];
   if(kind==='shot'||kind==='boom'||kind==='rocket'){const eg=AC.createGain();eg.gain.value=kind==='boom'?.5:.28;g.connect(eg);eg.connect(echo)}
   f.type=S[0];f.frequency.value=S[1];g.gain.setValueAtTime(S[3]*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+S[2]);src.start(t,Math.random()*.5);src.stop(t+S[2])}
 
@@ -1252,6 +1252,7 @@ function update(dt){time+=state==='play'?dt:0;
   const live=ents.filter(e=>!e.removed);
   for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++)collidePair(live[i],live[j]);
   // damage smoke on live cars
+  if(!onFoot&&state==='play'&&!P.dead)for(const e of live){if(e===P||e.dead)continue;const dz=e.z-P.z,pz=e.pz;e.pz=dz;if(pz!==undefined&&pz*dz<0&&Math.abs(e.x-P.x)<6.5&&Math.hypot(e.vx-P.vx,e.vz-P.vz)>16&&!(e.psT>time)){e.psT=time+1;sfx('pass',clamp(Math.hypot(e.vx-P.vx,e.vz-P.vz)/50,.3,1)*(1-Math.abs(e.x-P.x)/8))}}
   for(const e of live){if(e.dead)continue;const k=e.hp/e.max;if(k<.45&&(e.smT-=dt)<=0){const[dx,dz]=fwdOf(e);e.smT=k<.2?.04:.09;
       emit('smoke',e.x+dx*e.hl*.6,.9,e.z+dz*e.hl*.6,rnd(-.4,.4)+e.vx*.3,rnd(1,2.5),rnd(-.4,.4)+e.vz*.3,rnd(1,1.8),.7,3.4,{col:k<.2?0x2a2a2a:0x9a9a9a,a:.6,buoy:1});
       if(k<.2)emit('fire',e.x+dx*e.hl*.6,1,e.z+dz*e.hl*.6,e.vx*.8,1,e.vz*.8,.25,.6,1.4,{a:.9})}}
