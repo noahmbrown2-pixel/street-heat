@@ -1141,7 +1141,7 @@ function mkPed(type,x,z){const p={isPed:true,type,kind:type,x,z,h:0,vx:0,vz:0,f:
   scene.add(p.mesh);peds.push(p);return p}
 function hurtPed(p,d,dx=0,dz=0,head=false){if(p.dead)return false;p.hp-=d;const y=aimPt.y;sfx('flesh',head?.9:.6);
   for(let i=0;i<(head?3:2);i++)emit('smoke',aimPt.x,y,aimPt.z,dx*rnd(1,3),rnd(.2,1),dz*rnd(1,3),rnd(.25,.4),.12,head?.7:.45,{col:0x6e0b0b,a:.85});
-  p.flinch=.22;p.fdx=dx;p.fdz=dz;p.t=Math.min(p.t,.4);
+  p.flinch=.22;p.fdx=dx;p.fdz=dz;p.t=Math.min(p.t,.4);p.stag=head?.7:.45;if(p.burst<=0)p.cd=Math.max(p.cd,head?.9:.55);
   if(Math.random()<.35)bloodPool(p.x+dx*rnd(.6,1.5)+rnd(-.2,.2),p.z+dz*rnd(.6,1.5)+rnd(-.2,.2),rnd(.35,.7));
   if(p.hp<=0){killPed(p,dx*3,1.5,dz*3);for(let i=0;i<(head?6:4);i++)emit('smoke',aimPt.x,y,aimPt.z,dx*rnd(2,5)+rnd(-.5,.5),rnd(1,3),dz*rnd(2,5)+rnd(-.5,.5),rnd(.3,.5),.1,.5,{col:0x6e0b0b,a:.9,drag:1.5});const fwx=-Math.sin(p.h),fwz=-Math.cos(p.h);p.fx=(dx*fwx+dz*fwz)<0?1.5:-1.5;if(head){popup('HEADSHOT');slowT=.35}return true}return false}
 // dropped weapons: pooled boxes tossed from dead peds, bounce once and lie on the ground
@@ -1160,7 +1160,7 @@ function aiPed(p,dt){if(p.dead){fallHuman(p,dt);p.deadT+=dt;if(p.pool>0&&(p.pool
     let best=null,bd=16;for(const e of ents){if(e.removed||e===P||e.dead&&e.burn>0)continue;const dd=Math.hypot(e.x-ix,e.z-iz);if(dd<bd&&Math.hypot(e.x-P.x,e.z-P.z)>6){bd=dd;best=e}}
     if(best){const ax=best.x-P.x,az=best.z-P.z,al=Math.hypot(ax,az)||1;p.tx=best.x+ax/al*(best.hw+.8)+rnd(-.8,.8);p.tz=best.z+az/al*(best.hw+.8)+rnd(-.8,.8);p.cover=best}
     else{p.tx=ix;p.tz=iz;p.cover=null}}
-  const mx=p.tx-p.x,mz=p.tz-p.z,ml=Math.hypot(mx,mz),wnd=p.hp<(p.type==='swat'?150:90)*.35,spd=(p.type==='swat'?3.6:4.3)*(wnd?.65:1);
+  const mx=p.tx-p.x,mz=p.tz-p.z,ml=Math.hypot(mx,mz),wnd=p.hp<(p.type==='swat'?150:90)*.35,spd=(p.type==='swat'?3.6:4.3)*(wnd?.65:1)*(p.stag>0?(p.stag-=dt,.4):1);
   let tvx=0,tvz=0;if(ml>.6&&p.burst<=0){tvx=mx/ml*spd;tvz=mz/ml*spd}
   for(const n of nades)if(n.t>0&&Math.hypot(n.x-p.x,n.z-p.z)<7){const gx=p.x-n.x,gz=p.z-n.z,gl=Math.hypot(gx,gz)||1;tvx=gx/gl*spd*1.6;tvz=gz/gl*spd*1.6;p.burst=0;break}
   p.vx=lerp(p.vx,tvx,1-Math.exp(-10*dt));p.vz=lerp(p.vz,tvz,1-Math.exp(-10*dt));p.x+=p.vx*dt;p.z+=p.vz*dt;p.f=Math.hypot(p.vx,p.vz);pushOutOfCars(p,.38);pushOutOfBuildings(p,.38);
