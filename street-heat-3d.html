@@ -312,6 +312,10 @@ inst(postGeo,metal,everyTile((z0,o)=>{for(let z=0;z<P_LEN;z+=4){if(!inGap(z))o.p
 {const sh=new THREE.Shape();sh.moveTo(0,1.6);sh.lineTo(.75,.5);sh.lineTo(.28,.5);sh.lineTo(.28,-1.6);sh.lineTo(-.28,-1.6);sh.lineTo(-.28,.5);sh.lineTo(-.75,.5);sh.closePath();
   const ag=new THREE.ShapeGeometry(sh).rotateX(-Math.PI/2).translate(0,.018,0),am2=std({color:0xc9c9c2,roughness:.85,transparent:true,opacity:.8});
   inst(ag,am2,everyTile((z0,o)=>{for(let z=75,i=0;z<P_LEN;z+=140,i++)o.push(M4([-6,6,0][i%3],0,z0-z))}),false)}
+// manhole covers set into the asphalt between lanes (dark iron disc with a ring and cross grooves)
+{const mh=everyTile((z0,o)=>{for(let z=33,i=0;z<P_LEN;z+=170,i++)if(!inGap(z))o.push(M4([-4,0,4,-8][i%4],.016,z0-z))});
+  inst(new THREE.CylinderGeometry(.42,.42,.012,16),std({color:0x1c1d1f,roughness:.5,metalness:.6}),mh,false);
+  inst(mergeGeometries([new THREE.TorusGeometry(.3,.02,4,16).rotateX(Math.PI/2),new THREE.BoxGeometry(.6,.01,.03),new THREE.BoxGeometry(.03,.01,.6)].map(g=>g.translate(0,.01,0))),std({color:0x3a3c40,roughness:.6,metalness:.5}),mh,false)}
 // reflective road studs (cat's eyes): white between lanes, amber along the left edge
 {const sg=new THREE.BoxGeometry(.12,.025,.1).translate(0,.025,0),sw=std({color:0xf0f0e8,emissive:0xf0f0e8,emissiveIntensity:.6,roughness:.25}),sa=std({color:0xffb020,emissive:0xffa010,emissiveIntensity:.7,roughness:.25});
   inst(sg,sw,everyTile((z0,o)=>{for(let z=6;z<P_LEN;z+=12){o.push(M4(-4,0,z0-z));o.push(M4(4,0,z0-z))}}),false);
