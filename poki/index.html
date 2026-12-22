@@ -310,6 +310,10 @@ inst(postGeo,metal,everyTile((z0,o)=>{for(let z=0;z<P_LEN;z+=4){if(!inGap(z))o.p
 // glossy oil stains where cars have leaked (flattened discs, one instanced mesh)
 {const og=new THREE.CircleGeometry(.7,12).rotateX(-Math.PI/2).translate(0,.019,0),om=std({color:0x0c0c10,roughness:.25,metalness:.3});
   inst(og,om,everyTile((z0,o)=>{for(let z=47,i=0;z<P_LEN;z+=71,i++){const k=1+(i%3)*.5;o.push(M4([-2,0,-5.5,2.2,6][i%5],0,z0-z-(i%4)*4,0,i*.9,0,k*1.3,1,k*.8))}}),false)}
+// faded white lane arrows painted on the asphalt (pointing down the road)
+{const sh=new THREE.Shape();sh.moveTo(0,1.6);sh.lineTo(.75,.5);sh.lineTo(.28,.5);sh.lineTo(.28,-1.6);sh.lineTo(-.28,-1.6);sh.lineTo(-.28,.5);sh.lineTo(-.75,.5);sh.closePath();
+  const ag=new THREE.ShapeGeometry(sh).rotateX(-Math.PI/2).translate(0,.018,0),am2=std({color:0xc9c9c2,roughness:.85,transparent:true,opacity:.8});
+  inst(ag,am2,everyTile((z0,o)=>{for(let z=75,i=0;z<P_LEN;z+=140,i++)o.push(M4([-6,6,0][i%3],0,z0-z))}),false)}
 // reflective road studs (cat's eyes): white between lanes, amber along the left edge
 {const sg=new THREE.BoxGeometry(.12,.025,.1).translate(0,.025,0),sw=std({color:0xf0f0e8,emissive:0xf0f0e8,emissiveIntensity:.6,roughness:.25}),sa=std({color:0xffb020,emissive:0xffa010,emissiveIntensity:.7,roughness:.25});
   inst(sg,sw,everyTile((z0,o)=>{for(let z=6;z<P_LEN;z+=12){o.push(M4(-4,0,z0-z));o.push(M4(4,0,z0-z))}}),false);
