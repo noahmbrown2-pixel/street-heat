@@ -1200,7 +1200,7 @@ const WPN={pistol:{name:'PISTOL',rate:.2,mag:12,dmg:42,head:3,sp:[.0011,.006],ki
   rifle:{name:'RIFLE',rate:.1,mag:30,dmg:34,head:3.5,sp:[.0016,.011],kick:[.009,.014],auto:true,rel:1.7,pel:1,car:6},
   shotgun:{name:'SHOTGUN',rate:.8,mag:6,dmg:17,head:1.6,sp:[.028,.04],kick:[.045,.06],auto:false,rel:2.2,pel:9,car:5}};
 
-function setWeapon(w){if(!me||me.wpn===w)return;me.wpn=w;me.rel=0;const u=me.mesh.userData;for(const k in u.guns)u.guns[k].visible=k===w;u.gun=u.guns[w];u.muzzle=u.guns[w].userData.mz;gunCd=.25;flashMsg(WPN[w].name)}
+function setWeapon(w){if(!me||me.wpn===w)return;me.wpn=w;me.rel=0;const u=me.mesh.userData;for(const k in u.guns)u.guns[k].visible=k===w;u.gun=u.guns[w];u.muzzle=u.guns[w].userData.mz;gunCd=.25;flashMsg(WPN[w].name);sfx('step',.5);blip(w==='shotgun'?700:1300,w==='shotgun'?420:800,.03,.05);setTimeout(()=>blip(380,260,.05,.05),70)}
 function reload(){const W=WPN[me.wpn];if(me.rel<=0&&me.mag[me.wpn]<W.mag){me.rel=W.rel;blip(320,260,.08,.04)}}
 const nadeGeo=new THREE.SphereGeometry(.07,10,8),nadeMat=std({color:0x3b4a2a,roughness:.6});
 function throwNade(){me.nades--;const m=new THREE.Mesh(nadeGeo,nadeMat);m.castShadow=true;scene.add(m);camera.getWorldDirection(_v);
