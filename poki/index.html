@@ -365,6 +365,9 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.BoxGeometry(.4,.55,.4).translate(0,.5,0),mb,mp);
   inst(new THREE.CylinderGeometry(.2,.2,.4,10,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2).translate(0,.775,0),mb,mp,false);
   inst(new THREE.BoxGeometry(.06,.22,.06).translate(0,.11,0),std({color:0x26282b,roughness:.5}),mp,false)}
+// red fire hydrants on the sidewalk curb (body, dome cap, side nozzles)
+{const hm=std({color:0xc3261d,roughness:.5,metalness:.3}),hp=everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=110)if(!inGap(z))o.push(M4(13.55,0,z0-z))});
+  inst(mergeGeometries([new THREE.CylinderGeometry(.13,.16,.55,10).translate(0,.28,0),new THREE.SphereGeometry(.14,10,6,0,TAU,0,Math.PI/2).translate(0,.55,0),new THREE.CylinderGeometry(.06,.06,.4,8).rotateZ(Math.PI/2).translate(0,.38,0),new THREE.CylinderGeometry(.18,.18,.05,10).translate(0,.03,0)]),hm,hp)}
 // red newspaper vending boxes (body + glass window + dark base)
 {const np=everyTile((z0,o)=>{for(let z=62;z<P_LEN;z+=90)if(!inGap(z))o.push(M4(14.3,0,z0-z,0,-Math.PI/2))});
   inst(new THREE.BoxGeometry(.42,.7,.5).translate(0,.62,0),std({color:0xb82a22,roughness:.45,metalness:.3}),np);
