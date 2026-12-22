@@ -506,6 +506,11 @@ const BLD=[];   // building colliders in tile-local coords {x0,x1,z0,z1,h}
     for(let i=0;i<4;i++)roof((bx0+bx1)/2+(i%2?1.6:-1.6),bz0+7+i*9,7.4);
     add(new THREE.CylinderGeometry(.12,.12,1.2,8),fan,(bx0+bx1)/2,8,bz0+4);add(new THREE.CylinderGeometry(.12,.12,1.2,8),fan,(bx0+bx1)/2,8,bz1-5);
     roof((sx0+sx1)/2-2,(sz0+sz1)/2-3,4.6);roof((sx0+sx1)/2+2,(sz0+sz1)/2+3,4.6)}
+  // rooftop water tower (wooden tank on steel legs, conical cap)
+  {const wt=std({color:0x7a5230,roughness:.9}),st=std({color:0x3a3d40,metalness:.5,roughness:.6}),tx=(bx0+bx1)/2,tz=(bz0+bz1)/2;
+    for(const[lx,lz]of[[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]])add(new THREE.CylinderGeometry(.06,.06,2.2,6),st,tx+lx,8.5,tz+lz,false);
+    add(new THREE.CylinderGeometry(1.1,1.1,2,14),wt,tx,10.6,tz);add(new THREE.ConeGeometry(1.2,.8,14),st,tx,12,tz,false);
+    for(const y of[10,11.2])add(new THREE.CylinderGeometry(1.14,1.14,.07,14),st,tx,y,tz,false)}
   mergeStatic(G);
   for(const k of TILES){const c=G.clone();c.position.z=-k*P_LEN;world.add(c)}}
 function pushOutOfBuildings(o,r){const dz=tileDz(o.z);for(const b of BLD){if(o.x<b.x0-r||o.x>b.x1+r||dz<b.z0-r||dz>b.z1+r)continue;
