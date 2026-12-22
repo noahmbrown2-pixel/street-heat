@@ -926,7 +926,7 @@ function playerShoot(){let hit,head=false,dir;
   const tx=aimPt.x-P.x,tz=aimPt.z-P.z,dd=Math.hypot(tx,tz)||1;const ox=P.x+tx/dd*1.1,oy=1.25,oz=P.z+tz/dd*1.1;
   shotFX(ox,oy,oz,tz/dd,-tx/dd,P.vx,P.vz);sfx('shot',.7);impactMark(hit);
   if(hit){if(hit.isPed){const k=hurtPed(hit,head?120:30,dir?dir.x:tx/dd,dir?dir.z:tz/dd,head);hitMark(k,head)}
-    else if(hit.mesh&&hit.mesh.userData.rotor){hurtHeli(hit,9);hitMark(hit.dead,false)}else{hurt(hit,9,P);sfx('hit',.3)}spark(aimPt.x,aimPt.y,aimPt.z,6,5,2)}
+    else if(hit.mesh&&hit.mesh.userData.rotor){hurtHeli(hit,9);hitMark(hit.dead,false)}else{hurt(hit,9,P);hitMark(hit.dead,false);sfx('hit',.3)}spark(aimPt.x,aimPt.y,aimPt.z,6,5,2)}
   else if(aimPt.y<.5)spark(aimPt.x,.05,aimPt.z,8,5,4)}
 function playerRocket(){const tx=aimPt.x-P.x,ty=aimPt.y-(onFoot?1.4:1.6),tz=aimPt.z-P.z,d=Math.hypot(tx,ty,tz)||1;
   const m=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.9,8).rotateX(Math.PI/2),MAT.white);scene.add(m);
