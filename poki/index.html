@@ -547,6 +547,7 @@ const trunkTex=textTex(256,64,'rgba(0,0,0,0)',[{t:'POLICE',f:'900 40px Arial',x:
 const policeTex=textTex(256,64,'#f1f1f1',[{t:'POLICE',f:'900 44px Arial',x:128,y:34,c:'#10204a'}]);
 const srtTex=textTex(256,64,'#1b2433',[{t:'S.R.T.  UNIT',f:'900 38px Arial',x:128,y:34,c:'#e8e8e8'}]);
 const plateTex=textTex(128,64,'#f4f4f4',[{t:'N0Z·RUN',f:'bold 28px Arial',x:64,y:36,c:'#1a2a6a'},{t:'sunshine state',f:'italic 11px Arial',x:64,y:56,c:'#c33'}]);
+const PLATEM=['#f4f4f4','#f2e9b8','#e8eef6'].map((bg,i)=>std({map:textTex(128,64,bg,[{t:String.fromCharCode(65+i*7%26,66+i*5%26,67+i*3%26)+'·'+(100+i*337%900),f:'bold 30px Arial',x:64,y:36,c:'#1a2a3a'}]),roughness:.5})),plateGeo=new THREE.PlaneGeometry(.52,.26);
 const cargoTexs=[['COASTLINE','MOVERS','#e0582a'],['FRESH','PRODUCE CO.','#2a8a3a'],['BAYVIEW','LOGISTICS','#2a5ad0']].map(([a,b,c])=>canvasTex(512,200,(g)=>{g.fillStyle='#eeeeea';g.fillRect(0,0,512,200);g.fillStyle=c;g.fillRect(0,140,512,30);g.font='900 60px Arial';g.textAlign='center';g.fillText(a,256,70);g.font='bold 40px Arial';g.fillText(b,256,120)}));
 
 function sideExtrude(pts,width,mat,bev=.05){const s=new THREE.Shape();pts.forEach(([u,v],i)=>i?s.lineTo(u,v):s.moveTo(u,v));
@@ -619,7 +620,7 @@ function buildVehicle(kind,color){const S=SPEC[kind],G=new THREE.Group(),inner=n
       const pl=new THREE.Mesh(new THREE.PlaneGeometry(.52,.26),std({map:plateTex}));pl.position.set(0,.52,rz+.11);inner.add(pl);
       for(const s of[-.45,-.3])inner.add(box(.09,.09,.2,MAT.chrome,s,.36,rz));
       inner.add(box(1.7,.18,.12,MAT.plastic,0,.38,rz+.06));inner.add(box(1.2,.1,.3,MAT.plastic,0,.31,rz-.05))}
-    else{let tm=MAT.tail;if(kind!=='fire'&&kind!=='ambulance'){tm=MAT.tail.clone();G.userData.tail=tm}for(const s of[-1,1])inner.add(box(.42,.14,.06,tm,s*(W/2-.3),S.shape==='van'?1.0:.8,rz+.09));inner.add(box(W*.85,.2,.1,MAT.plastic,0,.42,rz+.01))}
+    else{let tm=MAT.tail;if(kind!=='fire'&&kind!=='ambulance'){tm=MAT.tail.clone();G.userData.tail=tm}for(const s of[-1,1])inner.add(box(.42,.14,.06,tm,s*(W/2-.3),S.shape==='van'?1.0:.8,rz+.09));inner.add(box(W*.85,.2,.1,MAT.plastic,0,.42,rz+.01));{const pl=new THREE.Mesh(plateGeo,PLATEM[Math.random()*3|0]);pl.position.set(0,.5,rz+.07);inner.add(pl)}}
     for(const s of[-1,1])inner.add(box(.42,.12,.06,MAT.head,s*(W/2-.32),S.shape==='van'?.95:.66,-rz-.08));
     inner.add(box(W*.9,.22,.1,MAT.plastic,0,.4,-rz));
     if(kind==='cop'){for(const s of[-1,1]){const d=new THREE.Mesh(new THREE.PlaneGeometry(4.5,.56),std({map:LIVERY[s>0?1:0],transparent:true,alphaTest:.3,roughness:.35,polygonOffset:true,polygonOffsetFactor:-2}));d.position.set(s*(W/2+.006),.6,-.05);d.rotation.y=s*Math.PI/2;d.castShadow=false;inner.add(d)}
