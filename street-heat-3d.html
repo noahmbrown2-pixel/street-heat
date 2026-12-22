@@ -329,6 +329,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.CylinderGeometry(.16,.2,.62,10).translate(0,.31,0),hm,everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.9,0,z0-z))}));
   inst(new THREE.SphereGeometry(.17,10,6,0,TAU,0,Math.PI/2).translate(0,.62,0),hm,everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.9,0,z0-z))}),false);
   inst(new THREE.CylinderGeometry(.06,.06,.44,6).rotateZ(Math.PI/2).translate(0,.44,0),hm,everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.9,0,z0-z))}),false)}
+// sidewalk benches (wood slats on dark metal legs, facing the road)
+{const wm=std({color:0x8a5a32,roughness:.8}),mm=std({color:0x26262a,roughness:.5,metalness:.5}),bz=everyTile((z0,o)=>{for(let z=38;z<P_LEN;z+=83)if(!inGap(z))o.push(M4(14.7,0,z0-z))});
+  inst(mergeGeometries([new THREE.BoxGeometry(.5,.06,1.6).translate(0,.45,0),new THREE.BoxGeometry(.06,.4,1.6).translate(.22,.7,0)]),wm,bz);
+  inst(mergeGeometries([-.7,.7].map(k=>new THREE.BoxGeometry(.5,.45,.06).translate(0,.22,k))),mm,bz,false)}
 // sidewalk trash bins (green body, dark lid)
 {const bm=std({color:0x2f5a3a,roughness:.7,metalness:.2}),lm=std({color:0x1c1c1e,roughness:.6});
   const bp=everyTile((z0,o)=>{for(let z=17;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.6,0,z0-z))});
