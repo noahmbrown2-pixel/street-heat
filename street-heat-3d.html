@@ -1377,7 +1377,7 @@ let wpnKey='',lastSt=0;function hud(){const st=stars();let h='';for(let i=0;i<6;
     {const r=b[6],on=onFoot&&me.rel>0;r.style.opacity=on?.85:0;if(on)r.style.background=`conic-gradient(#ffd24a ${(1-me.rel/WPN[me.wpn].rel)*360}deg,rgba(255,255,255,.18) 0)`}}
   {const k=onFoot?me.wpn+me.nades:'car';if(k!==wpnKey){wpnKey=k;$('wpn').innerHTML=onFoot?['pistol','rifle','shotgun'].map((w,i)=>`<div class="${w===me.wpn?'sel':''}">${['PST','RFL','SHG'][i]}</div>`).join('')+`<div>G×${me.nades}</div>`:'<div class="sel">SMG</div><div>RKT</div>'}}
   if(onFoot){$('spd').firstChild.textContent=me.rel>0?'…':me.mag[me.wpn];$('spd').style.color=me.rel<=0&&me.mag[me.wpn]<=Math.ceil(WPN[me.wpn].mag*.25)?(Math.sin(time*14)>0?'#ff4a3a':'#ffb0a0'):'';$('spd').lastChild.textContent=me.rel>0?'RELOADING':'/ '+WPN[me.wpn].mag;
-    $('warn').textContent=!document.pointerLockElement&&!isTouch?'CLICK TO AIM':nearCar()?(isTouch?'TAP CAR TO ':'PRESS F TO ')+'ENTER VEHICLE':''}
+    $('warn').textContent=!document.pointerLockElement&&!isTouch?'CLICK TO AIM':nearCar()?(isTouch?'TAP CAR TO ':'PRESS F TO ')+'ENTER VEHICLE':me.rel<=0&&me.mag[me.wpn]<=Math.ceil(WPN[me.wpn].mag*.25)?(me.mag[me.wpn]<=0?'EMPTY — ':'LOW AMMO — ')+(isTouch?'TAP RELOAD':'PRESS R TO RELOAD'):''}
   else{{const mph=Math.abs(P.f)*2.237;$('spd').style.color=mph>115?'#ff6a55':mph>85?'#ffc861':''}$('spd').lastChild.textContent='MPH';if(!$('warn').textContent&&Math.abs(P.f)<3)$('warn').textContent=(isTouch?'TAP CAR TO ':'PRESS F TO ')+'GET OUT AND FIGHT'}
   // minimap (player-centred, up = forward along the highway)
   const W=220,H=130,sc=.32,cx=W/2,cy=H*.68,X=x=>cx+(x-P.x)*sc,Z=z=>cy+(z-P.z)*sc;
