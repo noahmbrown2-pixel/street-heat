@@ -328,6 +328,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const dm=std({color:0x0c0c0e,roughness:1}),bm=std({color:0x4a4a4e,metalness:.7,roughness:.45}),dz=o=>everyTile((z0,o)=>{for(let z=29,i=0;z<P_LEN;z+=71,i++)o.push(M4(10.9,0,z0-z+(i%3)*2))});
   inst(new THREE.BoxGeometry(.7,.02,1.1).translate(0,.025,0),dm,dz(),false);
   inst(mergeGeometries([-2,-1,0,1,2].map(k=>new THREE.BoxGeometry(.7,.03,.06).translate(0,.035,k*.22))),bm,dz(),false)}
+// reflective delineator posts along the left shoulder edge (white post, amber reflector)
+{const pm=std({color:0xdcdcd4,roughness:.7}),rm=std({color:0xffb020,emissive:0xff9a10,emissiveIntensity:.5,roughness:.3}),dl=()=>everyTile((z0,o)=>{for(let z=15;z<P_LEN;z+=40)o.push(M4(-11.5,0,z0-z))});
+  inst(new THREE.BoxGeometry(.08,1.5,.08).translate(0,.75,0),pm,dl());
+  inst(new THREE.BoxGeometry(.1,.2,.02).translate(0,1.3,.05),rm,dl(),false)}
 // fire hydrants along the right sidewalk
 {const hm=std({color:0xc4241c,roughness:.5,metalness:.15});
   inst(new THREE.CylinderGeometry(.16,.2,.62,10).translate(0,.31,0),hm,everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.9,0,z0-z))}));
