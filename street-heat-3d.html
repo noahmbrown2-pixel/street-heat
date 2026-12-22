@@ -378,6 +378,9 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const pp=everyTile((z0,o)=>{for(let z=77;z<P_LEN;z+=120)if(!inGap(z))o.push(M4(14.6,0,z0-z))});
   inst(new THREE.BoxGeometry(1.1,.5,.7).translate(0,.25,0),std({color:0x8d8f91,roughness:.9}),pp);
   inst(new THREE.SphereGeometry(.42,8,6).scale(1.3,.8,.9).translate(0,.7,0),std({color:0x2f6a34,roughness:.9}),pp,false)}
+// shredded tire-tread strips lying on the shoulder (flat curled rubber, randomly rotated)
+{const tp=everyTile((z0,o)=>{for(let z=40;z<P_LEN;z+=110)if(!inGap(z))for(let k=0;k<3;k++)o.push(M4(rnd(9.6,11.1),.015,z0-z-rnd(-6,6),rnd(-.1,.1),rnd(0,6.28),0,1,1,rnd(.7,1.6)))});
+  inst(new THREE.BoxGeometry(.14,.025,.9),std({color:0x111214,roughness:.95}),tp,false)}
 // orange traffic cones in small groups on the right shoulder (white reflective band)
 {const cp=everyTile((z0,o)=>{for(let z=70;z<P_LEN;z+=140)if(!inGap(z))for(let k=0;k<3;k++)o.push(M4(11.4,0,z0-z-k*2.2))});
   inst(new THREE.ConeGeometry(.17,.6,10).translate(0,.3,0),std({color:0xf26a14,roughness:.6}),cp);
