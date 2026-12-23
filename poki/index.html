@@ -783,6 +783,13 @@ for(const[k,c]of[['r',0xff2030],['b',0x3a66ff],['w',0xfff0c8]])HALO[k]=new THREE
 const sirenL=new THREE.PointLight(0xff1130,0,26,1.6);scene.add(sirenL);
 // steam venting from manholes near the camera
 let steamT=0;function updSteam(dt){if((steamT-=dt)>0)return;steamT=.08;const cz=camera.position.z,kc=Math.round(-cz/P_LEN);for(let k=kc-1;k<=kc+1;k++)for(let i=0;i<3;i+=2){const lz=33+170*i,z=-k*P_LEN-lz;if(Math.abs(z-cz)<80&&!inGap(lz))emit('smoke',[-4,0,4,-8][i%4]+rnd(-.15,.15),.05,z+rnd(-.15,.15),rnd(-.15,.15),rnd(.9,1.4),rnd(-.15,.15),rnd(1.5,2.3),.3,1.7,{col:0xe2e2e2,a:.26,drag:1,buoy:.5})}}
+// wind-blown litter: paper scraps tumble across the road near the camera (one instanced mesh)
+const LIT=(()=>{const N=22,m=new THREE.InstancedMesh(new THREE.PlaneGeometry(.22,.3),new THREE.MeshBasicMaterial({color:0xd8d2c0,side:THREE.DoubleSide}),N);m.frustumCulled=false;scene.add(m);
+  const b=[];for(let i=0;i<N;i++)b.push({x:rnd(-20,30),z:rnd(-60,60),y:rnd(.1,.8),s:rnd(.8,1.6),o:rnd(0,TAU),r:rnd(3,8)});return{m,b}})();
+const _lo=new THREE.Object3D();
+function updLitter(dt,t){const cz=camera.position.z;LIT.b.forEach((k,i)=>{k.x+=(2.2+Math.sin(t*.4+k.o)*1.2)*dt;k.z-=(1.2+Math.sin(t*.3+k.o*2))*dt;k.y=.12+Math.abs(Math.sin(t*1.7*k.s+k.o))*.7;
+  if(k.z-cz>60)k.z-=120;else if(k.z-cz<-60)k.z+=120;if(k.x>34)k.x=-22;
+  _lo.position.set(k.x,k.y,k.z);_lo.rotation.set(t*k.r*.4+k.o,t*k.r*.3,t*k.r*.5);_lo.updateMatrix();LIT.m.setMatrixAt(i,_lo.matrix)});LIT.m.instanceMatrix.needsUpdate=true}
 function updSmall(dt){for(const c of casings){if(c.t<=0)continue;c.t-=dt;if(c.t<=0){c.m.visible=false;continue}c.vy-=18*dt;c.m.position.x+=c.vx*dt;c.m.position.y+=c.vy*dt;c.m.position.z+=c.vz*dt;if(c.b<3){c.m.rotation.y+=14*dt;c.m.rotation.x+=9*dt}else{c.vx=c.vz=0;c.m.rotation.x=0}
     if(c.m.position.y<.03){c.m.position.y=.03;c.vy*=-.35;c.vx*=.5;c.vz*=.5;if(c.b++<2)sfx('tink',c.b<2?1:.5)}}
   for(const b of bloodPools){if(!b.m.visible||b.t>4)continue;b.t+=dt;b.m.scale.setScalar(b.s*Math.min(1,.15+b.t/3.5))}
@@ -1393,7 +1400,7 @@ function update(dt){time+=state==='play'?dt:0;
     const ud=inner.userData;if(ud.wheels)for(const w of ud.wheels)w.rotation.x-=e.f*dt/SPEC[e.kind].r;if(ud.fronts)for(const p of ud.fronts)p.rotation.y=e.steer*.45}
   {const gm=P.mesh.userData.glass,want=P.hp<P.max*.65?crackTex:null;if(gm&&gm.emissiveMap!==want){gm.emissiveMap=want;gm.emissive.set(want?0x9a9a9a:0);gm.needsUpdate=true}}
   // ---------- fx ----------
-  updFX(dt);updSparks(dt);updDebris(dt);updSmall(dt);updSteam(dt);updNades(dt);carBloom=Math.max(0,carBloom-dt*.04);if(!onFoot)hitT-=dt;
+  updFX(dt);updSparks(dt);updDebris(dt);updSmall(dt);updSteam(dt);updLitter(dt,performance.now()/1000);updNades(dt);carBloom=Math.max(0,carBloom-dt*.04);if(!onFoot)hitT-=dt;
   for(const T of tracers)if(T.t>0){T.t-=dt;T.m.position.x+=(T.vx||0)*dt;T.m.position.z+=(T.vz||0)*dt;T.m.material.opacity=Math.max(0,T.t/.06);if(T.t<=0)T.m.visible=false}
   for(const L of flashes)if(L.userData.t>0){L.userData.t-=dt;L.intensity*=Math.exp(-7*dt);if(L.userData.t<=0)L.intensity=0}
   // ---------- states ----------
