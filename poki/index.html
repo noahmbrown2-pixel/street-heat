@@ -815,7 +815,7 @@ function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
 function blip(f0,f1,dur,vol){if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur)}
 function sfx(kind,vol=1){if(!AC||muted||vol<=.01)return;if(kind==='shot'&&vol>.6)sfx('thump',vol);const t=AC.currentTime,src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;src.connect(f);f.connect(g);g.connect(AC.destination);
-  const S={thump:['lowpass',240,.16,.5],shot:['bandpass',1600,.08,.12],boom:['lowpass',380,1.4,.7],rocket:['lowpass',900,.45,.25],hit:['highpass',2800,.06,.1],crash:['lowpass',650,.35,.35],scrape:['highpass',1800,.12,.05],tink:['highpass',5200,.04,.07],flesh:['lowpass',520,.1,.32],step:['lowpass',420,.07,.22],beat:['lowpass',150,.16,.55],whiz:['bandpass',3600,.15,.2],screech:['bandpass',2300,.2,.1],pass:['bandpass',650,.38,.22]}[kind];
+  const S={thump:['lowpass',240,.16,.5],shot:['bandpass',1600,.08,.12],boom:['lowpass',380,1.4,.7],rocket:['lowpass',900,.45,.25],hit:['highpass',2800,.06,.1],crash:['lowpass',650,.35,.35],scrape:['highpass',1800,.12,.05],tink:['highpass',5200,.04,.07],flesh:['lowpass',520,.1,.32],step:['lowpass',420,.07,.22],beat:['lowpass',150,.16,.55],whiz:['bandpass',3600,.15,.2],screech:['bandpass',2300,.2,.1],pass:['bandpass',650,.38,.22],breath:['bandpass',950,.42,.1]}[kind];
   if(kind==='shot'||kind==='boom'||kind==='rocket'){const eg=AC.createGain();eg.gain.value=kind==='boom'?.5:.28;g.connect(eg);eg.connect(echo)}
   f.type=S[0];f.frequency.value=S[1];g.gain.setValueAtTime(S[3]*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+S[2]);src.start(t,Math.random()*.5);src.stop(t+S[2])}
 
@@ -1438,7 +1438,7 @@ let wpnKey='',lastSt=0;function hud(){const st=stars();let h='';for(let i=0;i<6;
   const s=time|0;$('info').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}  ·  ${(dist/1609).toFixed(2)} mi  ·  ${kills} takedowns`;
   $('spd').firstChild.textContent=Math.round(Math.abs(P.f)*2.237);{const f=clamp((Math.abs(P.f)*2.237-100)/60,0,1),b=$('spd');b.style.color=f>0?`rgb(255,${Math.round(255-f*150)},${Math.round(255-f*190)})`:'';b.style.textShadow=f>.5?`0 0 ${Math.round(f*14)}px rgba(255,70,40,${(f*.7).toFixed(2)}),0 2px 4px rgba(0,0,0,.8)`:''}$('rk').textContent='ROCKETS × '+rkts;$('rk').style.color=rkts<=0?'#ff6a55':rkts<=1?'#ffc861':'';$('rk').style.opacity=rkts<=0?.6:1;
   $('warn').textContent=caughtT>2?'COPS ARE BOXING YOU IN — DRIVE OR GET OUT (F)!':'';
-  if(k<.3&&state==='play'&&k>0){const r=1.1+(1-k/.3)*.9,ph=time*r%1;if(ph<hbPh){sfx('beat',.9);setTimeout(()=>sfx('beat',.55),170)}hbPh=ph}
+  if(k<.3&&state==='play'&&k>0){const r=1.1+(1-k/.3)*.9,ph=time*r%1;if(ph<hbPh){sfx('beat',.9);setTimeout(()=>sfx('beat',.55),170)}if(onFoot&&hbPh<.5&&ph>=.5)sfx('breath',.8);hbPh=ph}
   {const lo=k<.3&&state==='play'?(1-k/.3)*(.22+.18*Math.sin(time*(5+(1-k/.3)*4))):0;$('dmg').style.opacity=Math.min(.9,Math.max(dmgFlash,lo))}
   if(ddT>0){ddT=Math.max(0,ddT-.016*.8);camera.getWorldDirection(_v);const d=$('dd');d.style.opacity=Math.min(1,ddT*1.6);d.style.transform=`rotate(${-angDiff(ddA,Math.atan2(_v.x,_v.z))*57.3}deg)`}else $('dd').style.opacity=0;
   $('touch').classList.toggle('foot',onFoot);
