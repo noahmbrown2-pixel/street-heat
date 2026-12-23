@@ -410,6 +410,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const tt=everyTile((z0,o)=>{for(let z=135;z<P_LEN;z+=230)if(!inGap(z))o.push(M4(rnd(9.8,10.8),.14,z0-z,rnd(-.12,.12),rnd(0,6.28),rnd(-.12,.12)))});
   inst(new THREE.TorusGeometry(.38,.14,8,16).rotateX(Math.PI/2),std({color:0x121214,roughness:.95}),tt,false);
   inst(new THREE.CylinderGeometry(.24,.24,.04,12).translate(0,-.06,0),std({color:0x6a6d70,roughness:.7,metalness:.4}),tt,false)}
+// green mile-marker posts on the shoulder (post + white reflective plate)
+{const mm=everyTile((z0,o)=>{for(let z=100;z<P_LEN;z+=160)if(!inGap(z))o.push(M4(9.5,0,z0-z))});
+  inst(new THREE.BoxGeometry(.12,1.2,.06).translate(0,.6,0),std({color:0x1f6b3a,roughness:.7}),mm,false);
+  inst(new THREE.BoxGeometry(.3,.4,.03).translate(0,1.0,.04),std({color:0xe8ecef,roughness:.5,emissive:0x30343a}),mm,false)}
 // storm drain grates on the shoulder (dark plate with pale slats)
 {const dg=everyTile((z0,o)=>{for(let z=55;z<P_LEN;z+=95)if(!inGap(z))o.push(M4(10.5,.012,z0-z))});
   inst(new THREE.BoxGeometry(.9,.02,.6),std({color:0x0c0d0e,roughness:.8}),dg,false);
