@@ -779,6 +779,8 @@ const mkMat=new THREE.SpriteMaterial({map:dTex((g,n)=>{g.fillStyle='#ff2a2a';g.s
 const mzLight=new THREE.PointLight(0xffb060,0,14,1.6);scene.add(mzLight);
 for(const[k,c]of[['r',0xff2030],['b',0x3a66ff],['w',0xfff0c8]])HALO[k]=new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:k==='w'?.45:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
 const sirenL=new THREE.PointLight(0xff1130,0,26,1.6);scene.add(sirenL);
+// steam venting from manholes near the camera
+let steamT=0;function updSteam(dt){if((steamT-=dt)>0)return;steamT=.08;const cz=camera.position.z,kc=Math.round(-cz/P_LEN);for(let k=kc-1;k<=kc+1;k++)for(let i=0;i<3;i+=2){const lz=33+170*i,z=-k*P_LEN-lz;if(Math.abs(z-cz)<80&&!inGap(lz))emit('smoke',[-4,0,4,-8][i%4]+rnd(-.15,.15),.05,z+rnd(-.15,.15),rnd(-.15,.15),rnd(.9,1.4),rnd(-.15,.15),rnd(1.5,2.3),.3,1.7,{col:0xe2e2e2,a:.26,drag:1,buoy:.5})}}
 function updSmall(dt){for(const c of casings){if(c.t<=0)continue;c.t-=dt;if(c.t<=0){c.m.visible=false;continue}c.vy-=18*dt;c.m.position.x+=c.vx*dt;c.m.position.y+=c.vy*dt;c.m.position.z+=c.vz*dt;if(c.b<3){c.m.rotation.y+=14*dt;c.m.rotation.x+=9*dt}else{c.vx=c.vz=0;c.m.rotation.x=0}
     if(c.m.position.y<.03){c.m.position.y=.03;c.vy*=-.35;c.vx*=.5;c.vz*=.5;if(c.b++<2)sfx('tink',c.b<2?1:.5)}}
   for(const b of bloodPools){if(!b.m.visible||b.t>4)continue;b.t+=dt;b.m.scale.setScalar(b.s*Math.min(1,.15+b.t/3.5))}
@@ -1389,7 +1391,7 @@ function update(dt){time+=state==='play'?dt:0;
     const ud=inner.userData;if(ud.wheels)for(const w of ud.wheels)w.rotation.x-=e.f*dt/SPEC[e.kind].r;if(ud.fronts)for(const p of ud.fronts)p.rotation.y=e.steer*.45}
   {const gm=P.mesh.userData.glass,want=P.hp<P.max*.65?crackTex:null;if(gm&&gm.emissiveMap!==want){gm.emissiveMap=want;gm.emissive.set(want?0x9a9a9a:0);gm.needsUpdate=true}}
   // ---------- fx ----------
-  updFX(dt);updSparks(dt);updDebris(dt);updSmall(dt);updNades(dt);carBloom=Math.max(0,carBloom-dt*.04);if(!onFoot)hitT-=dt;
+  updFX(dt);updSparks(dt);updDebris(dt);updSmall(dt);updSteam(dt);updNades(dt);carBloom=Math.max(0,carBloom-dt*.04);if(!onFoot)hitT-=dt;
   for(const T of tracers)if(T.t>0){T.t-=dt;T.m.position.x+=(T.vx||0)*dt;T.m.position.z+=(T.vz||0)*dt;T.m.material.opacity=Math.max(0,T.t/.06);if(T.t<=0)T.m.visible=false}
   for(const L of flashes)if(L.userData.t>0){L.userData.t-=dt;L.intensity*=Math.exp(-7*dt);if(L.userData.t<=0)L.intensity=0}
   // ---------- states ----------
