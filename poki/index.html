@@ -243,7 +243,9 @@ const skyGroup=new THREE.Group();scene.add(skyGroup);
   const s2=s.clone();s2.material=s.material.clone();s2.material.color.setRGB(6,5.6,5);s2.scale.set(130,130,1);skyGroup.add(s2);
   for(let i=0;i<46;i++){const a=srnd(0,TAU),d=srnd(900,2300),cs=srnd(320,820);
     const c=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,fog:false,toneMapped:false,depthWrite:false,opacity:srnd(.75,1)}));
-    c.position.set(Math.cos(a)*d,srnd(140,520)*(d/1500),Math.sin(a)*d);c.scale.set(cs,cs*srnd(.45,.6),1);skyGroup.add(c)}}
+    c.position.set(Math.cos(a)*d,srnd(140,520)*(d/1500),Math.sin(a)*d);c.scale.set(cs,cs*srnd(.45,.6),1);skyGroup.add(c)}
+  // high jet contrail: thin additive streak with a brighter head, rotated to run diagonally across the sky
+  for(const[l,w,o,x]of[[1500,16,.5,0],[520,10,.8,480]]){const t=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffffff,fog:false,toneMapped:false,depthWrite:false,opacity:o,rotation:.3,blending:THREE.AdditiveBlending}));t.position.set(-700+x*.95,780+x*.12,-2200);t.scale.set(l,w,1);skyGroup.add(t)}}
 
 // distant flock of birds: one instanced mesh, wings flap by scaling each V vertically
 const BIRDS=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,.4,0,0,0,.35,0,0,-.2,0,0,.35,1,.4,0,0,0,-.2]),3));g.setIndex([0,1,2,3,4,5]);
