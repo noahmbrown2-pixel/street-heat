@@ -544,6 +544,11 @@ const BLD=[];   // building colliders in tile-local coords {x0,x1,z0,z1,h}
   // ice freezer + bench outside the QUIK GAS shop
   {const fz=sx0-.55,z0=sz0+3;add(B(.9,2,1.5),std({color:0xe8f2f8,roughness:.4}),fz,1,z0);add(B(.05,1.3,1.2),std({color:0x5ec8ff,emissive:0x2a90d0,emissiveIntensity:.8}),fz-.46,1.15,z0);BLD.push({x0:fz-.45,x1:fz+.45,z0:z0-.75,z1:z0+.75,h:2});
     const bz=sz0+9,wd=std({color:0x6b4a2a,roughness:.9});add(B(.5,.08,1.8),wd,sx0-.5,.5,bz);add(B(.08,.5,1.8),wd,sx0-.2,.8,bz);for(const dz of[-.8,.8])add(B(.4,.5,.08),trim,sx0-.5,.25,bz+dz)}
+  // propane cage + tire stack outside the QUIK GAS shop
+  {const px=sx0-.6,pz=sz0+5.9,gr=std({color:0x8a9096,metalness:.6,roughness:.5}),tk=std({color:0xf2f2ee,roughness:.4});
+    add(B(.05,1.5,1.2),gr,px-.4,.75,pz);add(B(.05,1.5,1.2),gr,px+.4,.75,pz);add(B(.8,1.5,.05),gr,px,.75,pz-.6);add(B(.9,.06,1.3),gr,px,1.5,pz);
+    for(const dz of[-.3,.3])for(const dx of[-.17,.17])add(new THREE.CylinderGeometry(.14,.14,.9,8),tk,px+dx,.5,pz+dz,false);
+    const ti=std({color:0x161616,roughness:.95}),tg=new THREE.TorusGeometry(.3,.12,6,12).rotateX(Math.PI/2);for(let i=0;i<3;i++)add(tg,ti,px,.12+i*.24,pz+3.2-i*.05,false)}
   mergeStatic(G);
   for(const k of TILES){const c=G.clone();c.position.z=-k*P_LEN;world.add(c)}}
 function pushOutOfBuildings(o,r){const dz=tileDz(o.z);for(const b of BLD){if(o.x<b.x0-r||o.x>b.x1+r||dz<b.z0-r||dz>b.z1+r)continue;
