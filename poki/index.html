@@ -978,6 +978,7 @@ function updRockets(dt){for(const r of rockets){if(r.done)continue;r.life-=dt;r.
 // ================= AI =================
 function aiTraffic(e,dt){if(e.ctrl>0){e.ctrl-=dt;drive(e,0,0,true,dt);return}
   let want=e.panic?0:e.cruise;if(onFoot){const dz=e.z-P.z;if(dz>0&&dz<34&&Math.abs(P.x-e.x)<2.4)want=0}for(const o of ents){if(o===e||o.removed)continue;const dz=e.z-o.z;if(dz>0&&dz<26&&Math.abs(o.x-e.x)<2.6){const ov=-o.vz;want=Math.min(want,Math.max(0,ov+(dz-12)*.5));if(o===P&&e.f>9&&e.f>ov+6&&time>(e.hk||0)){e.hk=time+rnd(3,6);civHonk(e)}}}
+  if(!e.panic&&!onFoot&&!P.dead&&time>(e.lcT||0)){const dz=P.z-e.z;if(dz>0&&dz<32&&Math.abs(P.x-e.laneX)<2.6&&-P.vz>e.f+14){const o=LANES.filter(l=>Math.abs(l-e.laneX)>1&&Math.abs(l-e.laneX)<4.5&&Math.abs(l-P.x)>2.8&&laneFree(l,e.z,13));if(o.length){e.laneX=o[Math.random()*o.length|0];e.lcT=time+4}}}   // civilians pull over into a free lane when a speeding car closes in behind
   const thr=e.f<want-1?1:e.f>want+1.5?-.6:0,hdes=Math.atan2(-(e.laneX-e.x),24);drive(e,thr,clamp(angDiff(hdes,e.h)*3,-1,1),false,dt)}
 function aiCop(e,dt){if(e.block){if(e.ctrl>0)e.ctrl-=dt;drive(e,0,0,true,dt);
     if(onFoot&&!e.unloaded&&Math.hypot(P.x-e.x,P.z-e.z)<75)unload(e);
