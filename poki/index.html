@@ -668,6 +668,7 @@ function buildVehicle(kind,color){const S=SPEC[kind],G=new THREE.Group(),inner=n
     else{let tm=MAT.tail;if(kind!=='fire'&&kind!=='ambulance'){tm=MAT.tail.clone();G.userData.tail=tm}for(const s of[-1,1])inner.add(box(.42,.14,.06,tm,s*(W/2-.3),S.shape==='van'?1.0:.8,rz+.09));inner.add(box(W*.85,.2,.1,MAT.plastic,0,.42,rz+.01));{const pl=new THREE.Mesh(plateGeo,PLATEM[Math.random()*3|0]);pl.position.set(0,.5,rz+.07);inner.add(pl)}}
     for(const s of[-1,1])inner.add(box(.42,.12,.06,MAT.head,s*(W/2-.32),S.shape==='van'?.95:.66,-rz-.08));
     inner.add(box(W*.9,.22,.1,MAT.plastic,0,.4,-rz));
+    if(kind==='cop'||kind==='player'||kind==='swat'){const h=new THREE.Sprite(HALO.w);h.scale.set(W*1.9,1.1,1);h.position.set(0,S.shape==='van'?.95:.66,-rz-.3);h.raycast=noRay;inner.add(h)}   // soft headlight bloom
     if(kind==='cop'){for(const s of[-1,1]){const d=new THREE.Mesh(new THREE.PlaneGeometry(4.5,.56),std({map:LIVERY[s>0?1:0],transparent:true,alphaTest:.3,roughness:.35,polygonOffset:true,polygonOffsetFactor:-2}));d.position.set(s*(W/2+.006),.6,-.05);d.rotation.y=s*Math.PI/2;d.castShadow=false;inner.add(d)}
       const[r0,r1,ry]=B.roof,white=MAT.white;inner.add(box(B.gw-.02,.07,r1-r0+.02,white,0,ry+.03,-(r0+r1)/2));
       {const n=new THREE.Mesh(new THREE.PlaneGeometry(.55,.55).rotateX(-Math.PI/2),std({map:roofNumTex}));n.position.set(0,ry+.075,-(r0+r1)/2+.35);inner.add(n)}
@@ -759,7 +760,7 @@ const casings=[];for(let i=0;i<40;i++){const m=new THREE.Mesh(casGeo,casMat);m.v
 function casing(x,y,z,rx,rz,cvx=0,cvz=0){const c=casings[csI++%casings.length];c.m.visible=true;c.m.position.set(x,y,z);Object.assign(c,{vx:cvx*.92+rx*rnd(2,3.2),vy:rnd(2.2,3.4),vz:cvz*.92+rz*rnd(2,3.2),t:2.5,b:0})}
 const mkMat=new THREE.SpriteMaterial({map:dTex((g,n)=>{g.fillStyle='#ff2a2a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=5;g.beginPath();g.moveTo(n*.18,n*.25);g.lineTo(n*.82,n*.25);g.lineTo(n/2,n*.78);g.closePath();g.stroke();g.fill()}),sizeAttenuation:false,depthTest:false,toneMapped:false,transparent:true});
 const mzLight=new THREE.PointLight(0xffb060,0,14,1.6);scene.add(mzLight);
-for(const[k,c]of[['r',0xff2030],['b',0x3a66ff]])HALO[k]=new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
+for(const[k,c]of[['r',0xff2030],['b',0x3a66ff],['w',0xfff0c8]])HALO[k]=new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:k==='w'?.45:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
 const sirenL=new THREE.PointLight(0xff1130,0,26,1.6);scene.add(sirenL);
 function updSmall(dt){for(const c of casings){if(c.t<=0)continue;c.t-=dt;if(c.t<=0){c.m.visible=false;continue}c.vy-=18*dt;c.m.position.x+=c.vx*dt;c.m.position.y+=c.vy*dt;c.m.position.z+=c.vz*dt;if(c.b<3){c.m.rotation.y+=14*dt;c.m.rotation.x+=9*dt}else{c.vx=c.vz=0;c.m.rotation.x=0}
     if(c.m.position.y<.03){c.m.position.y=.03;c.vy*=-.35;c.vx*=.5;c.vz*=.5;if(c.b++<2)sfx('tink',c.b<2?1:.5)}}
