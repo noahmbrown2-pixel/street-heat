@@ -878,7 +878,7 @@ function drive(e,thr,steer,hb,dt){const S=SPEC[e.kind];
   f-=f*.04*dt;if(thr===0)f-=Math.sign(f)*Math.min(Math.abs(f),1.2*dt);
   f=clamp(f,-S.max*.3,S.max);
   const grip=hb?1.1:e.ctrl>0?1.3:7.5;l*=Math.exp(-grip*dt);
-  {const tl=e.mesh.userData.tail;if(tl)tl.emissiveIntensity=lerp(tl.emissiveIntensity,(thr<0&&f0>.5)||hb||(e.panic&&!isCop(e)&&Math.sin(time*13)>0)?4:1.25,1-Math.exp(-25*dt));if(tl)tl.emissive.setHex(f<-.8?0xffffff:0xff0014)}   // white reverse lights
+  {const tl=e.mesh.userData.tail;if(tl)tl.emissiveIntensity=lerp(tl.emissiveIntensity,(thr<0&&f0>.5)||hb||(e.panic&&!isCop(e)&&Math.sin(time*13)>0)?4:1.25,1-Math.exp(-25*dt));if(tl){const sg=time<(e.sigT||0)&&Math.sin(time*10)>0;if(sg)tl.emissiveIntensity=4;tl.emissive.setHex(sg?0xff8a00:f<-.8?0xffffff:0xff0014)}}   // white reverse lights
   e.vx=f*dx+l*rx;e.vz=f*dz+l*rz;e.x+=e.vx*dt;e.z+=e.vz*dt;e.f=f;e.lat=l;e.steer=lerp(e.steer,steer,1-Math.exp(-10*dt));
   if((Math.abs(l)>3.2&&Math.abs(f)>5)||(hb&&Math.abs(f)>9)){const bx=e.x-dx*(e.hl-.9),bz=e.z-dz*(e.hl-.9);
     const sl=Math.max(1,Math.hypot(e.vx,e.vz)*dt/.5*1.15);addSkid(bx+rx*(e.hw-.25),bz+rz*(e.hw-.25),Math.atan2(-e.vx,-e.vz),sl);addSkid(bx-rx*(e.hw-.25),bz-rz*(e.hw-.25),Math.atan2(-e.vx,-e.vz),sl);
@@ -994,7 +994,7 @@ function updRockets(dt){for(const r of rockets){if(r.done)continue;r.life-=dt;r.
 // ================= AI =================
 function aiTraffic(e,dt){if(e.ctrl>0){e.ctrl-=dt;drive(e,0,0,true,dt);return}
   let want=e.panic?0:e.cruise;if(onFoot){const dz=e.z-P.z;if(dz>0&&dz<34&&Math.abs(P.x-e.x)<2.4)want=0}for(const o of ents){if(o===e||o.removed)continue;const dz=e.z-o.z;if(dz>0&&dz<26&&Math.abs(o.x-e.x)<2.6){const ov=-o.vz;want=Math.min(want,Math.max(0,ov+(dz-12)*.5));if(o===P&&e.f>9&&e.f>ov+6&&time>(e.hk||0)){e.hk=time+rnd(3,6);civHonk(e)}}}
-  if(!e.panic&&!onFoot&&!P.dead&&time>(e.lcT||0)){const dz=P.z-e.z;if(dz>0&&dz<32&&Math.abs(P.x-e.laneX)<2.6&&-P.vz>e.f+14){const o=LANES.filter(l=>Math.abs(l-e.laneX)>1&&Math.abs(l-e.laneX)<4.5&&Math.abs(l-P.x)>2.8&&laneFree(l,e.z,13));if(o.length){e.laneX=o[Math.random()*o.length|0];e.lcT=time+4}}}   // civilians pull over into a free lane when a speeding car closes in behind
+  if(!e.panic&&!onFoot&&!P.dead&&time>(e.lcT||0)){const dz=P.z-e.z;if(dz>0&&dz<32&&Math.abs(P.x-e.laneX)<2.6&&-P.vz>e.f+14){const o=LANES.filter(l=>Math.abs(l-e.laneX)>1&&Math.abs(l-e.laneX)<4.5&&Math.abs(l-P.x)>2.8&&laneFree(l,e.z,13));if(o.length){e.laneX=o[Math.random()*o.length|0];e.lcT=time+4;e.sigT=time+1.8}}}   // civilians pull over into a free lane when a speeding car closes in behind
   const thr=e.f<want-1?1:e.f>want+1.5?-.6:0,hdes=Math.atan2(-(e.laneX-e.x),24);drive(e,thr,clamp(angDiff(hdes,e.h)*3,-1,1),false,dt)}
 function aiCop(e,dt){if(e.block){if(e.ctrl>0)e.ctrl-=dt;drive(e,0,0,true,dt);
     if(onFoot&&!e.unloaded&&Math.hypot(P.x-e.x,P.z-e.z)<75)unload(e);
