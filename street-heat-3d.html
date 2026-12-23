@@ -523,6 +523,9 @@ const BLD=[];   // building colliders in tile-local coords {x0,x1,z0,z1,h}
     for(const[lx,lz]of[[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]])add(new THREE.CylinderGeometry(.06,.06,2.2,6),st,tx+lx,8.5,tz+lz,false);
     add(new THREE.CylinderGeometry(1.1,1.1,2,14),wt,tx,10.6,tz);add(new THREE.ConeGeometry(1.2,.8,14),st,tx,12,tz,false);
     for(const y of[10,11.2])add(new THREE.CylinderGeometry(1.14,1.14,.07,14),st,tx,y,tz,false)}
+  // ice freezer + bench outside the QUIK GAS shop
+  {const fz=sx0-.55,z0=sz0+3;add(B(.9,2,1.5),std({color:0xe8f2f8,roughness:.4}),fz,1,z0);add(B(.05,1.3,1.2),std({color:0x5ec8ff,emissive:0x2a90d0,emissiveIntensity:.8}),fz-.46,1.15,z0);BLD.push({x0:fz-.45,x1:fz+.45,z0:z0-.75,z1:z0+.75,h:2});
+    const bz=sz0+9,wd=std({color:0x6b4a2a,roughness:.9});add(B(.5,.08,1.8),wd,sx0-.5,.5,bz);add(B(.08,.5,1.8),wd,sx0-.2,.8,bz);for(const dz of[-.8,.8])add(B(.4,.5,.08),trim,sx0-.5,.25,bz+dz)}
   mergeStatic(G);
   for(const k of TILES){const c=G.clone();c.position.z=-k*P_LEN;world.add(c)}}
 function pushOutOfBuildings(o,r){const dz=tileDz(o.z);for(const b of BLD){if(o.x<b.x0-r||o.x>b.x1+r||dz<b.z0-r||dz>b.z1+r)continue;
