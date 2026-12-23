@@ -1185,6 +1185,7 @@ function mkPed(type,x,z){const p={isPed:true,type,kind:type,x,z,h:0,vx:0,vz:0,f:
   scene.add(p.mesh);peds.push(p);return p}
 function hurtPed(p,d,dx=0,dz=0,head=false){if(p.dead)return false;p.hp-=d;const y=aimPt.y;sfx('flesh',head?.9:.6);
   for(let i=0;i<(head?3:2);i++)emit('smoke',aimPt.x,y,aimPt.z,dx*rnd(1,3),rnd(.2,1),dz*rnd(1,3),rnd(.25,.4),.12,head?.7:.45,{col:0x6e0b0b,a:.85});
+  if(p.hp>0&&p.hp<(p.type==='swat'?150:90)*.8&&P){const gd=Math.hypot(p.x-P.x,p.z-P.z);if(gd<45){const g0=rnd(170,240),gv=.05*(1-gd/45);blip(g0,g0*.55,.16,gv);setTimeout(()=>blip(g0*1.3,g0*.7,.1,gv*.6),50)}}   // wounded cops grunt when hit
   p.flinch=.22;p.fdx=dx;p.fdz=dz;p.t=Math.min(p.t,.4);p.stag=head?.7:.45;if(p.burst<=0)p.cd=Math.max(p.cd,head?.9:.55);
   if(Math.random()<.35)bloodPool(p.x+dx*rnd(.6,1.5)+rnd(-.2,.2),p.z+dz*rnd(.6,1.5)+rnd(-.2,.2),rnd(.35,.7));
   if(p.hp<=0){killPed(p,dx*3,1.5,dz*3);for(let i=0;i<(head?6:4);i++)emit('smoke',aimPt.x,y,aimPt.z,dx*rnd(2,5)+rnd(-.5,.5),rnd(1,3),dz*rnd(2,5)+rnd(-.5,.5),rnd(.3,.5),.1,.5,{col:0x6e0b0b,a:.9,drag:1.5});const fwx=-Math.sin(p.h),fwz=-Math.cos(p.h);p.fx=(dx*fwx+dz*fwz)<0?1.5:-1.5;if(head){popup('HEADSHOT');slowT=.35}return true}return false}
