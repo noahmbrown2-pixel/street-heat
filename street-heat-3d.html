@@ -417,6 +417,11 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const bp=everyTile((z0,o)=>{for(let z=175;z<P_LEN;z+=240)if(!inGap(z))for(const[dx,dz]of[[0,0],[.75,-.8],[-.1,-1.6]])o.push(M4(11.5+dx,0,z0-z+dz))});
   inst(new THREE.CylinderGeometry(.36,.4,.9,14).translate(0,.45,0),std({color:0xf2c418,roughness:.55}),bp);
   inst(new THREE.CylinderGeometry(.375,.375,.12,14).translate(0,.5,0),std({color:0x151515,roughness:.7}),bp,false)}
+// orange emergency call boxes on posts along the right shoulder (blue phone plate on top)
+{const cp=everyTile((z0,o)=>{for(let z=60;z<P_LEN;z+=300)if(!inGap(z))o.push(M4(11.8,0,z0-z))});
+  inst(new THREE.BoxGeometry(.07,1.3,.07).translate(0,.65,0),poleMat,cp);
+  inst(new THREE.BoxGeometry(.34,.44,.2).translate(0,1.5,0),std({color:0xe8590c,roughness:.5}),cp);
+  inst(new THREE.BoxGeometry(.26,.2,.02).translate(0,1.86,.02),std({color:0x1c4fd8,roughness:.4,emissive:0x1c4fd8,emissiveIntensity:.3}),cp,false)}
 // yellow diamond warning signs (black exclamation mark) behind the right guardrail
 {const wp=everyTile((z0,o)=>{for(let z=110;z<P_LEN;z+=240)if(!inGap(z))o.push(M4(12.5,0,z0-z))});
   const wt=canvasTex(64,64,(g,w,h)=>{const d=(r)=>{g.beginPath();g.moveTo(32,32-r);g.lineTo(32+r,32);g.lineTo(32,32+r);g.lineTo(32-r,32);g.closePath()};d(31);g.fillStyle='#111';g.fill();d(27);g.fillStyle='#f6c915';g.fill();g.fillStyle='#111';g.fillRect(29,17,6,18);g.fillRect(29,39,6,6)});
