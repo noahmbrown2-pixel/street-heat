@@ -1486,6 +1486,7 @@ let wpnKey='',lastSt=0;function hud(){const st=stars();let h='';for(let i=0;i<6;
   const W=220,H=130,sc=.32,cx=W/2,cy=H*.68,X=x=>cx+(x-P.x)*sc,Z=z=>cy+(z-P.z)*sc;
   mm.fillStyle='rgba(28,40,32,.82)';mm.fillRect(0,0,W,H);
   mm.fillStyle='rgba(150,150,150,.75)';mm.fillRect(X(-8),0,16*sc,H);mm.fillRect(X(-31.7),0,16*sc,H);
+  {mm.fillStyle='rgba(255,255,255,.4)';const o=((cy-P.z*sc)%12+12)%12;for(const lx of[0,-23.7])for(let y=o-12;y<H;y+=12)mm.fillRect(X(lx)-.5,y,1,6)}   // scrolling dashed lane lines
   mm.fillStyle='#4fd6ff';mm.fillRect(X(P.x)-1.5,0,3,cy);
   for(const e of ents){if(e===P)continue;const x=X(e.x),y=Z(e.z);if(y<-5||y>H+5){if(isCop(e)&&!e.dead&&y>-60&&y<H+60&&x>0&&x<W){mm.fillStyle=(flashOn*6|0)%2?'rgba(255,43,59,.6)':'rgba(43,107,255,.6)';const ey=y<0?3:H-3,d=y<0?1:-1;mm.beginPath();mm.moveTo(x-4,ey);mm.lineTo(x+4,ey);mm.lineTo(x,ey+5*d);mm.fill()}continue}
     if(isCop(e)&&!e.dead){mm.fillStyle=(flashOn*6|0)%2?'#ff2b3b':'#2b6bff';mm.beginPath();mm.arc(x,y,e.block?3:3.6,0,TAU);mm.fill()}
