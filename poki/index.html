@@ -500,6 +500,7 @@ const frondMat=std({color:0x4e7d2f,roughness:.85,side:THREE.DoubleSide});
   for(const k of TILES){const c=g.clone();c.position.z=-k*P_LEN-300;world.add(c);const b=bb.clone();b.position.set(34,0,-k*P_LEN-120);world.add(b)}}
 
 // motel + parking lot + gas station (one per tile)
+const BEACON=new THREE.MeshStandardMaterial({color:0x400000,emissive:0xff1010,emissiveIntensity:0});
 const BLD=[];   // building colliders in tile-local coords {x0,x1,z0,z1,h}
 {const G=new THREE.Group();const add=(geo,mat,x,y,dz,sh=true)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,-dz);m.castShadow=sh;m.receiveShadow=true;G.add(m);return m};
   const B=(w,h,l)=>new THREE.BoxGeometry(w,h,l);
@@ -557,6 +558,8 @@ const BLD=[];   // building colliders in tile-local coords {x0,x1,z0,z1,h}
     for(const[lx,lz]of[[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]])add(new THREE.CylinderGeometry(.06,.06,2.2,6),st,tx+lx,8.5,tz+lz,false);
     add(new THREE.CylinderGeometry(1.1,1.1,2,14),wt,tx,10.6,tz);add(new THREE.ConeGeometry(1.2,.8,14),st,tx,12,tz,false);
     for(const y of[10,11.2])add(new THREE.CylinderGeometry(1.14,1.14,.07,14),st,tx,y,tz,false)}
+  // rooftop radio mast with blinking red aviation beacon (shared material, pulsed in the frame loop)
+  {const ms=std({color:0x3a3d40,metalness:.5,roughness:.6}),mx=bx0+2,mz=bz0+2;add(new THREE.CylinderGeometry(.05,.08,3.4,6),ms,mx,9.1,mz,false);add(B(.9,.05,.05),ms,mx,10.2,mz,false);add(new THREE.SphereGeometry(.14,8,6),BEACON,mx,10.9,mz,false)}
   // ice freezer + bench outside the QUIK GAS shop
   {const fz=sx0-.55,z0=sz0+3;add(B(.9,2,1.5),std({color:0xe8f2f8,roughness:.4}),fz,1,z0);add(B(.05,1.3,1.2),std({color:0x5ec8ff,emissive:0x2a90d0,emissiveIntensity:.8}),fz-.46,1.15,z0);BLD.push({x0:fz-.45,x1:fz+.45,z0:z0-.75,z1:z0+.75,h:2});
     const bz=sz0+9,wd=std({color:0x6b4a2a,roughness:.9});add(B(.5,.08,1.8),wd,sx0-.5,.5,bz);add(B(.08,.5,1.8),wd,sx0-.2,.8,bz);for(const dz of[-.8,.8])add(B(.4,.5,.08),trim,sx0-.5,.25,bz+dz)}
@@ -1400,7 +1403,7 @@ function update(dt){time+=state==='play'?dt:0;
     const ud=inner.userData;if(ud.wheels)for(const w of ud.wheels)w.rotation.x-=e.f*dt/SPEC[e.kind].r;if(ud.fronts)for(const p of ud.fronts)p.rotation.y=e.steer*.45}
   {const gm=P.mesh.userData.glass,want=P.hp<P.max*.65?crackTex:null;if(gm&&gm.emissiveMap!==want){gm.emissiveMap=want;gm.emissive.set(want?0x9a9a9a:0);gm.needsUpdate=true}}
   // ---------- fx ----------
-  updFX(dt);updSparks(dt);updDebris(dt);updSmall(dt);updSteam(dt);updLitter(dt,performance.now()/1000);updNades(dt);carBloom=Math.max(0,carBloom-dt*.04);if(!onFoot)hitT-=dt;
+  updFX(dt);updSparks(dt);updDebris(dt);updSmall(dt);updSteam(dt);updLitter(dt,performance.now()/1000);BEACON.emissiveIntensity=(time%1.6)<.25?5:.15;updNades(dt);carBloom=Math.max(0,carBloom-dt*.04);if(!onFoot)hitT-=dt;
   for(const T of tracers)if(T.t>0){T.t-=dt;T.m.position.x+=(T.vx||0)*dt;T.m.position.z+=(T.vz||0)*dt;T.m.material.opacity=Math.max(0,T.t/.06);if(T.t<=0)T.m.visible=false}
   for(const L of flashes)if(L.userData.t>0){L.userData.t-=dt;L.intensity*=Math.exp(-7*dt);if(L.userData.t<=0)L.intensity=0}
   // ---------- states ----------
