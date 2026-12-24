@@ -696,6 +696,7 @@ function buildVehicle(kind,color){const S=SPEC[kind],G=new THREE.Group(),inner=n
       {const n=new THREE.Mesh(new THREE.PlaneGeometry(.55,.55).rotateX(-Math.PI/2),std({map:roofNumTex}));n.position.set(0,ry+.075,-(r0+r1)/2+.35);inner.add(n)}
       ledBar(inner,ry+.1,-(r0+r1)/2-.15);
       for(const s of[-1,1]){const h=new THREE.Sprite(s<0?HALO.r:HALO.b);h.scale.set(1.6,1.6,1);h.position.set(s*.3,ry+.3,-(r0+r1)/2-.15);h.raycast=noRay;inner.add(h)}
+      for(const s of[-1,1])for(const z of[-.35,.95])inner.add(box(.03,.05,.2,MAT.plastic,s*(W/2+.012),.98,z));   // door handles
       // push bar with grille lights
       for(const s of[-1,1]){inner.add(box(.07,.5,.07,MAT.black,s*.45,.55,-rz-.25));inner.add(box(.05,.05,.25,MAT.black,s*.45,.42,-rz-.12));inner.add(box(.12,.06,.03,s<0?MAT.red:MAT.blue,s*.22,.5,-rz-.17))}
       for(const y of[.38,.62,.78])inner.add(box(1.0,.06,.07,MAT.black,0,y,-rz-.25));
