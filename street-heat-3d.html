@@ -778,7 +778,7 @@ const bloodPools=[];for(let i=0;i<24;i++){const m=new THREE.Mesh(new THREE.Plane
 function bloodPool(x,z,size){const b=bloodPools[bpI++%bloodPools.length];b.m.visible=true;b.m.position.set(x,.035,z);b.m.rotation.y=Math.random()*6.28;b.t=0;b.s=size;b.m.scale.setScalar(.01)}
 const casGeo=new THREE.CylinderGeometry(.012,.012,.05,6).rotateZ(Math.PI/2),casMat=new THREE.MeshStandardMaterial({color:0xc9a24a,metalness:1,roughness:.3});
 const casings=[];for(let i=0;i<40;i++){const m=new THREE.Mesh(casGeo,casMat);m.visible=false;scene.add(m);casings.push({m,t:0})}let csI=0;
-function casing(x,y,z,rx,rz,cvx=0,cvz=0){const c=casings[csI++%casings.length];c.m.visible=true;c.m.position.set(x,y,z);Object.assign(c,{vx:cvx*.92+rx*rnd(2,3.2),vy:rnd(2.2,3.4),vz:cvz*.92+rz*rnd(2,3.2),t:2.5,b:0})}
+function casing(x,y,z,rx,rz,cvx=0,cvz=0,sc=1){const c=casings[csI++%casings.length];c.m.visible=true;c.m.scale.setScalar(sc);c.m.position.set(x,y,z);Object.assign(c,{vx:cvx*.92+rx*rnd(2,3.2),vy:rnd(2.2,3.4),vz:cvz*.92+rz*rnd(2,3.2),t:2.5,b:0})}
 const mkMat=new THREE.SpriteMaterial({map:dTex((g,n)=>{g.fillStyle='#ff2a2a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=5;g.beginPath();g.moveTo(n*.18,n*.25);g.lineTo(n*.82,n*.25);g.lineTo(n/2,n*.78);g.closePath();g.stroke();g.fill()}),sizeAttenuation:false,depthTest:false,toneMapped:false,transparent:true});
 const mzLight=new THREE.PointLight(0xffb060,0,14,1.6);scene.add(mzLight);
 for(const[k,c]of[['r',0xff2030],['b',0x3a66ff],['w',0xfff0c8]])HALO[k]=new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:k==='w'?.45:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
@@ -1268,7 +1268,7 @@ const WPN={pistol:{name:'PISTOL',rate:.2,mag:12,dmg:42,head:3,sp:[.0011,.006],ki
   shotgun:{name:'SHOTGUN',rate:.8,mag:6,dmg:17,head:1.6,sp:[.028,.04],kick:[.045,.06],auto:false,rel:2.2,pel:9,car:5}};
 
 function setWeapon(w){if(!me||me.wpn===w)return;me.wpn=w;me.rel=0;const u=me.mesh.userData;for(const k in u.guns)u.guns[k].visible=k===w;u.gun=u.guns[w];u.muzzle=u.guns[w].userData.mz;gunCd=.25;flashMsg(WPN[w].name);sfx('step',.5);blip(w==='shotgun'?700:1300,w==='shotgun'?420:800,.03,.05);setTimeout(()=>blip(380,260,.05,.05),70)}
-function reload(){const W=WPN[me.wpn];if(me.rel<=0&&me.mag[me.wpn]<W.mag){me.rel=W.rel;blip(320,260,.08,.04)}}
+function reload(){const W=WPN[me.wpn];if(me.rel<=0&&me.mag[me.wpn]<W.mag){me.rel=W.rel;blip(320,260,.08,.04);if(onFoot&&W.pel===1)setTimeout(()=>{if(me.dead||!onFoot)return;me.mesh.userData.muzzle.getWorldPosition(_v);casing(_v.x,_v.y-.25,_v.z,0,0,0,0,4);casings[(csI-1)%casings.length].vy=.4;sfx('step',.3)},180)}}
 const nadeGeo=new THREE.SphereGeometry(.07,10,8),nadeMat=std({color:0x3b4a2a,roughness:.6});
 function throwNade(){me.nades--;const m=new THREE.Mesh(nadeGeo,nadeMat);m.castShadow=true;scene.add(m);camera.getWorldDirection(_v);
   const rx=Math.cos(me.h),rz=-Math.sin(me.h);nades.push({m,x:me.x+rx*.3,y:1.6,z:me.z+rz*.3,vx:_v.x*17+me.vx,vy:_v.y*17+5.5,vz:_v.z*17+me.vz,t:2.3});me.shootT=.5;blip(200,120,.1,.05)}
