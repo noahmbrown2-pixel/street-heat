@@ -961,7 +961,8 @@ function collidePair(a,b){if(Math.abs(a.z-b.z)>a.hl+b.hl+1||Math.abs(a.x-b.x)>a.
     if((a===P||b===P)&&!(a.dead||b.dead)&&!isCop(a===P?b:a))heat+=.015}}
 
 // ================= combat =================
-function hurt(e,d,src){if(e.dead||d<=0)return;if(e===P&&state!=='play')return;if(e.kind==='foot'&&e.armor>0){const a=Math.min(e.armor,d*.7);e.armor-=a;d-=a}e.hp-=d;e.lastHit=time;{const n=e.mesh&&e.mesh.userData.inner;if(n&&!e.dead&&e.kind!=='foot'){const k=Math.min(.04,d*.004);n.rotation.x-=k;n.rotation.z+=rnd(-k,k)}}if(e===P){dmgFlash=Math.min(1,dmgFlash+d/35);shake+=d*.012;if(navigator.vibrate&&d>2&&time-(window._vb||-9)>.15){window._vb=time;try{navigator.vibrate(Math.min(90,20+d*3))}catch(_){}}}
+function hurt(e,d,src){if(e.dead||d<=0)return;if(e===P&&state!=='play')return;if(e.kind==='foot'&&e.armor>0){const a=Math.min(e.armor,d*.7);e.armor-=a;d-=a}e.hp-=d;e.lastHit=time;if(e.kind==='foot'&&d>2&&e.hp>0&&time-(e.gnT||-9)>.5){e.gnT=time;const f0=rnd(170,230);blip(f0,f0*.55,.16,.07);setTimeout(()=>blip(f0*1.6,f0*.9,.08,.03),30)}   // player grunts when hit on foot
+  {const n=e.mesh&&e.mesh.userData.inner;if(n&&!e.dead&&e.kind!=='foot'){const k=Math.min(.04,d*.004);n.rotation.x-=k;n.rotation.z+=rnd(-k,k)}}if(e===P){dmgFlash=Math.min(1,dmgFlash+d/35);shake+=d*.012;if(navigator.vibrate&&d>2&&time-(window._vb||-9)>.15){window._vb=time;try{navigator.vibrate(Math.min(90,20+d*3))}catch(_){}}}
   if(e.hp<=0)kill(e,src)}
 function charMesh(m){m.traverse(o=>{if(o.isMesh&&o.material!==MAT.tire&&o.material!==MAT.glass)o.material=MAT.char})}
 function kill(e){if(e.kind==='foot'){e.dead=true;e.fall=0;e.fx=Math.random()<.5?-1.45:1.45;state='dead';deadT=0;document.body.classList.remove('playing');$('xh').style.display='none';if(document.pointerLockElement)document.exitPointerLock();return}
