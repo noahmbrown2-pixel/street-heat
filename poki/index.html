@@ -864,6 +864,8 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyF'&&!e.repeat)f
   if(state==='menu'&&e.code>='Digit1'&&e.code<='Digit6')pokiStart(+e.code.slice(5));
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
+// police radio: static squelch + two-tone chirp when the wanted level rises
+function radio(){if(!AC||muted)return;sfx('hit',.9);blip(1250,1250,.07,.05);setTimeout(()=>{blip(980,980,.07,.05);sfx('scrape',.8)},110);setTimeout(()=>sfx('hit',.6),420)}
 function honk(){if(!AC||muted)return;const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.07,t+.02);g.gain.setValueAtTime(.07,t+.28);g.gain.exponentialRampToValueAtTime(.001,t+.36);g.connect(AC.destination);for(const f of[392,494]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+.37)}}
 function civHonk(e){if(!AC||muted)return;const d=Math.hypot(e.x-P.x,e.z-P.z);if(d>70)return;const t=AC.currentTime,v=.05*(1-d/70),g=AC.createGain(),k=e.hkP||(e.hkP=.9+Math.random()*.3);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v+.001,t+.02);g.gain.setValueAtTime(v+.001,t+.2);g.gain.exponentialRampToValueAtTime(.001,t+.28);g.connect(AC.destination);for(const f of[392,494]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f*k;o.connect(g);o.start(t);o.stop(t+.3)}}
 addEventListener('keydown',e=>{if(e.code==='KeyH'&&!e.repeat&&state==='play'&&!onFoot)honk()});
@@ -1471,7 +1473,7 @@ function syncWorld(){world.position.z=Math.round(P.z/P_LEN)*P_LEN;
 // ================= HUD =================
 let arPrev=0,arHit=0;const arSeg=[...document.querySelectorAll('#arbox b')],starsEl=$('stars'),hpSeg=[...document.querySelectorAll('#hpbar b')],mm=$('mm').getContext('2d');
 let lastHud='';
-let wpnKey='',lastSt=0;function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<span class="${i<st?'on'+(st>lastSt&&i===st-1&&lastSt>0?' up':''):''}">★</span>`;lastSt=st;
+let wpnKey='',lastSt=0;function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<span class="${i<st?'on'+(st>lastSt&&i===st-1&&lastSt>0?' up':''):''}">★</span>`;if(st>lastSt&&lastSt>0)radio();lastSt=st;
   if(h!==lastHud){starsEl.innerHTML=h;lastHud=h}
   {const f=st>=6?1:heat-st,bi=$('hb').firstChild;bi.style.width=(clamp(f,0,1)*100).toFixed(0)+'%'}
   {const a=onFoot?me.armor/100:0;$('arbox').style.display=onFoot?'flex':'none';arSeg.forEach((b,i)=>{b.style.width=clamp(a*4-i,0,1)*100+'%';b.style.background=a>0&&a<.25?'#ff7a9a':''});if(onFoot){if(a<arPrev-.003)arHit=.25;arPrev=a;arHit=Math.max(0,arHit-.016);$('arbox').style.filter=arHit>0?'brightness(2.2) drop-shadow(0 0 5px #c9b8ff)':''}}
