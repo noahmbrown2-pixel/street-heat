@@ -430,6 +430,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const wt=everyTile((z0,o)=>{for(let z=250;z<P_LEN;z+=330)if(!inGap(z))o.push(M4(rnd(9.4,10.4),0,z0-z,0,rnd(-.15,.15)+Math.PI,0))});
   inst(mergeGeometries([new THREE.CylinderGeometry(.3,.3,.02,3).rotateX(Math.PI/2).rotateZ(Math.PI).translate(0,.3,0),new THREE.BoxGeometry(.4,.02,.02).translate(0,.01,.1),new THREE.BoxGeometry(.4,.02,.02).translate(0,.01,-.1)]),std({color:0xc4101c,emissive:0x5a0008,emissiveIntensity:.6,roughness:.4}),wt,false);
   inst(new THREE.CylinderGeometry(.17,.17,.026,3).rotateX(Math.PI/2).rotateZ(Math.PI).translate(0,.3,0),std({color:0xe8e0d0,roughness:.5}),wt,false)}
+// fallen tree branches lying on the shoulder (brown limb with two twigs and a few leaves, merged)
+{const br=everyTile((z0,o)=>{for(let z=120;z<P_LEN;z+=265)if(!inGap(z))o.push(M4(rnd(9.7,10.9),.06,z0-z,rnd(-.1,.1),rnd(0,6.28),rnd(-.1,.1)))});
+  inst(mergeGeometries([new THREE.CylinderGeometry(.045,.07,1.6,5).rotateZ(Math.PI/2),new THREE.CylinderGeometry(.02,.035,.6,4).rotateZ(1.1).translate(.3,.12,.15),new THREE.CylinderGeometry(.02,.03,.5,4).rotateZ(-1.0).translate(-.3,.1,-.12)]),std({color:0x4a3524,roughness:.95}),br,false);
+  inst(mergeGeometries([[.55,.2,.25],[.45,.2,.1],[-.5,.17,-.2],[-.15,.1,.05]].map(([x,y,z])=>new THREE.SphereGeometry(.12,5,4).scale(1.4,.4,1).translate(x,y,z))),std({color:0x4c7a2c,roughness:.9}),br,false)}
 // green mile-marker posts on the shoulder (post + white reflective plate)
 {const mm=everyTile((z0,o)=>{for(let z=100;z<P_LEN;z+=160)if(!inGap(z))o.push(M4(9.5,0,z0-z))});
   inst(new THREE.BoxGeometry(.12,1.2,.06).translate(0,.6,0),std({color:0x1f6b3a,roughness:.7}),mm,false);
