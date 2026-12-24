@@ -416,6 +416,9 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const sc=everyTile((z0,o)=>{for(let z=190;z<P_LEN;z+=410)if(!inGap(z))o.push(M4(rnd(10,11),.28,z0-z,rnd(.9,1.3),rnd(0,6.28),0))});
   inst(new THREE.BoxGeometry(.55,.4,.85),std({color:0x8c9298,roughness:.45,metalness:.7,transparent:true,opacity:.6}),sc,false);
   inst(mergeGeometries([[-.24,.4],[.24,.4],[-.24,-.4],[.24,-.4]].map(([x,z])=>new THREE.BoxGeometry(.03,.03,.03).translate(x,-.26,z)).concat([new THREE.BoxGeometry(.5,.03,.03).translate(0,.2,.45)])),std({color:0xc4c8cc,roughness:.35,metalness:.8}),sc,false)}
+// wooden shipping pallets fallen on the shoulder (runners + top slats, merged geometry)
+{const pl=everyTile((z0,o)=>{for(let z=65;z<P_LEN;z+=290)if(!inGap(z))o.push(M4(rnd(9.8,10.9),0,z0-z,0,rnd(0,6.28),0))});
+  inst(mergeGeometries([-.45,0,.45].map(x=>new THREE.BoxGeometry(.1,.1,1.1).translate(x,.05,0)).concat([-.45,-.15,.15,.45].map(z=>new THREE.BoxGeometry(1,.025,.14).translate(0,.115,z)))),std({color:0x9b7a4a,roughness:.95}),pl,false)}
 // green mile-marker posts on the shoulder (post + white reflective plate)
 {const mm=everyTile((z0,o)=>{for(let z=100;z<P_LEN;z+=160)if(!inGap(z))o.push(M4(9.5,0,z0-z))});
   inst(new THREE.BoxGeometry(.12,1.2,.06).translate(0,.6,0),std({color:0x1f6b3a,roughness:.7}),mm,false);
