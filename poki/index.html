@@ -794,7 +794,7 @@ function updLitter(dt,t){const cz=camera.position.z;LIT.b.forEach((k,i)=>{k.x+=(
   if(k.z-cz>60)k.z-=120;else if(k.z-cz<-60)k.z+=120;if(k.x>34)k.x=-22;
   _lo.position.set(k.x,k.y,k.z);_lo.rotation.set(t*k.r*.4+k.o,t*k.r*.3,t*k.r*.5);_lo.updateMatrix();LIT.m.setMatrixAt(i,_lo.matrix)});LIT.m.instanceMatrix.needsUpdate=true}
 function updSmall(dt){for(const c of casings){if(c.t<=0)continue;c.t-=dt;if(c.t<=0){c.m.visible=false;continue}c.vy-=18*dt;c.m.position.x+=c.vx*dt;c.m.position.y+=c.vy*dt;c.m.position.z+=c.vz*dt;if(c.b<3){c.m.rotation.y+=14*dt;c.m.rotation.x+=9*dt}else{c.vx=c.vz=0;c.m.rotation.x=0}
-    if(c.m.position.y<.03){c.m.position.y=.03;c.vy*=-.35;c.vx*=.5;c.vz*=.5;if(c.b++<2)sfx('tink',c.b<2?1:.5)}}
+    if(c.m.position.y<.03){c.m.position.y=.03;c.vy*=-.35;c.vx*=.5;c.vz*=.5;if(c.b++<2){const dv=P?Math.max(0,1-Math.hypot(c.m.position.x-P.x,c.m.position.z-P.z)/30):1;if(dv>.02)sfx('tink',(c.b<2?1:.5)*dv)}}}
   for(const b of bloodPools){if(!b.m.visible||b.t>4)continue;b.t+=dt;b.m.scale.setScalar(b.s*Math.min(1,.15+b.t/3.5))}
   mzLight.intensity*=Math.exp(-40*dt)}
 // debris
