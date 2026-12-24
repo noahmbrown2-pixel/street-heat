@@ -422,6 +422,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 // wooden shipping pallets fallen on the shoulder (runners + top slats, merged geometry)
 {const pl=everyTile((z0,o)=>{for(let z=65;z<P_LEN;z+=290)if(!inGap(z))o.push(M4(rnd(9.8,10.9),0,z0-z,0,rnd(0,6.28),0))});
   inst(mergeGeometries([-.45,0,.45].map(x=>new THREE.BoxGeometry(.1,.1,1.1).translate(x,.05,0)).concat([-.45,-.15,.15,.45].map(z=>new THREE.BoxGeometry(1,.025,.14).translate(0,.115,z)))),std({color:0x9b7a4a,roughness:.95}),pl,false)}
+// reflective red warning triangles standing on the shoulder (red prism with a pale inner triangle)
+{const wt=everyTile((z0,o)=>{for(let z=250;z<P_LEN;z+=330)if(!inGap(z))o.push(M4(rnd(9.4,10.4),0,z0-z,0,rnd(-.15,.15)+Math.PI,0))});
+  inst(mergeGeometries([new THREE.CylinderGeometry(.3,.3,.02,3).rotateX(Math.PI/2).rotateZ(Math.PI).translate(0,.3,0),new THREE.BoxGeometry(.4,.02,.02).translate(0,.01,.1),new THREE.BoxGeometry(.4,.02,.02).translate(0,.01,-.1)]),std({color:0xc4101c,emissive:0x5a0008,emissiveIntensity:.6,roughness:.4}),wt,false);
+  inst(new THREE.CylinderGeometry(.17,.17,.026,3).rotateX(Math.PI/2).rotateZ(Math.PI).translate(0,.3,0),std({color:0xe8e0d0,roughness:.5}),wt,false)}
 // green mile-marker posts on the shoulder (post + white reflective plate)
 {const mm=everyTile((z0,o)=>{for(let z=100;z<P_LEN;z+=160)if(!inGap(z))o.push(M4(9.5,0,z0-z))});
   inst(new THREE.BoxGeometry(.12,1.2,.06).translate(0,.6,0),std({color:0x1f6b3a,roughness:.7}),mm,false);
