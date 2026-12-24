@@ -339,6 +339,10 @@ const poles=[],arms=[],heads=[];
 everyTile((z0)=>{for(let z=20;z<P_LEN;z+=60){poles.push(M4(12.7,0,z0-z));arms.push(M4(12.7,10.9,z0-z));heads.push(M4(9.9,10.82,z0-z));
   const z2=z0-z-30;poles.push(M4(-12,.9,z2));arms.push(M4(-12,11.8,z2));arms.push(M4(-12,11.8,z2,0,Math.PI));heads.push(M4(-14.8,11.72,z2));heads.push(M4(-9.2,11.72,z2))}});
 inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads);
+// soft warm light pools on the asphalt under each street lamp
+{const pt=dTex((c,n)=>{const g=c.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'rgba(255,225,150,.9)');g.addColorStop(.5,'rgba(255,215,140,.3)');g.addColorStop(1,'rgba(255,210,130,0)');c.fillStyle=g;c.fillRect(0,0,n,n)}),
+  pm=new THREE.MeshBasicMaterial({map:pt,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,fog:true});
+  inst(new THREE.PlaneGeometry(11,11).rotateX(-Math.PI/2).translate(0,.045,0),pm,everyTile((z0,o)=>{for(let z=20;z<P_LEN;z+=60){o.push(M4(8.2,0,z0-z));o.push(M4(-8.4,0,z0-z-30))}}),false)}
 // storm drain grates at the right road edge (dark slot + metal bars)
 {const dm=std({color:0x0c0c0e,roughness:1}),bm=std({color:0x4a4a4e,metalness:.7,roughness:.45}),dz=o=>everyTile((z0,o)=>{for(let z=29,i=0;z<P_LEN;z+=71,i++)o.push(M4(10.9,0,z0-z+(i%3)*2))});
   inst(new THREE.BoxGeometry(.7,.02,1.1).translate(0,.025,0),dm,dz(),false);
