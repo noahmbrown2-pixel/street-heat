@@ -706,6 +706,7 @@ function buildVehicle(kind,color){const S=SPEC[kind],G=new THREE.Group(),inner=n
     else{let tm=MAT.tail;if(kind!=='fire'&&kind!=='ambulance'){tm=MAT.tail.clone();G.userData.tail=tm}for(const s of[-1,1])inner.add(box(.42,.14,.06,tm,s*(W/2-.3),S.shape==='van'?1.0:.8,rz+.09));inner.add(box(W*.85,.2,.1,MAT.plastic,0,.42,rz+.01));{const pl=new THREE.Mesh(plateGeo,PLATEM[Math.random()*3|0]);pl.position.set(0,.5,rz+.07);inner.add(pl)}}
     for(const s of[-1,1])inner.add(box(.42,.12,.06,MAT.head,s*(W/2-.32),S.shape==='van'?.95:.66,-rz-.08));
     inner.add(box(W*.9,.22,.1,MAT.plastic,0,.4,-rz));
+    if(kind!=='player')inner.add(box(.09,.09,.22,MAT.chrome,-W/2+.3,.2,rz+.03));   // chrome tailpipe under the rear bumper
     if(kind==='cop'||kind==='player'||kind==='swat'){const h=new THREE.Sprite(HALO.w);h.scale.set(W*1.9,1.1,1);h.position.set(0,S.shape==='van'?.95:.66,-rz-.3);h.raycast=noRay;inner.add(h)}   // soft headlight bloom
     if(kind==='cop'){for(const s of[-1,1]){const d=new THREE.Mesh(new THREE.PlaneGeometry(4.5,.56),std({map:LIVERY[s>0?1:0],transparent:true,alphaTest:.3,roughness:.35,polygonOffset:true,polygonOffsetFactor:-2}));d.position.set(s*(W/2+.006),.6,-.05);d.rotation.y=s*Math.PI/2;d.castShadow=false;inner.add(d)}
       const[r0,r1,ry]=B.roof,white=MAT.white;inner.add(box(B.gw-.02,.07,r1-r0+.02,white,0,ry+.03,-(r0+r1)/2));
