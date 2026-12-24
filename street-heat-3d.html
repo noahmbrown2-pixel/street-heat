@@ -990,7 +990,8 @@ function kill(e){if(e.kind==='foot'){e.dead=true;e.fall=0;e.fx=Math.random()<.5?
   explosion(e.x,1.2,e.z,big?1.4:1.05,e);charMesh(e.mesh);e.burn=rnd(9,15);e.vy=rnd(6,10)*(big?.7:1);e.pv=rnd(-2.5,2.5);e.rv=rnd(-4,4);e.w+=rnd(-3,3);
   if(e===P){state='dead';deadT=0;$('touch').style.display='none';document.body.classList.remove('playing');$('xh').style.display='none';return}
   if(isCop(e)){kills++;heat+=.22;popup(e.kind==='swat'?'S.R.T. VAN DESTROYED':'POLICE CRUISER DESTROYED')}else heat+=.06}
-function explosion(x,y,z,big=1,src){const vol=clamp(1-Math.hypot(x-P.x,z-P.z)/700,.05,1);sfx('boom',vol);shake+=1.3*big*vol*vol+.15;
+function explosion(x,y,z,big=1,src){const vol=clamp(1-Math.hypot(x-P.x,z-P.z)/700,.05,1);sfx('boom',vol);shake+=1.3*big*vol*vol+.15;if(isTouch&&navigator.vibrate&&vol>.7&&time-(window._vx||-9)>.5){window._vx=time;try{navigator.vibrate([40,30,70])}catch(_){}}   // phone rumble for nearby blasts
+  
   const L=flashes[flI++%3];L.position.set(x,y+2,z);L.intensity=45*big;L.userData.t=.6;
   for(let i=0;i<18*big;i++){const a=Math.random()*TAU,u=rnd(-.1,1),v=rnd(2,9)*big;emit('fire',x+rnd(-1,1),y+rnd(0,1),z+rnd(-1,1),Math.cos(a)*v*.8,u*v+2,Math.sin(a)*v*.8,rnd(.7,1.4),rnd(1.2,2.4)*big,rnd(3.5,6.5)*big,{drag:2.4,buoy:3.5,hot:rnd(0,.1)})}
   for(let i=0;i<5;i++)emit('fire',x+rnd(-1,1),y+1+i*.6,z+rnd(-1,1),rnd(-1.5,1.5),rnd(3,8),rnd(-1.5,1.5),rnd(1,1.6),3*big,7*big,{drag:1.8,buoy:4});
