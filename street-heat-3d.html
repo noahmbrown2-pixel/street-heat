@@ -32,7 +32,7 @@ body.playing{cursor:none}
 #wpn div{width:30px;height:30px;border-radius:50%;background:rgba(30,30,36,.6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
 #wpn div.sel{background:#f4c430;color:#222}
 #spd{position:absolute;right:26px;bottom:22px;text-align:right;text-shadow:0 2px 4px rgba(0,0,0,.8)}
-#spd b{font-size:54px;font-style:italic;font-weight:800;line-height:1}
+#spd b{display:inline-block;transform-origin:100% 100%;font-size:54px;font-style:italic;font-weight:800;line-height:1}
 #spd span{font-size:15px;font-weight:700;margin-left:4px;opacity:.8}
 #rk{position:absolute;right:28px;bottom:86px;font-size:14px;font-weight:700;text-shadow:0 1px 3px #000}
 #msg{position:absolute;left:0;right:0;top:22%;text-align:center;font-size:30px;font-weight:800;letter-spacing:2px;text-shadow:0 3px 8px rgba(0,0,0,.8);opacity:0;transition:opacity .3s}
@@ -1352,7 +1352,7 @@ function updFoot(dt){const aiming=(mR||tch.tAim)&&!me.rel;me.aimK=lerp(me.aimK,a
   pushOutOfCars(me,.38);pushOutOfBuildings(me,.38);if(Math.abs(me.x+12)<.45)me.x=me.x<-12?-12.45:-11.55;me.x=clamp(me.x,-34.6,70);
   if(time-(me.lastHit||0)>4)me.hp=Math.min(me.max,me.hp+6*dt);
   me.bloom=Math.max(0,me.bloom-dt*.05);{const rc=Math.min(me.rcv,dt*.12);me.pitch-=rc;me.rcv-=rc}
-  me.shootT-=dt;if(me.rel>0){const hf=WPN[me.wpn].rel*.45;me.rel-=dt;if(me.rel<=hf&&me.rel+dt>hf){blip(520,300,.05,.05);setTimeout(()=>blip(1500,900,.02,.04),45)}if(me.rel<=0){me.rel=0;me.mag[me.wpn]=WPN[me.wpn].mag;blip(900,500,.04,.05);setTimeout(()=>blip(260,180,.07,.06),60)}}
+  me.shootT-=dt;if(me.rel>0){const hf=WPN[me.wpn].rel*.45;me.rel-=dt;if(me.rel<=hf&&me.rel+dt>hf){blip(520,300,.05,.05);setTimeout(()=>blip(1500,900,.02,.04),45)}if(me.rel<=0){me.rel=0;me.rdT=time;me.mag[me.wpn]=WPN[me.wpn].mag;blip(900,500,.04,.05);setTimeout(()=>blip(260,180,.07,.06),60)}}
   if(keys.Digit1)setWeapon('pistol');if(keys.Digit2)setWeapon('rifle');if(keys.Digit3)setWeapon('shotgun');
   if(keys.KeyG&&!me.gHeld&&me.nades>0)throwNade();me.gHeld=!!keys.KeyG;if((nadeT+=dt)>20&&me.nades<5){nadeT=0;me.nades++}
   gunCd-=dt;rkCd-=dt;hitT-=dt;{const r=castShot(0,0,0);aimTarget=r.hit&&!r.hit.dead?r.hit:null}
@@ -1509,7 +1509,8 @@ let wpnKey='',lastSt=0;function hud(){const st=stars();let h='';for(let i=0;i<6;
     xh.classList.toggle('lo',onFoot&&me.mag[me.wpn]<=Math.ceil(WPN[me.wpn].mag*.25)&&me.rel<=0);xh.classList.toggle('on',!!aimTarget&&(aimTarget.isPed||isCop(aimTarget)||!!aimTarget.mesh.userData.rotor));b[5].style.opacity=hitT>0?1:0;
     {const r=b[6],on=onFoot&&me.rel>0;r.style.opacity=on?.85:0;if(on)r.style.background=`conic-gradient(#ffd24a ${(1-me.rel/WPN[me.wpn].rel)*360}deg,rgba(255,255,255,.18) 0)`}}
   {const k=onFoot?me.wpn+me.nades:'car';if(k!==wpnKey){wpnKey=k;$('wpn').innerHTML=onFoot?['pistol','rifle','shotgun'].map((w,i)=>`<div class="${w===me.wpn?'sel':''}">${['PST','RFL','SHG'][i]}</div>`).join('')+`<div style="${me.nades<=0?'opacity:.4;color:#ff6a55':me.nades<=1?'color:#ffc861':''}">G×${me.nades}</div>`:'<div class="sel">SMG</div><div>RKT</div>'}}
-  if(onFoot){$('spd').firstChild.textContent=me.rel>0?'…':me.mag[me.wpn];$('spd').style.color=me.rel<=0&&me.mag[me.wpn]<=Math.ceil(WPN[me.wpn].mag*.25)?(Math.sin(time*14)>0?'#ff4a3a':'#ffb0a0'):'';$('spd').lastChild.textContent=me.rel>0?'RELOADING':'/ '+WPN[me.wpn].mag;
+  if(onFoot){$('spd').firstChild.textContent=me.rel>0?'…':me.mag[me.wpn];{const k=clamp(1-(time-(me.rdT||-9))/.3,0,1);$('spd').firstChild.style.transform=k>0?`scale(${1+k*.35})`:''}   // ammo counter pops when a reload finishes
+  $('spd').style.color=me.rel<=0&&me.mag[me.wpn]<=Math.ceil(WPN[me.wpn].mag*.25)?(Math.sin(time*14)>0?'#ff4a3a':'#ffb0a0'):'';$('spd').lastChild.textContent=me.rel>0?'RELOADING':'/ '+WPN[me.wpn].mag;
     $('warn').textContent=!document.pointerLockElement&&!isTouch?'CLICK TO AIM':nearCar()?(isTouch?'TAP CAR TO ':'PRESS F TO ')+'ENTER VEHICLE':me.rel<=0&&me.mag[me.wpn]<=Math.ceil(WPN[me.wpn].mag*.25)?(me.mag[me.wpn]<=0?'EMPTY — ':'LOW AMMO — ')+(isTouch?'TAP RELOAD':'PRESS R TO RELOAD'):''}
   else{{const mph=Math.abs(P.f)*2.237;$('spd').style.color=mph>115?'#ff6a55':mph>85?'#ffc861':''}$('spd').lastChild.textContent='MPH';if(!$('warn').textContent&&Math.abs(P.f)<3)$('warn').textContent=(isTouch?'TAP CAR TO ':'PRESS F TO ')+'GET OUT AND FIGHT'}
   // minimap (player-centred, up = forward along the highway)
