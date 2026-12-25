@@ -1027,7 +1027,7 @@ function explosion(x,y,z,big=1,src){const vol=clamp(1-Math.hypot(x-P.x,z-P.z)/70
   if(onFoot&&!me.dead){const d=Math.hypot(me.x-x,me.z-z);if(d<9*big){const k=1-d/(9*big),a=Math.atan2(me.z-z,me.x-x);hurt(me,170*k*big);me.vx+=Math.cos(a)*9*k;me.vz+=Math.sin(a)*9*k}}}
 function muzzle(x,y,z,s=1){emit('glow',x,y,z,0,0,0,.06,1.2*s,1.8*s,{col:0xffd080,a:1,k:4})}
 function dirHit(x,z){const o=onFoot&&me?me:P;ddA=Math.atan2(x-o.x,z-o.z);ddT=1}
-function enemyShot(e,isHeli){const ox=e.x,oy=isHeli?e.y-1.5:e.isPed?(e.crouch?1.05:1.42):1.4,oz=e.z,d=Math.hypot(P.x-ox,P.z-oz);
+function enemyShot(e,isHeli){if(e.isPed)e.kick=1;const ox=e.x,oy=isHeli?e.y-1.5:e.isPed?(e.crouch?1.05:1.42):1.4,oz=e.z,d=Math.hypot(P.x-ox,P.z-oz);
   if(!isHeli&&d<45&&mzLight.intensity<8){mzLight.position.set(ox,oy,oz);mzLight.intensity=40*(1-d/60)}   // enemy gunfire briefly lights the street
   if(e.isPed&&d<45)casing(ox,oy,oz,Math.cos(e.h),-Math.sin(e.h));   // cops eject shells on every shot, incl. on-foot fights
   let hitP=clamp(.5-d/170-Math.abs(P.f)/260,.06,.5);let tx,ty,tz;
@@ -1278,6 +1278,7 @@ function aiPed(p,dt){if(p.dead){fallHuman(p,dt);p.deadT+=dt;if(p.pool>0&&(p.pool
     if(p.burst>0){if((p.bt-=dt)<=0){p.bt=p.type==='swat'?.11:.3;p.burst--;enemyShot(p)}}
     else if(p.cd<=0&&(!moving||Math.random()<.4)){p.burst=p.type==='swat'?rnd(4,7)|0:rnd(2,4)|0;p.cd=(p.type==='swat'?rnd(1.2,2.2):rnd(1.6,3))*(wnd?1.6:1);if((p.mag=(p.mag??(p.type==='swat'?30:15))-p.burst)<=0){p.mag=p.type==='swat'?30:15;p.cd+=1.8;if(d<45){blip(520,300,.05,.04*(1-d/45));setTimeout(()=>blip(1500,900,.02,.03*(1-d/45)),45)}}}}
   p.pitch=0;poseHuman(p,dt,p.burst>0||d<45,p.f>1,p.crouch);
+  if(p.kick>0){p.kick=Math.max(0,p.kick-dt*8);const u=p.mesh.userData;u.gun.rotation.x-=p.kick*.22;u.torso.rotation.x-=p.kick*.06;u.arms[1].sh.rotation.x+=p.kick*.1}   // cop gun kicks up on every shot
   if(wnd&&d<35&&(p.gn=(p.gn??rnd(.5,2))-dt)<=0){p.gn=rnd(2.5,5);const v=.035*(1-d/35),f0=rnd(150,210);blip(f0,f0*.6,.3,v);setTimeout(()=>blip(f0*1.5,f0*.8,.18,v*.6),90)}   // badly wounded cops groan
   if(p.f>1.5&&d<40){p.stp=(p.stp||0)+p.f*dt;if(p.stp>2){p.stp=0;sfx('step',.5*(1-d/40)*rnd(.7,1));if(p.f>5&&d<35)emit('smoke',p.x-p.vx/p.f*.3,.08,p.z-p.vz/p.f*.3,rnd(-.3,.3)-p.vx*.08,rnd(.3,.6),rnd(-.3,.3)-p.vz*.08,rnd(.35,.6),.12,.55,{col:0xb5aa96,a:.28,drag:2})}}
   if(p.flinch>0){p.flinch-=dt;const u=p.mesh.userData,k=Math.sin(p.flinch/.22*Math.PI)*.35;u.torso.rotation.x-=k;u.torso.rotation.z=k*.4*(p.fdx>0?1:-1)}else{const u=p.mesh.userData;u.torso.rotation.z=wnd?Math.sin(p.anim*.5)*.12*Math.min(1,p.f/2):0;if(wnd){u.torso.rotation.x+=.18;u.body.position.y-=.04*(.5+.5*Math.sin(p.anim))*Math.min(1,p.f/2)}}}
