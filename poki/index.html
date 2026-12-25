@@ -733,6 +733,7 @@ function buildVehicle(kind,color){const S=SPEC[kind],G=new THREE.Group(),inner=n
     if(kind!=='player')inner.add(box(.09,.09,.22,MAT.chrome,-W/2+.3,.2,rz+.03));   // chrome tailpipe under the rear bumper
     if(kind==='cop'||kind==='player'||kind==='swat'){const hm=HALO.w.clone();hm.color.setHex(0xff1020);hm.opacity=0;G.userData.tailHalo=hm;const th=new THREE.Sprite(hm);th.scale.set(W*1.5,.9,1);th.position.set(0,S.shape==='van'?1.0:.78,rz+.25);th.raycast=noRay;inner.add(th)}   // brake-light bloom
     if(kind==='cop'||kind==='player'||kind==='swat'){const h=new THREE.Sprite(HALO.w);h.scale.set(W*1.9,1.1,1);h.position.set(0,S.shape==='van'?.95:.66,-rz-.3);h.raycast=noRay;inner.add(h)}   // soft headlight bloom
+    else if(S.shape!=='truck'){if(!HALO.d)HALO.d=HALO.w.clone(),HALO.d.opacity=.22;const h=new THREE.Sprite(HALO.d);h.scale.set(W*1.7,.9,1);h.position.set(0,.62,-rz-.3);h.raycast=noRay;inner.add(h)}   // faint civilian headlight bloom
     if(kind==='cop'){for(const s of[-1,1]){const d=new THREE.Mesh(new THREE.PlaneGeometry(4.5,.56),std({map:LIVERY[s>0?1:0],transparent:true,alphaTest:.3,roughness:.35,polygonOffset:true,polygonOffsetFactor:-2}));d.position.set(s*(W/2+.006),.6,-.05);d.rotation.y=s*Math.PI/2;d.castShadow=false;inner.add(d)}
       const[r0,r1,ry]=B.roof,white=MAT.white;inner.add(box(B.gw-.02,.07,r1-r0+.02,white,0,ry+.03,-(r0+r1)/2));
       {const n=new THREE.Mesh(new THREE.PlaneGeometry(.55,.55).rotateX(-Math.PI/2),std({map:roofNumTex}));n.position.set(0,ry+.075,-(r0+r1)/2+.35);inner.add(n)}
