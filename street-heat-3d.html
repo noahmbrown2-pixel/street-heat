@@ -1366,7 +1366,8 @@ function footCam(dt){if(me.dead){fallHuman(me,dt)}
     _inv.copy(e.mesh.matrixWorld).invert();const r2=_lr.clone().applyMatrix4(_inv);_box.min.set(-e.hw,0,-e.hl);_box.max.set(e.hw,ht,e.hl);if(r2.intersectBox(_box,_hit)){_hit.applyMatrix4(e.mesh.matrixWorld);cd=Math.min(cd,_hit.distanceTo(_lr.origin)-.25)}}
   {const n0=Math.round(-pz/P_LEN);for(let n=n0-1;n<=n0+1;n++)for(const b of BLD){_box.min.set(b.x0,0,-n*P_LEN-b.z1);_box.max.set(b.x1,b.h,-n*P_LEN-b.z0);if(_lr.intersectBox(_box,_hit))cd=Math.min(cd,_hit.distanceTo(_lr.origin)-.25)}}
   cd=Math.max(.35,cd);me.camD=me.camD===undefined?cd:cd<me.camD?cd:lerp(me.camD,cd,1-Math.exp(-5*dt));const cdd=me.camD;
-  camera.position.set(px-fx*cdd+rnd(-s,s),Math.max(.35,py-fy*cdd)+rnd(-s,s),pz-fz*cdd+rnd(-s,s));
+  me.bp=(me.bp||0)+me.f*dt*1.5;const cb=me.crouch?0:Math.sin(me.bp)*.045*clamp((me.f-3.5)/3,0,1);   // subtle sprint camera bob
+  camera.position.set(px-fx*cdd+rnd(-s,s),Math.max(.35,py-fy*cdd)+rnd(-s,s)+cb,pz-fz*cdd+rnd(-s,s));
   me.mesh.visible=cdd>.7;camera.lookAt(px+fx*30,py-.35+fy*30,pz+fz*30);
   me.fk=Math.max(0,(me.fk||0)-dt*8);const fov=lerp(62,40,a)+clamp((me.f-4.8)*1.6,0,4)*(1-a)-(me.fk||0);   // brief FOV punch per shot
   if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,.12);camera.updateProjectionMatrix()}}
