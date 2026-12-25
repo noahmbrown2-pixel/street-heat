@@ -1497,7 +1497,8 @@ let camRoll=0,camPF=0,camAc=0;function updateCamera(dt){
   const s=shake*.35;camera.position.set(camPos.x+rnd(-s,s),camPos.y+rnd(-s,s),camPos.z+rnd(-s,s));
   camera.lookAt(P.x+dx*9*back,1.25,P.z+dz*9*back);
   camRoll=lerp(camRoll,clamp(P.steer||0,-1,1)*Math.min(sp,60)/60*.028*back,1-Math.exp(-5*dt));camera.rotateZ(camRoll);
-  const fov=60+Math.min(sp,75)*.17;if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,.08);camera.updateProjectionMatrix()}}
+  const fov=60+Math.min(sp,75)*.17;if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,.08);camera.updateProjectionMatrix()}
+  {const vg=$('vig'),vo=(.6+clamp((sp-30)/50,0,1)*.6).toFixed(2);if(vg&&vg._o!==vo){vg._o=vo;vg.style.opacity=vo}}}   // speed vignette: edges darken at high speed
 function syncWorld(){world.position.z=Math.round(P.z/P_LEN)*P_LEN;
   skyGroup.position.set(camera.position.x,0,camera.position.z);updBirds(performance.now()/1000);sky.position.copy(camera.position);
   sun.position.set(P.x+SUN.x*150,SUN.y*150,P.z+SUN.z*150);sun.target.position.set(P.x,0,P.z-15)}
