@@ -1380,6 +1380,7 @@ function footCam(dt){if(me.dead){fallHuman(me,dt)}
   me.bp=(me.bp||0)+me.f*dt*1.5;const cb=me.crouch?0:Math.sin(me.bp)*.045*clamp((me.f-3.5)/3,0,1);   // subtle sprint camera bob
   camera.position.set(px-fx*cdd+rnd(-s,s),Math.max(.35,py-fy*cdd)+rnd(-s,s)+cb,pz-fz*cdd+rnd(-s,s));
   me.mesh.visible=cdd>.7;camera.lookAt(px+fx*30,py-.35+fy*30,pz+fz*30);
+  {const sv=me.vx*Math.cos(me.yaw)-me.vz*Math.sin(me.yaw);me.rl=lerp(me.rl||0,clamp(-sv*.0035,-.03,.03),1-Math.exp(-8*dt));camera.rotateZ(me.rl)}   // slight camera lean when strafing
   me.fk=Math.max(0,(me.fk||0)-dt*8);const fov=lerp(62,40,a)+clamp((me.f-4.8)*1.6,0,4)*(1-a)-(me.fk||0);   // brief FOV punch per shot
   if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,.12);camera.updateProjectionMatrix()}}
 
