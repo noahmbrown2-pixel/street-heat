@@ -452,6 +452,9 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.ConeGeometry(.17,.6,10).translate(0,.3,0),std({color:0xf26a14,roughness:.6}),cp);
   inst(new THREE.CylinderGeometry(.095,.115,.1,10).translate(0,.3,0),std({color:0xf2f2ea,emissive:0xf2f2ea,emissiveIntensity:.3,roughness:.4}),cp,false);
   inst(new THREE.BoxGeometry(.4,.04,.4).translate(0,.02,0),std({color:0x1c1c1e,roughness:.8}),cp,false)}
+// discarded tire stacks on the right shoulder (three stacked black tori, slightly offset)
+{const ts=everyTile((z0,o)=>{for(let z=93;z<P_LEN;z+=173)if(!inGap(z))for(let k=0;k<3;k++)o.push(M4(11.9+(k==1?.06:0),.14+k*.27,z0-z+(k==2?.05:0),Math.PI/2,k*.9,0))});
+  inst(new THREE.TorusGeometry(.3,.13,6,14),std({color:0x151516,roughness:.95}),ts)}
 // orange emergency call boxes behind the right guardrail (post, box, blue beacon)
 {const cb=everyTile((z0,o)=>{for(let z=150;z<P_LEN;z+=205)if(!inGap(z))o.push(M4(13,0,z0-z,0,Math.PI/2))});
   inst(new THREE.BoxGeometry(.1,1.1,.1).translate(0,.55,0),poleMat,cb);
