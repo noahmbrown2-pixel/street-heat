@@ -454,6 +454,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.ConeGeometry(.17,.6,10).translate(0,.3,0),std({color:0xf26a14,roughness:.6}),cp);
   inst(new THREE.CylinderGeometry(.095,.115,.1,10).translate(0,.3,0),std({color:0xf2f2ea,emissive:0xf2f2ea,emissiveIntensity:.3,roughness:.4}),cp,false);
   inst(new THREE.BoxGeometry(.4,.04,.4).translate(0,.02,0),std({color:0x1c1c1e,roughness:.8}),cp,false)}
+// orange emergency call boxes behind the right guardrail (post, box, blue beacon)
+{const cb=everyTile((z0,o)=>{for(let z=150;z<P_LEN;z+=205)if(!inGap(z))o.push(M4(13,0,z0-z,0,Math.PI/2))});
+  inst(new THREE.BoxGeometry(.1,1.1,.1).translate(0,.55,0),poleMat,cb);
+  inst(new THREE.BoxGeometry(.36,.5,.2).translate(0,1.3,0),std({color:0xe8650c,roughness:.5,metalness:.3}),cb,false);
+  inst(new THREE.BoxGeometry(.2,.1,.02).translate(0,1.4,.11),std({color:0x1a1a1c,roughness:.4}),cb,false);
+  inst(new THREE.SphereGeometry(.07,8,6).translate(0,1.6,0),std({color:0x1a5fff,emissive:0x2a6cff,emissiveIntensity:1.6}),cb,false)}
 // green mile-marker posts with reflective white plates behind the right guardrail
 {const mp=everyTile((z0,o)=>{for(let z=90;z<P_LEN;z+=160)if(!inGap(z))o.push(M4(12.3,0,z0-z))});
   inst(new THREE.BoxGeometry(.08,1.5,.08).translate(0,.75,0),std({color:0x0e6b3c,roughness:.6}),mp);
