@@ -463,6 +463,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.BoxGeometry(.36,.5,.2).translate(0,1.3,0),std({color:0xe8650c,roughness:.5,metalness:.3}),cb,false);
   inst(new THREE.BoxGeometry(.2,.1,.02).translate(0,1.4,.11),std({color:0x1a1a1c,roughness:.4}),cb,false);
   inst(new THREE.SphereGeometry(.07,8,6).translate(0,1.6,0),std({color:0x1a5fff,emissive:0x2a6cff,emissiveIntensity:1.6}),cb,false)}
+// orange-white road-work barricades with amber lamps on the left shoulder
+{const bc=everyTile((z0,o)=>{for(let z=125;z<P_LEN;z+=190)if(!inGap(z))o.push(M4(-11.3,0,z0-z,0,.12))});
+  inst(new THREE.BoxGeometry(1.6,.22,.06).translate(0,.85,0),std({color:0xf4f4ee,roughness:.5}),bc);
+  inst(new THREE.BoxGeometry(1.6,.22,.06).translate(0,.5,0),std({color:0xf26a14,roughness:.5}),bc,false);
+  inst(mergeGeometries([-.7,.7].map(x=>new THREE.BoxGeometry(.06,1,.3).translate(x,.5,0))),poleMat,bc,false);
+  inst(new THREE.SphereGeometry(.09,8,6).translate(0,1.05,0),std({color:0xffa010,emissive:0xffa010,emissiveIntensity:1.8}),bc,false)}
 // green mile-marker posts with reflective white plates behind the right guardrail
 {const mp=everyTile((z0,o)=>{for(let z=90;z<P_LEN;z+=160)if(!inGap(z))o.push(M4(12.3,0,z0-z))});
   inst(new THREE.BoxGeometry(.08,1.5,.08).translate(0,.75,0),std({color:0x0e6b3c,roughness:.6}),mp);
