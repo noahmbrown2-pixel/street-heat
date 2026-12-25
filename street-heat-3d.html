@@ -1475,7 +1475,7 @@ function update(dt){time+=state==='play'?dt:0;
 
 // ================= camera + render =================
 let menuA=0;
-let camRoll=0;function updateCamera(dt){
+let camRoll=0,camPF=0,camAc=0;function updateCamera(dt){
   if(state==='menu'){menuA+=dt*.12;const r=9.5;camera.position.set(P.x+Math.sin(menuA)*r,2.4+Math.sin(menuA*.7)*.6,P.z+Math.cos(menuA)*r);camera.lookAt(P.x,1,P.z);camera.fov=55;camera.updateProjectionMatrix();return}
   if(onFoot&&me.dead)fallHuman(me,dt);
   if(state!=='play'){menuA+=dt*.18;const r=13;camera.position.set(P.x+Math.sin(menuA)*r,4.5,P.z+Math.cos(menuA)*r);camera.lookAt(P.x,1,P.z);return}
@@ -1483,7 +1483,7 @@ let camRoll=0;function updateCamera(dt){
   const back=(keys.KeyC||mMid)?-1:1;
   const sp=Math.hypot(P.vx,P.vz),velH=sp>4?Math.atan2(-P.vx,-P.vz):P.h;const tgtH=lerp(P.h,P.h+angDiff(velH,P.h),.5);
   camH+=angDiff(tgtH,camH)*(1-Math.exp(-5*dt));
-  const dx=-Math.sin(camH),dz=-Math.cos(camH),dist=6.6+Math.min(sp,70)*.012;
+  const dx=-Math.sin(camH),dz=-Math.cos(camH),dist=6.6+Math.min(sp,70)*.012+(camAc=lerp(camAc,dt>0?clamp((P.f-camPF)/dt*.02,-.6,.8):0,1-Math.exp(-4*dt)));camPF=P.f;   // camera lags back under hard acceleration, swings in when braking
   camPos.set(P.x-dx*dist*back,2.2,P.z-dz*dist*back);
   const s=shake*.35;camera.position.set(camPos.x+rnd(-s,s),camPos.y+rnd(-s,s),camPos.z+rnd(-s,s));
   camera.lookAt(P.x+dx*9*back,1.25,P.z+dz*9*back);
