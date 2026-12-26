@@ -497,6 +497,11 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   const wt=canvasTex(64,64,(g,w,h)=>{const d=(r)=>{g.beginPath();g.moveTo(32,32-r);g.lineTo(32+r,32);g.lineTo(32,32+r);g.lineTo(32-r,32);g.closePath()};d(31);g.fillStyle='#111';g.fill();d(27);g.fillStyle='#f6c915';g.fill();g.fillStyle='#111';g.fillRect(29,17,6,18);g.fillRect(29,39,6,6)});
   inst(new THREE.BoxGeometry(.08,1.9,.08).translate(0,.95,0),poleMat,wp);
   inst(new THREE.PlaneGeometry(.85,.85).translate(0,2.2,.05),new THREE.MeshStandardMaterial({map:wt,alphaTest:.5,side:THREE.DoubleSide,roughness:.4,emissive:0xffffff,emissiveMap:wt,emissiveIntensity:.25}),wp,false)}
+// orange diamond "ROAD WORK" signs (black zigzag arrow) on the left shoulder
+{const wp=everyTile((z0,o)=>{for(let z=190;z<P_LEN;z+=240)if(!inGap(z))o.push(M4(-12.9,0,z0-z))});
+  const wt=canvasTex(64,64,(g,w,h)=>{const d=(r)=>{g.beginPath();g.moveTo(32,32-r);g.lineTo(32+r,32);g.lineTo(32,32+r);g.lineTo(32-r,32);g.closePath()};d(31);g.fillStyle='#111';g.fill();d(27);g.fillStyle='#f27a14';g.fill();g.strokeStyle='#111';g.lineWidth=4;g.beginPath();g.moveTo(22,40);g.lineTo(32,24);g.lineTo(42,40);g.stroke()});
+  inst(new THREE.BoxGeometry(.08,1.9,.08).translate(0,.95,0),poleMat,wp);
+  inst(new THREE.PlaneGeometry(.85,.85).translate(0,2.2,.05),new THREE.MeshStandardMaterial({map:wt,alphaTest:.5,side:THREE.DoubleSide,roughness:.4,emissive:0xffffff,emissiveMap:wt,emissiveIntensity:.25}),wp,false)}
 // speed limit signs (white plate with black border + numerals) behind the right guardrail
 {const sp=everyTile((z0,o)=>{for(let z=30;z<P_LEN;z+=160)if(!inGap(z))o.push(M4(12.3,0,z0-z))});
   const st=canvasTex(64,96,(g,w,h)=>{g.fillStyle='#f4f4ee';g.fillRect(0,0,w,h);g.strokeStyle='#111';g.lineWidth=4;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#111';g.textAlign='center';g.font='bold 15px sans-serif';g.fillText('SPEED',w/2,22);g.fillText('LIMIT',w/2,38);g.font='bold 40px sans-serif';g.fillText('75',w/2,82)});
