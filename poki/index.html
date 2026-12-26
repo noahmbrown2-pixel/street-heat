@@ -398,6 +398,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.BoxGeometry(.42,.7,.5).translate(0,.62,0),std({color:0xb82a22,roughness:.45,metalness:.3}),np);
   inst(new THREE.BoxGeometry(.3,.28,.02).translate(.05,.78,.26),std({color:0x9fc4d6,roughness:.15,metalness:.5}),np,false);
   inst(new THREE.BoxGeometry(.36,.27,.44).translate(0,.135,0),std({color:0x26282b,roughness:.6}),np,false)}
+// grey utility cabinets on the sidewalk (louvered door, hazard stripe, dark plinth)
+{const cp=everyTile((z0,o)=>{for(let z=33;z<P_LEN;z+=130)if(!inGap(z))o.push(M4(15.1,0,z0-z,0,-Math.PI/2))});
+  inst(new THREE.BoxGeometry(.5,1.1,.9).translate(0,.7,0),std({color:0x8c9094,roughness:.55,metalness:.3}),cp);
+  inst(new THREE.BoxGeometry(.04,.5,.55).translate(.26,.8,0),std({color:0x5a5e63,roughness:.6}),cp,false);
+  inst(new THREE.BoxGeometry(.04,.12,.9).translate(.26,.3,0),std({color:0xe8b81c,roughness:.6}),cp,false);
+  inst(new THREE.BoxGeometry(.56,.14,.96).translate(0,.07,0),std({color:0x26282b,roughness:.7}),cp,false)}
 // bus stop shelters on the right sidewalk (roof, glass back panel, posts)
 {const bs=everyTile((z0,o)=>{for(let z=110;z<P_LEN;z+=150)if(!inGap(z))o.push(M4(15.2,0,z0-z,0,-Math.PI/2))}),fm=std({color:0x26282b,roughness:.5,metalness:.5});
   inst(new THREE.BoxGeometry(2.6,.08,1.1).translate(0,2.3,0),fm,bs);
