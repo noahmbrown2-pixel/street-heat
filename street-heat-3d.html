@@ -473,6 +473,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.BoxGeometry(1.6,.22,.06).translate(0,.5,0),std({color:0xf26a14,roughness:.5}),bc,false);
   inst(mergeGeometries([-.7,.7].map(x=>new THREE.BoxGeometry(.06,1,.3).translate(x,.5,0))),poleMat,bc,false);
   inst(new THREE.SphereGeometry(.09,8,6).translate(0,1.05,0),std({color:0xffa010,emissive:0xffa010,emissiveIntensity:1.8}),bc,false)}
+// white delineator posts with amber reflector strips along the left shoulder
+{const dl=everyTile((z0,o)=>{for(let z=20;z<P_LEN;z+=40)if(!inGap(z))o.push(M4(-9.9,0,z0-z))});
+  inst(new THREE.BoxGeometry(.08,.9,.05).translate(0,.45,0),std({color:0xe8e8e2,roughness:.6}),dl);
+  inst(new THREE.BoxGeometry(.06,.16,.02).translate(0,.78,.03),std({color:0xffb020,emissive:0xffb020,emissiveIntensity:.9,roughness:.3}),dl,false)}
 // green mile-marker posts with reflective white plates behind the right guardrail
 {const mp=everyTile((z0,o)=>{for(let z=90;z<P_LEN;z+=160)if(!inGap(z))o.push(M4(12.3,0,z0-z))});
   inst(new THREE.BoxGeometry(.08,1.5,.08).translate(0,.75,0),std({color:0x0e6b3c,roughness:.6}),mp);
