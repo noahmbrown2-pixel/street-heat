@@ -1073,7 +1073,7 @@ function dirHit(x,z){const o=onFoot&&me?me:P;ddA=Math.atan2(x-o.x,z-o.z);ddT=1}
 function enemyShot(e,isHeli){if(e.isPed)e.kick=1;const ox=e.x,oy=isHeli?e.y-1.5:e.isPed?(e.crouch?1.05:1.42):1.4,oz=e.z,d=Math.hypot(P.x-ox,P.z-oz);
   if(!isHeli&&d<45&&mzLight.intensity<8){mzLight.position.set(ox,oy,oz);mzLight.intensity=40*(1-d/60)}   // enemy gunfire briefly lights the street
   if(e.isPed&&d<45)casing(ox,oy,oz,Math.cos(e.h),-Math.sin(e.h));   // cops eject shells on every shot, incl. on-foot fights
-  let hitP=clamp(.5-d/170-Math.abs(P.f)/260,.06,.5);let tx,ty,tz;
+  let hitP=clamp(.5-d/170-Math.abs(P.f)/260-Math.abs(P.vx)/70,.06,.5);let tx,ty,tz;   // weaving sideways makes you harder to hit
   if(onFoot){hitP=clamp(.3-d/140,.04,.3)*(me.f>2?.7:1)*(me.crouch?.6:1)*(e.isPed?(e.hp<(e.type==='swat'?150:90)*.35?.6:1):.8);   // badly wounded cops shoot worse
     const b=!isHeli&&blocker(ox,oz,P.x,P.z,e.isPed?null:e);if(b&&(me.crouch||Math.random()<.6)){const t=rnd(.55,.9);tx=lerp(ox,P.x,t);tz=lerp(oz,P.z,t);ty=rnd(.5,1.2);spark(tx,ty,tz,6,4,2);emit('smoke',tx,ty,tz,rnd(-.3,.3),.4,rnd(-.3,.3),rnd(.3,.5),.18,.8,{col:0xb5aa96,a:.4,drag:2});   // shots into cover kick up dust
       tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz,.7);sfx('shot',.5*clamp(1-d/220,.05,1));sfx('hit',.2);return}
