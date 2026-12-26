@@ -1523,11 +1523,11 @@ function update(dt){time+=state==='play'?dt:0;
     const slip=onFoot||P.dead||muted||state!=='play'?0:keys.Space&&sp>9?.9:clamp((Math.abs(P.lat||0)-3)/8,0,1)*(sp>5?1:0);scrG.gain.setTargetAtTime(slip*.05,AC.currentTime,.06);scr.playbackRate.setTargetAtTime(.8+Math.min(sp,60)/120,AC.currentTime,.1);
     wndG.gain.setTargetAtTime(onFoot||P.dead||muted||state!=='play'?0:clamp((sp-22)/50,0,1)**2*.07,AC.currentTime,.15);wnd.playbackRate.setTargetAtTime(.7+Math.min(sp,75)/90,AC.currentTime,.2);
     let nd=1e9,dop=1;for(const e of ents)if(isCop(e)&&!e.dead){const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<nd){nd=d;if(d>1)dop=clamp(343/(343+((e.vx-P.vx)*(e.x-P.x)+(e.vz-P.vz)*(e.z-P.z))/d),.88,1.12)}}   // Doppler: siren pitches up as the nearest cop closes in, down as it falls away
-    sir.frequency.setTargetAtTime((760+300*Math.sin(AC.currentTime*2.6))*dop,AC.currentTime,.02);
+    sirPh+=dt*(2.6+clamp(1-nd/30,0,1)*4.4);sir.frequency.setTargetAtTime((760+300*Math.sin(sirPh))*dop,AC.currentTime,.02);   // siren switches from wail to fast yelp when a cop is right on you
     sirG.gain.setTargetAtTime(muted||state==='menu'?0:clamp(1-nd/140,0,1)*.03,AC.currentTime,.2)}}
 
 // ================= camera + render =================
-let menuA=0;
+let sirPh=0,menuA=0;
 let camRoll=0,camPF=0,camAc=0;function updateCamera(dt){
   if(state==='menu'){menuA+=dt*.12;const r=9.5;camera.position.set(P.x+Math.sin(menuA)*r,2.4+Math.sin(menuA*.7)*.6,P.z+Math.cos(menuA)*r);camera.lookAt(P.x,1,P.z);camera.fov=55;camera.updateProjectionMatrix();return}
   if(onFoot&&me.dead)fallHuman(me,dt);
