@@ -1248,8 +1248,8 @@ function fallHuman(o,dt){o.fall=Math.min(1,(o.fall||0)+dt*2.2);const u=o.mesh.us
   u.arms.forEach((A,i)=>{A.sh.rotation.x=lerp(A.sh.rotation.x,o.fx>0?-.25:.4,k);A.sh.rotation.y=lerp(A.sh.rotation.y,0,k);A.sh.rotation.z=lerp(A.sh.rotation.z,(i?-1:1)*-.35,k);A.el.rotation.x=lerp(A.el.rotation.x,.25,k)});
   u.legs.forEach((L,i)=>{L.hip.rotation.x=lerp(L.hip.rotation.x,i?.12:-.05,k);L.hip.rotation.z=lerp(L.hip.rotation.z,(i?1:-1)*.12,k);L.knee.rotation.x=lerp(L.knee.rotation.x,i?.35:.1,k)});
   u.torso.rotation.x=lerp(u.torso.rotation.x,0,k);
-  if(o.vy!==undefined&&(o.y>0||o.vy>0)){o.vy-=22*dt;o.y=Math.max(0,o.y+o.vy*dt);o.x+=o.vx*dt;o.z+=o.vz*dt;if(o.y===0){o.vx*=.5;o.vz*=.5;o.vy=0}}
-  o.mesh.position.set(o.x,(o.y||0)+o.fall*.14,o.z);o.mesh.rotation.set(o.fx*Math.min(1,o.fall*1.3),o.h,0,'YXZ');u.body.position.y=lerp(u.body.position.y,0,.2)}
+  if(o.vy!==undefined&&(o.y>0||o.vy>0)){o.vy-=22*dt;o.y=Math.max(0,o.y+o.vy*dt);o.x+=o.vx*dt;o.z+=o.vz*dt;if(o.y===0){o.vx*=.5;o.vz*=.5;o.vy=0;if(P&&o.isPed){const g=clamp(1-Math.hypot(o.x-P.x,o.z-P.z)/45,0,1);if(g>.03){sfx('thump',.7*g);sfx('flesh',.4*g);for(let i=0;i<3;i++)emit('smoke',o.x+rnd(-.3,.3),.08,o.z+rnd(-.3,.3),rnd(-.8,.8),rnd(.2,.5),rnd(-.8,.8),rnd(.4,.7),.15,.7,{col:0xb5aa96,a:.35,drag:2})}}}}
+  /* dead cops land with a thud and dust puff */o.mesh.position.set(o.x,(o.y||0)+o.fall*.14,o.z);o.mesh.rotation.set(o.fx*Math.min(1,o.fall*1.3),o.h,0,'YXZ');u.body.position.y=lerp(u.body.position.y,0,.2)}
 // --- collisions vs cars + LOS blocking ---
 function pushOutOfCars(o,r){for(const e of ents){if(e.removed||Math.abs(e.z-o.z)>e.hl+2||Math.abs(e.x-o.x)>e.hl+2)continue;const c=circles(e);
   for(let i=0;i<c.length;i+=2){const dx=o.x-c[i],dz=o.z-c[i+1],d=Math.hypot(dx,dz),m=e.hw+r;if(d<m&&d>1e-4){o.x+=dx/d*(m-d);o.z+=dz/d*(m-d)}}}}
