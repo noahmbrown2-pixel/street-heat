@@ -915,7 +915,7 @@ addEventListener('touchend',tEnd);addEventListener('touchcancel',tEnd);
 
 // ================= game state =================
 let mLPress=false,nadeT=0,exitReq=false;const nades=[];
-let lastKT=-9,ksN=0,hbPh=0,slowT=0,state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,ddT=0,ddA=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,msgT=0,flashOn=0;
+let lowHp=0,lastKT=-9,ksN=0,hbPh=0,slowT=0,state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,ddT=0,ddA=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,msgT=0,flashOn=0;
 let best=JSON.parse(localStorage.sh3d_best||'{"t":0,"mi":0}');
 const TRAFFIC=['sedan','sedan','sedan','suv','suv','van','truck','truck'];
 const CIV=[0xf2f2f2,0xbfc3c7,0x8a8f95,0x222428,0x5a6068,0x9a1b1b,0x1d3d7a,0xc9b48a,0x2f5d3a,0xe8e2d0];
@@ -1515,7 +1515,7 @@ let wpnKey='',lastSt=0;function hud(){const st=stars();let h='';for(let i=0;i<6;
   $('spd').firstChild.textContent=Math.round(Math.abs(P.f)*2.237);{const f=clamp((Math.abs(P.f)*2.237-100)/60,0,1),b=$('spd');b.style.color=f>0?`rgb(255,${Math.round(255-f*150)},${Math.round(255-f*190)})`:'';b.style.textShadow=f>.5?`0 0 ${Math.round(f*14)}px rgba(255,70,40,${(f*.7).toFixed(2)}),0 2px 4px rgba(0,0,0,.8)`:''}$('rk').textContent='ROCKETS × '+rkts;$('rk').style.color=rkts<=0?'#ff6a55':rkts<=1?'#ffc861':'';$('rk').style.opacity=rkts<=0?.6:1;
   $('warn').textContent=caughtT>2?'COPS ARE BOXING YOU IN — DRIVE OR GET OUT (F)!':'';
   if(k<.3&&state==='play'&&k>0){const r=1.1+(1-k/.3)*.9,ph=time*r%1;if(ph<hbPh){sfx('beat',.9);setTimeout(()=>sfx('beat',.55),170)}if(onFoot&&hbPh<.5&&ph>=.5)sfx('breath',.8);hbPh=ph}
-  {const lo=k<.3&&state==='play'?(1-k/.3)*(.22+.18*Math.sin(time*(5+(1-k/.3)*4))):0;$('dmg').style.opacity=Math.min(.9,Math.max(dmgFlash,lo))}
+  {const lo=k<.3&&state==='play'?(1-k/.3)*(.22+.18*Math.sin(time*(5+(1-k/.3)*4))):0;$('dmg').style.opacity=Math.min(.9,Math.max(dmgFlash,lo));lowHp=k<.3&&state==='play'?(1-k/.3):0}   // lowHp: world slowly desaturates as HP runs out
   if(ddT>0){ddT=Math.max(0,ddT-.016*.8);camera.getWorldDirection(_v);const d=$('dd');d.style.opacity=Math.min(1,ddT*1.6);d.style.transform=`rotate(${-angDiff(ddA,Math.atan2(_v.x,_v.z))*57.3}deg)`}else $('dd').style.opacity=0;
   $('touch').classList.toggle('foot',onFoot);
   const xh=$('xh');if(state==='play'&&(!isTouch||onFoot)){xh.style.display='block';xh.style.left=(onFoot?innerWidth/2:mx)+'px';xh.style.top=(onFoot?innerHeight/2:my)+'px';
@@ -1557,7 +1557,7 @@ state='menu';reset(3);
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const rdt=(now-last)/1000;let dt=Math.min(.05,rdt);last=now;if(rdt<1)adaptQuality(rdt);if(slowT>0){slowT-=rdt;dt*=.35}
   if(!paused){const n=dt>1/28?2:1;for(let i=0;i<n;i++)update(dt/n)}
-  if(!window.__freeCam)updateCamera(dt);syncWorld();if(state!=='menu')hud();grade.uniforms.dmg.value=Math.min(.8,dmgFlash);grade.uniforms.tm.value=(time*60%97)|0;grade.uniforms.spd.value=state==='play'&&!onFoot&&P?clamp((Math.abs(P.f)-35)/40,0,1)*(lookBackT>0?0:1):0;composer.render()}
+  if(!window.__freeCam)updateCamera(dt);syncWorld();if(state!=='menu')hud();grade.uniforms.dmg.value=Math.min(.8,dmgFlash+lowHp*.22);grade.uniforms.tm.value=(time*60%97)|0;grade.uniforms.spd.value=state==='play'&&!onFoot&&P?clamp((Math.abs(P.f)-35)/40,0,1)*(lookBackT>0?0:1):0;composer.render()}
 requestAnimationFrame(loop);
 window.__game={setWeapon,throwNade,get nadesList(){return nades},get PR(){return PR},grade,composer,footShoot,mkPed,mkEnt,hurtPed,get aimTarget(){return aimTarget},get me(){return me},get peds(){return peds},get onFoot(){return onFoot},exitCar,camera,scene,THREE,renderer,get P(){return P},get ents(){return ents},start,explosion,spark,get state(){return state},set heat(v){heat=v},updateCamera};
 </script>
