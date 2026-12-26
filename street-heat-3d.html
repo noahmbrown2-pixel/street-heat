@@ -10,6 +10,7 @@ canvas{display:block}
 body.playing{cursor:none}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 58%,rgba(0,0,0,.42) 100%)}
 #dd{position:fixed;inset:0;pointer-events:none;opacity:0}#dd i{position:absolute;top:7vh;left:50%;width:44vmin;height:10vmin;margin-left:-22vmin;background:radial-gradient(ellipse at 50% 0%,rgba(230,20,20,.85),rgba(230,20,20,0) 70%)}
+#dh{position:fixed;left:50%;top:50%;width:84vmin;height:84vmin;margin:-42vmin 0 0 -42vmin;pointer-events:none;opacity:0}#dh i{position:absolute;left:25%;top:0;width:50%;height:16%;background:radial-gradient(ellipse at 50% 0,rgba(255,30,20,.85),rgba(255,30,20,0) 70%)}
 #dmg{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(160,0,0,0) 45%,rgba(190,0,0,.65) 100%)}
 #hud{position:fixed;inset:0;pointer-events:none;color:#fff;display:none}
 #hpbox{position:absolute;left:22px;top:18px;display:flex;align-items:center;gap:9px}
@@ -71,7 +72,7 @@ body.touch #spd{right:auto;left:50%;bottom:auto;top:10px;transform:translateX(-5
 </style>
 </head>
 <body>
-<div id="dmg"></div><div id="dd"><i></i></div>
+<div id="dmg"></div><div id="dh"><i></i></div><div id="dd"><i></i></div>
 <div id="hud">
   <div id="arbox"><div><b></b></div><div><b></b></div><div><b></b></div><div><b></b></div></div><div id="hpbox"><div id="heart">&#10084;</div><div id="hpbar"><div><b></b></div><div><b></b></div><div><b></b></div><div><b></b></div></div></div>
   <div id="stars"></div>
@@ -952,7 +953,7 @@ addEventListener('touchend',tEnd);addEventListener('touchcancel',tEnd);
 
 // ================= game state =================
 let mLPress=false,nadeT=0,exitReq=false;const nades=[];
-let revBp=0,lowHp=0,lastKT=-9,ksN=0,hbPh=0,slowT=0,state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,ddT=0,ddA=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,msgT=0,flashOn=0;
+let dhA=0,dhT=0,revBp=0,lowHp=0,lastKT=-9,ksN=0,hbPh=0,slowT=0,state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,ddT=0,ddA=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,msgT=0,flashOn=0;
 let best=JSON.parse(localStorage.sh3d_best||'{"t":0,"mi":0}');
 const TRAFFIC=['sedan','sedan','sedan','suv','suv','van','truck','truck'];
 const CIV=[0xf2f2f2,0xbfc3c7,0x8a8f95,0x222428,0x5a6068,0x9a1b1b,0x1d3d7a,0xc9b48a,0x2f5d3a,0xe8e2d0];
@@ -1051,6 +1052,7 @@ function collidePair(a,b){if(Math.abs(a.z-b.z)>a.hl+b.hl+1||Math.abs(a.x-b.x)>a.
 // ================= combat =================
 function hurt(e,d,src){if(e.dead||d<=0)return;if(e===P&&state!=='play')return;if(e.kind==='foot'&&e.armor>0){const a=Math.min(e.armor,d*.7);e.armor-=a;d-=a}e.hp-=d;e.lastHit=time;if(e.kind==='foot'&&d>2&&e.hp>0&&time-(e.gnT||-9)>.5){e.gnT=time;const f0=rnd(170,230);blip(f0,f0*.55,.16,.07);setTimeout(()=>blip(f0*1.6,f0*.9,.08,.03),30)}   // player grunts when hit on foot
   {const n=e.mesh&&e.mesh.userData.inner;if(n&&!e.dead&&e.kind!=='foot'){const k=Math.min(.04,d*.004);n.rotation.x-=k;n.rotation.z+=rnd(-k,k)}}if(d>=10&&e.kind!=='foot'&&P&&!e.isPed&&e.hp>0&&time-(e.glT||-9)>.6){e.glT=time;const dv=Math.max(0,1-Math.hypot(e.x-P.x,e.z-P.z)/50);for(let i=0;i<3;i++)setTimeout(()=>sfx('tink',(.55-i*.12)*dv),60+i*95+Math.random()*50)}   // glass shards tinkle after a hard hit
+  if((e===P||e===me)&&src&&src!==e&&src.x!=null&&d>1.5&&e.x!=null){const w=new THREE.Vector3();camera.getWorldDirection(w);const dx=src.x-e.x,dz=src.z-e.z;if(dx||dz){dhA=Math.atan2(dx*-w.z+dz*w.x,dx*w.x+dz*w.z);dhT=1}}   // red edge arc points toward whoever hit you
   if(e===P){dmgFlash=Math.min(1,dmgFlash+d/35);shake+=d*.012;if(navigator.vibrate&&d>2&&time-(window._vb||-9)>.15){window._vb=time;try{navigator.vibrate(Math.min(90,20+d*3))}catch(_){}}}
   if(e.hp<=0)kill(e,src)}
 function charMesh(m){m.traverse(o=>{if(o.isMesh&&o.material!==MAT.tire&&o.material!==MAT.glass)o.material=MAT.char})}
@@ -1517,7 +1519,7 @@ function update(dt){time+=state==='play'?dt:0;
   // ---------- states ----------
   if(state==='dead'||state==='caught'){deadT+=dt;if(deadT>2.2&&$('over').style.display!=='flex')showOver()}
   if(msgT>0&&(msgT-=dt)<=0)$('msg').style.opacity=0;
-  shake*=Math.exp(-5*dt);dmgFlash*=Math.exp(-3*dt);
+  shake*=Math.exp(-5*dt);dmgFlash*=Math.exp(-3*dt);dhT=Math.max(0,dhT-dt*1.4);{const h=$('dh');if(h){h.style.opacity=dhT.toFixed(2);if(dhT>0)h.style.transform=`rotate(${dhA}rad)`}}
   // audio
   if(AC){const sp=Math.abs(P.f),g=Math.floor(sp/15),fr=sp%15/15;eng.frequency.setTargetAtTime(55+fr*95+g*10,AC.currentTime,.05);
     engG.gain.setTargetAtTime(muted||P.dead||onFoot||state==='menu'?0:.035+(keys.KeyW?.025:0),AC.currentTime,.1);
