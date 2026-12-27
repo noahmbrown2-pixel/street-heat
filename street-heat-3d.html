@@ -1119,6 +1119,7 @@ function explosion(x,y,z,big=1,src){const vol=clamp(1-Math.hypot(x-P.x,z-P.z)/70
   for(let i=0;i<16*big;i++){const a=Math.random()*TAU,v=rnd(1,4);emit('smoke',x,y+rnd(1,4),z,Math.cos(a)*v,rnd(3,8),Math.sin(a)*v,rnd(3,5),rnd(2.5,4),rnd(8,13)*big,{col:i%3?0x2a2724:0x45403a,a:.8,drag:1.2,buoy:2.5})}
   emit('glow',x,y+1,z,0,2,0,.55,10*big,22*big,{col:0xff8a30,a:.9,k:3});emit('glow',x,y+1,z,0,1,0,.25,6*big,12*big,{col:0xfff0c0,a:1,k:5});
   if(y<3){_v.set(x,0,z);_n.set(0,1,0);decal(scene,_v,_n,rnd(6,8)*big,scorchMat)}
+  if(y<3)for(let i=0;i<14;i++){const a=i/14*TAU+rnd(-.2,.2),v=rnd(14,20)*big;emit('smoke',x,.4,z,Math.cos(a)*v,.2,Math.sin(a)*v,rnd(.5,.8),rnd(.8,1.4),rnd(3,4.5)*big,{col:0x8a8174,a:.35,drag:3.2})}   // ground shockwave: ring of dust blasts outward
   spark(x,y,z,70*big,16,10);throwDebris(x,y+.5,z,10*big|0,10*big);
   for(const o of ents){if(o.dead||o===src)continue;const d=Math.hypot(o.x-x,o.z-z);if(d<11*big){const k=1-d/(11*big);hurt(o,(o===P?110:320)*k*big);const a=Math.atan2(o.z-z,o.x-x);o.vx+=Math.cos(a)*14*k;o.vz+=Math.sin(a)*14*k;o.w+=rnd(-2,2)*k;if(!o.dead&&o!==P)o.ctrl=2}}
   for(const h of helis)if(!h.dead&&Math.hypot(h.x-x,h.y-y,h.z-z)<9*big)hurtHeli(h,250);
