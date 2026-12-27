@@ -446,6 +446,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.CylinderGeometry(.27,.24,.85,10).translate(0,.43,0),std({color:0x2e5a3c,roughness:.7,metalness:.3}),tb);
   inst(new THREE.CylinderGeometry(.29,.29,.05,10).translate(0,.7,0),std({color:0xb8bcc0,roughness:.4,metalness:.6}),tb,false);
   inst(new THREE.SphereGeometry(.28,10,5,0,6.283,0,1.57).scale(1,.5,1).translate(0,.87,0),std({color:0x1c1f22,roughness:.6,metalness:.3}),tb,false)}
+// A-frame sandwich-board signs on the right sidewalk (two tilted chalk-green boards with a pale lettering band)
+{const sb=everyTile((z0,o)=>{for(let z=61;z<P_LEN;z+=190)if(!inGap(z))o.push(M4(15.4,0,z0-z,0,-Math.PI/2))});
+  inst(mergeGeometries([new THREE.BoxGeometry(.5,.9,.03).rotateX(.18).translate(0,.45,.14),new THREE.BoxGeometry(.5,.9,.03).rotateX(-.18).translate(0,.45,-.14)]),std({color:0x24382c,roughness:.8}),sb);
+  inst(new THREE.BoxGeometry(.38,.12,.2).translate(0,.62,0),std({color:0xe8e2cc,roughness:.8,emissive:0xe8e2cc,emissiveIntensity:.12}),sb,false)}
 // bus stop shelters on the right sidewalk (roof, glass back panel, posts)
 {const bs=everyTile((z0,o)=>{for(let z=110;z<P_LEN;z+=150)if(!inGap(z))o.push(M4(15.2,0,z0-z,0,-Math.PI/2))}),fm=std({color:0x26282b,roughness:.5,metalness:.5});
   inst(new THREE.BoxGeometry(2.6,.08,1.1).translate(0,2.3,0),fm,bs);
