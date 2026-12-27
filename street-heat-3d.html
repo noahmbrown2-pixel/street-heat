@@ -1565,7 +1565,7 @@ let camRoll=0,camPF=0,camAc=0;function updateCamera(dt){
   const sp=Math.hypot(P.vx,P.vz),velH=sp>4?Math.atan2(-P.vx,-P.vz):P.h;const tgtH=lerp(P.h,P.h+angDiff(velH,P.h),.5);
   camH+=angDiff(tgtH,camH)*(1-Math.exp(-5*dt));
   const dx=-Math.sin(camH),dz=-Math.cos(camH),dist=6.6+Math.min(sp,70)*.012+(camAc=lerp(camAc,dt>0?clamp((P.f-camPF)/dt*.02,-.6,.8):0,1-Math.exp(-4*dt)));camPF=P.f;   // camera lags back under hard acceleration, swings in when braking
-  camPos.set(P.x-dx*dist*back,2.2,P.z-dz*dist*back);
+  camPos.set(P.x-dx*dist*back,2.2-clamp((sp-30)/45,0,1)*.28,P.z-dz*dist*back);   // camera hunkers lower at high speed for a stronger sense of speed
   const s=shake*.35;camera.position.set(camPos.x+rnd(-s,s),camPos.y+rnd(-s,s),camPos.z+rnd(-s,s));
   camera.lookAt(P.x+dx*9*back,1.25,P.z+dz*9*back);
   camRoll=lerp(camRoll,clamp(P.steer||0,-1,1)*Math.min(sp,60)/60*.028*back,1-Math.exp(-5*dt));camera.rotateZ(camRoll);
