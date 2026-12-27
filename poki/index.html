@@ -566,6 +566,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(mergeGeometries([new THREE.BoxGeometry(.5,1.5,.08).translate(0,.85,-.2),new THREE.BoxGeometry(.5,.12,.4).translate(0,1.64,-.02),new THREE.BoxGeometry(.04,1.5,.4).translate(-.23,.85,-.02),new THREE.BoxGeometry(.04,1.5,.4).translate(.23,.85,-.02)]),km,pz);
   inst(new THREE.BoxGeometry(.36,.2,.02).translate(0,1.5,.19),bm,pz,false);
   inst(new THREE.BoxGeometry(.2,.14,.02).translate(0,1.05,-.15),wm,pz,false)}
+// pedestrian crossing signals on the right sidewalk (grey pole, black signal box, glowing orange hand panel + push button)
+{const km=std({color:0x1c1f24,roughness:.5,metalness:.4}),hm=new THREE.MeshBasicMaterial({color:0xff9a2a}),cs=everyTile((z0,o)=>{for(let z=19;z<P_LEN;z+=67)if(!inGap(z))o.push(M4(14.4,0,z0-z))});
+  inst(new THREE.CylinderGeometry(.045,.045,2.9,6).translate(0,1.45,0),poleMat,cs);
+  inst(mergeGeometries([new THREE.BoxGeometry(.34,.4,.22).translate(0,2.7,-.05),new THREE.BoxGeometry(.08,.12,.06).translate(0,1.1,-.07)]).rotateY(Math.PI/2),km,cs);
+  inst(new THREE.BoxGeometry(.2,.2,.02).translate(0,2.72,-.17).rotateY(Math.PI/2),hm,cs,false);
+  inst(new THREE.BoxGeometry(.04,.04,.02).translate(0,1.1,-.11).rotateY(Math.PI/2),hm,cs,false)}
 // power line poles + wires on the far left
 {const wood=std({color:0x5a4634,roughness:.95});const pg=new THREE.CylinderGeometry(.14,.2,12,7).translate(0,6,0),cg=new THREE.BoxGeometry(3.4,.16,.16);
   const pl=[],cl=[];everyTile((z0)=>{for(let z=0;z<P_LEN;z+=80){pl.push(M4(-45,0,z0-z));cl.push(M4(-45,11.3,z0-z));cl.push(M4(-45,10.2,z0-z,0,0,0,.7,1,1))}});
