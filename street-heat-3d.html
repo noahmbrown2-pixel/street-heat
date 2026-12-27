@@ -519,6 +519,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.BoxGeometry(.07,1.3,.07).translate(0,.65,0),poleMat,cp);
   inst(new THREE.BoxGeometry(.34,.44,.2).translate(0,1.5,0),std({color:0xe8590c,roughness:.5}),cp);
   inst(new THREE.BoxGeometry(.26,.2,.02).translate(0,1.86,.02),std({color:0x1c4fd8,roughness:.4,emissive:0x1c4fd8,emissiveIntensity:.3}),cp,false)}
+// grey utility cabinets on concrete pads behind the right guardrail (louvred door panel + padlock plate)
+{const up=everyTile((z0,o)=>{for(let z=145;z<P_LEN;z+=270)if(!inGap(z))o.push(M4(13.8,0,z0-z))});
+  inst(new THREE.BoxGeometry(1.3,.08,.8).translate(0,.04,0),std({color:0x8a8a86,roughness:.9}),up,false);
+  inst(new THREE.BoxGeometry(1.0,1.15,.55).translate(0,.65,0),std({color:0x6f7a74,metalness:.3,roughness:.55}),up);
+  inst(new THREE.BoxGeometry(.7,.7,.02).translate(0,.7,-.285),std({color:0x4d5753,metalness:.3,roughness:.6}),up,false);
+  inst(new THREE.BoxGeometry(.06,.08,.03).translate(.3,.7,-.3),std({color:0xd8b020,metalness:.6,roughness:.4}),up,false)}
 // yellow diamond warning signs (black exclamation mark) behind the right guardrail
 {const wp=everyTile((z0,o)=>{for(let z=110;z<P_LEN;z+=240)if(!inGap(z))o.push(M4(12.5,0,z0-z))});
   const wt=canvasTex(64,64,(g,w,h)=>{const d=(r)=>{g.beginPath();g.moveTo(32,32-r);g.lineTo(32+r,32);g.lineTo(32,32+r);g.lineTo(32-r,32);g.closePath()};d(31);g.fillStyle='#111';g.fill();d(27);g.fillStyle='#f6c915';g.fill();g.fillStyle='#111';g.fillRect(29,17,6,18);g.fillRect(29,39,6,6)});
