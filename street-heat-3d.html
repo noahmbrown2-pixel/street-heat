@@ -373,6 +373,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   const bp=everyTile((z0,o)=>{for(let z=17;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(13.6,0,z0-z))});
   inst(new THREE.CylinderGeometry(.27,.23,.8,10).translate(0,.4,0),bm,bp);
   inst(new THREE.CylinderGeometry(.29,.29,.07,10).translate(0,.84,0),lm,bp,false)}
+// dark green dumpsters on the sidewalk (box body, slightly wider tilted-flat lid, rim stripe)
+{const dp=everyTile((z0,o)=>{for(let z=97;z<P_LEN;z+=170)if(!inGap(z))o.push(M4(14.7,0,z0-z))});
+  inst(new THREE.BoxGeometry(1.1,.95,2.1).translate(0,.55,0),std({color:0x1f4a33,roughness:.65,metalness:.25}),dp);
+  inst(new THREE.BoxGeometry(1.18,.08,2.18).translate(0,1.06,0),std({color:0x14181a,roughness:.6}),dp,false)}
 // sidewalk benches (wood seat + backrest on a dark frame), facing the road
 {const wd=std({color:0x8a5a34,roughness:.85}),fr=std({color:0x26282b,roughness:.5,metalness:.5});
   const bp=everyTile((z0,o)=>{for(let z=32;z<P_LEN;z+=60)if(!inGap(z))o.push(M4(14.7,0,z0-z))});
