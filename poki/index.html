@@ -247,6 +247,8 @@ const skyGroup=new THREE.Group();scene.add(skyGroup);
   for(let i=0;i<46;i++){const a=srnd(0,TAU),d=srnd(900,2300),cs=srnd(320,820);
     const c=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,fog:false,toneMapped:false,depthWrite:false,opacity:srnd(.75,1)}));
     c.position.set(Math.cos(a)*d,srnd(140,520)*(d/1500),Math.sin(a)*d);c.scale.set(cs,cs*srnd(.45,.6),1);skyGroup.add(c)}
+  // faint daytime moon: pale disc with a soft halo, opposite the sun
+  {const md=new THREE.Vector3(.55,.38,-.74).normalize().multiplyScalar(2500);for(const[sz,op,c]of[[260,.18,0xdfe8ff],[62,.55,0xf2f5ff]]){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:c,fog:false,toneMapped:false,depthWrite:false,opacity:op}));m.position.copy(md);m.scale.set(sz,sz,1);skyGroup.add(m)}}
   // high jet contrail: thin additive streak with a brighter head, rotated to run diagonally across the sky
   for(const[l,w,o,x]of[[1500,16,.5,0],[520,10,.8,480]]){const t=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffffff,fog:false,toneMapped:false,depthWrite:false,opacity:o,rotation:.3,blending:THREE.AdditiveBlending}));t.position.set(-700+x*.95,780+x*.12,-2200);t.scale.set(l,w,1);skyGroup.add(t)}}
 
