@@ -1518,7 +1518,8 @@ function update(dt){time+=state==='play'?dt:0;
     e.vy-=22*dt;e.y+=e.vy*dt;e.pitch+=e.pv*dt;e.roll+=e.rv*dt;e.h+=e.w*dt;e.w*=Math.exp(-1.5*dt);
     const fr=Math.exp(-(e.y<.05?1.6:.2)*dt);e.vx*=fr;e.vz*=fr;e.x+=e.vx*dt;e.z+=e.vz*dt;walls(e,dt);
     if(e.y<0){e.y=0;e.vy=Math.abs(e.vy)>2?-e.vy*.3:0;e.pv*=.4;e.rv*=.4;if(Math.abs(e.vy)<.5){e.pitch=lerp(e.pitch,0,.2);const tr=Math.round(e.roll/Math.PI)*Math.PI;e.roll=lerp(e.roll,tr,.2)}}
-    if(e.burn>0){e.burn-=dt;if((e.smT-=dt)<=0){e.smT=.05;emit('fire',e.x+rnd(-.8,.8),e.y+1+rnd(0,.5),e.z+rnd(-1.4,1.4),0,rnd(1,3),0,rnd(.4,.8),rnd(1,1.8),rnd(2.5,4),{buoy:2,a:Math.min(1,e.burn/3)});
+    if(e.burn>0){e.burn-=dt;if((e.smT-=dt)<=0){e.smT=.05;if(P&&Math.random()<.07){const cv=1-Math.hypot(e.x-P.x,e.z-P.z)/45;if(cv>0)sfx('tink',cv*.5*Math.min(1,e.burn/3))}   // fire crackle near burning wrecks
+      emit('fire',e.x+rnd(-.8,.8),e.y+1+rnd(0,.5),e.z+rnd(-1.4,1.4),0,rnd(1,3),0,rnd(.4,.8),rnd(1,1.8),rnd(2.5,4),{buoy:2,a:Math.min(1,e.burn/3)});
       if(Math.random()<.5)emit('smoke',e.x,e.y+2,e.z,rnd(-.5,.5),rnd(2,4),rnd(-.5,.5),rnd(3,5),2,9,{col:0x1f1d1b,a:.7*Math.min(1,e.burn/3),buoy:1.5})}}}
   const live=ents.filter(e=>!e.removed);
   for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++)collidePair(live[i],live[j]);
