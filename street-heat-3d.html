@@ -910,12 +910,13 @@ function addSkid(x,z,h,len=1){skids.setMatrixAt(skI++%SKN,M4(x,.025,z,0,h,0,1,1,
 const flashes=[];for(let i=0;i<3;i++){const l=new THREE.PointLight(0xff9a40,0,90,1.4);scene.add(l);flashes.push(l)}let flI=0;
 
 // ================= audio =================
-let AC=null,muted=false,noiseBuf,eng,engF,engG,sir,sirG,echo,scr,scrG,wnd,wndG;
+let AC=null,muted=false,noiseBuf,eng,eng2,engF,engG,sir,sirG,echo,scr,scrG,wnd,wndG;
 function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
   const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   echo=AC.createDelay(1);echo.delayTime.value=.17;{const fb=AC.createGain(),lp=AC.createBiquadFilter();fb.gain.value=.32;lp.type='lowpass';lp.frequency.value=1800;echo.connect(lp);lp.connect(fb);fb.connect(echo);lp.connect(AC.destination)}
   eng=AC.createOscillator();eng.type='sawtooth';engF=AC.createBiquadFilter();engF.type='lowpass';engF.frequency.value=700;engG=AC.createGain();engG.gain.value=0;
-  eng.connect(engF);engF.connect(engG);engG.connect(AC.destination);eng.start();
+  eng.connect(engF);engF.connect(engG);engG.connect(AC.destination);eng.start();eng2=AC.createOscillator();eng2.type='triangle';eng2.connect(engF);eng2.start();   // sub-octave rumble under the engine note
+  
   sir=AC.createOscillator();sir.type='triangle';sirG=AC.createGain();sirG.gain.value=0;sir.connect(sirG);sirG.connect(AC.destination);sir.start();
   scr=AC.createBufferSource();scr.buffer=noiseBuf;scr.loop=true;{const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=4;scrG=AC.createGain();scrG.gain.value=0;scr.connect(bp);bp.connect(scrG);scrG.connect(AC.destination);scr.start()}
   wnd=AC.createBufferSource();wnd.buffer=noiseBuf;wnd.loop=true;{const hp=AC.createBiquadFilter();hp.type='bandpass';hp.frequency.value=420;hp.Q.value=.7;wndG=AC.createGain();wndG.gain.value=0;wnd.connect(hp);hp.connect(wndG);wndG.connect(AC.destination);wnd.start()}}catch(e){AC=null}}
@@ -1527,7 +1528,7 @@ function update(dt){time+=state==='play'?dt:0;
   if(msgT>0&&(msgT-=dt)<=0)$('msg').style.opacity=0;
   shake*=Math.exp(-5*dt);dmgFlash*=Math.exp(-3*dt);dhT=Math.max(0,dhT-dt*1.4);{const h=$('dh');if(h){h.style.opacity=dhT.toFixed(2);if(dhT>0)h.style.transform=`rotate(${dhA}rad)`}}
   // audio
-  if(AC){const sp=Math.abs(P.f),g=Math.floor(sp/15),fr=sp%15/15;eng.frequency.setTargetAtTime(55+fr*95+g*10,AC.currentTime,.05);
+  if(AC){const sp=Math.abs(P.f),g=Math.floor(sp/15),fr=sp%15/15;eng.frequency.setTargetAtTime(55+fr*95+g*10,AC.currentTime,.05);eng2.frequency.setTargetAtTime((55+fr*95+g*10)*.5,AC.currentTime,.05);
     engG.gain.setTargetAtTime(muted||P.dead||onFoot||state==='menu'?0:.035+(keys.KeyW?.025:0),AC.currentTime,.1);
     const slip=onFoot||P.dead||muted||state!=='play'?0:keys.Space&&sp>9?.9:clamp((Math.abs(P.lat||0)-3)/8,0,1)*(sp>5?1:0);scrG.gain.setTargetAtTime(slip*.05,AC.currentTime,.06);scr.playbackRate.setTargetAtTime(.8+Math.min(sp,60)/120,AC.currentTime,.1);
     wndG.gain.setTargetAtTime(onFoot||P.dead||muted||state!=='play'?0:clamp((sp-22)/50,0,1)**2*.07,AC.currentTime,.15);wnd.playbackRate.setTargetAtTime(.7+Math.min(sp,75)/90,AC.currentTime,.2);
