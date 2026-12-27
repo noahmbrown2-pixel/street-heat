@@ -553,6 +553,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.CylinderGeometry(.04,.04,2.6,6).translate(0,1.3,0),poleMat,ns);
   inst(new THREE.PlaneGeometry(.9,.17).translate(0,2.55,.05),sm('OCEAN AVE'),ns,false);
   inst(new THREE.PlaneGeometry(.9,.17).rotateY(Math.PI/2).translate(.05,2.33,0),sm('PALM ST'),ns,false)}
+// newspaper vending boxes on the right sidewalk (red body, dark window, grey coin head and legs)
+{const rm=std({color:0xb3261e,roughness:.45,metalness:.3}),dm=std({color:0x15181e,roughness:.3}),gm=std({color:0x6a6e74,roughness:.5,metalness:.5}),nz=everyTile((z0,o)=>{for(let z=29;z<P_LEN;z+=83)if(!inGap(z))o.push(M4(14.5,0,z0-z))});
+  inst(mergeGeometries([new THREE.BoxGeometry(.42,.7,.38).translate(0,.75,0),new THREE.BoxGeometry(.44,.06,.4).translate(0,1.13,0)]),rm,nz);
+  inst(new THREE.BoxGeometry(.3,.3,.02).translate(0,.95,-.2),dm,nz,false);
+  inst(new THREE.BoxGeometry(.12,.1,.02).translate(0,.62,-.2),gm,nz,false);
+  inst(new THREE.BoxGeometry(.06,.4,.06).translate(0,.2,0),gm,nz,false)}
 // power line poles + wires on the far left
 {const wood=std({color:0x5a4634,roughness:.95});const pg=new THREE.CylinderGeometry(.14,.2,12,7).translate(0,6,0),cg=new THREE.BoxGeometry(3.4,.16,.16);
   const pl=[],cl=[];everyTile((z0)=>{for(let z=0;z<P_LEN;z+=80){pl.push(M4(-45,0,z0-z));cl.push(M4(-45,11.3,z0-z));cl.push(M4(-45,10.2,z0-z,0,0,0,.7,1,1))}});
