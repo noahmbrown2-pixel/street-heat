@@ -559,6 +559,11 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.BoxGeometry(.3,.3,.02).translate(0,.95,-.2),dm,nz,false);
   inst(new THREE.BoxGeometry(.12,.1,.02).translate(0,.62,-.2),gm,nz,false);
   inst(new THREE.BoxGeometry(.06,.4,.06).translate(0,.2,0),gm,nz,false)}
+// payphone kiosks on the right sidewalk (dark steel hood + back panel, blue sign, glowing handset window)
+{const km=std({color:0x2a2e34,roughness:.5,metalness:.5}),bm=std({color:0x1f5fb8,roughness:.4,metalness:.2}),wm=new THREE.MeshBasicMaterial({color:0xcfe6ff}),pz=everyTile((z0,o)=>{for(let z=53;z<P_LEN;z+=127)if(!inGap(z))o.push(M4(14.9,0,z0-z))});
+  inst(mergeGeometries([new THREE.BoxGeometry(.5,1.5,.08).translate(0,.85,-.2),new THREE.BoxGeometry(.5,.12,.4).translate(0,1.64,-.02),new THREE.BoxGeometry(.04,1.5,.4).translate(-.23,.85,-.02),new THREE.BoxGeometry(.04,1.5,.4).translate(.23,.85,-.02)]),km,pz);
+  inst(new THREE.BoxGeometry(.36,.2,.02).translate(0,1.5,.19),bm,pz,false);
+  inst(new THREE.BoxGeometry(.2,.14,.02).translate(0,1.05,-.15),wm,pz,false)}
 // power line poles + wires on the far left
 {const wood=std({color:0x5a4634,roughness:.95});const pg=new THREE.CylinderGeometry(.14,.2,12,7).translate(0,6,0),cg=new THREE.BoxGeometry(3.4,.16,.16);
   const pl=[],cl=[];everyTile((z0)=>{for(let z=0;z<P_LEN;z+=80){pl.push(M4(-45,0,z0-z));cl.push(M4(-45,11.3,z0-z));cl.push(M4(-45,10.2,z0-z,0,0,0,.7,1,1))}});
