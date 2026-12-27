@@ -584,6 +584,11 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(mergeGeometries([new THREE.BoxGeometry(.5,1.5,.08).translate(0,.85,-.2),new THREE.BoxGeometry(.5,.12,.4).translate(0,1.64,-.02),new THREE.BoxGeometry(.04,1.5,.4).translate(-.23,.85,-.02),new THREE.BoxGeometry(.04,1.5,.4).translate(.23,.85,-.02)]),km,pz);
   inst(new THREE.BoxGeometry(.36,.2,.02).translate(0,1.5,.19),bm,pz,false);
   inst(new THREE.BoxGeometry(.2,.14,.02).translate(0,1.05,-.15),wm,pz,false)}
+// flagpoles on the right sidewalk (slim metal pole, gold ball finial, teal pennant with a pale stripe)
+{const fp=everyTile((z0,o)=>{for(let z=41;z<P_LEN;z+=211)if(!inGap(z))o.push(M4(15.6,0,z0-z))});
+  inst(mergeGeometries([new THREE.CylinderGeometry(.04,.06,7,6).translate(0,3.5,0),new THREE.SphereGeometry(.09,6,5).translate(0,7.05,0)]),poleMat,fp);
+  inst(new THREE.BoxGeometry(.02,.7,1.2).translate(0,6.55,-.65),std({color:0x1c8f8a,roughness:.7}),fp,false);
+  inst(new THREE.BoxGeometry(.03,.14,1.2).translate(0,6.55,-.65),std({color:0xf0e6c8,roughness:.7}),fp,false)}
 // pedestrian crossing signals on the right sidewalk (grey pole, black signal box, glowing orange hand panel + push button)
 {const km=std({color:0x1c1f24,roughness:.5,metalness:.4}),hm=new THREE.MeshBasicMaterial({color:0xff9a2a}),cs=everyTile((z0,o)=>{for(let z=19;z<P_LEN;z+=67)if(!inGap(z))o.push(M4(14.4,0,z0-z))});
   inst(new THREE.CylinderGeometry(.045,.045,2.9,6).translate(0,1.45,0),poleMat,cs);
