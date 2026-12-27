@@ -430,6 +430,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.BoxGeometry(.04,.5,.55).translate(.26,.8,0),std({color:0x5a5e63,roughness:.6}),cp,false);
   inst(new THREE.BoxGeometry(.04,.12,.9).translate(.26,.3,0),std({color:0xe8b81c,roughness:.6}),cp,false);
   inst(new THREE.BoxGeometry(.56,.14,.96).translate(0,.07,0),std({color:0x26282b,roughness:.7}),cp,false)}
+// trimmed hedge rows on the right sidewalk (dark green box with a lighter rounded top)
+{const hg=everyTile((z0,o)=>{for(let z=17;z<P_LEN;z+=100)if(!inGap(z))o.push(M4(15.9,0,z0-z))});
+  inst(new THREE.BoxGeometry(.7,.75,3.2).translate(0,.38,0),std({color:0x24562b,roughness:.95}),hg);
+  inst(new THREE.CylinderGeometry(.3,.3,3.1,8).rotateX(Math.PI/2).translate(0,.78,0),std({color:0x2f7034,roughness:.95}),hg,false)}
 // bus stop shelters on the right sidewalk (roof, glass back panel, posts)
 {const bs=everyTile((z0,o)=>{for(let z=110;z<P_LEN;z+=150)if(!inGap(z))o.push(M4(15.2,0,z0-z,0,-Math.PI/2))}),fm=std({color:0x26282b,roughness:.5,metalness:.5});
   inst(new THREE.BoxGeometry(2.6,.08,1.1).translate(0,2.3,0),fm,bs);
