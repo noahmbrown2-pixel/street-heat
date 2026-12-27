@@ -405,6 +405,9 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const bo=everyTile((z0,o)=>{for(let z=75;z<P_LEN;z+=150)if(!inGap(z))for(let k=0;k<4;k++)o.push(M4(13.2,0,z0-z-k*1.4))});
   inst(new THREE.CylinderGeometry(.08,.09,.8,8).translate(0,.4,0),std({color:0x4a4e55,roughness:.5,metalness:.5}),bo);
   inst(new THREE.CylinderGeometry(.092,.092,.1,8).translate(0,.62,0),std({color:0xf2c418,emissive:0xf2c418,emissiveIntensity:.35,roughness:.4}),bo,false)}
+// concrete jersey barrier runs on the left shoulder (tapered base, flat top)
+{const jb=everyTile((z0,o)=>{for(let z=130;z<P_LEN;z+=190)for(let k=0;k<3;k++)o.push(M4(-12.9,0,z0-z-k*3.1))});
+  inst(mergeGeometries([new THREE.BoxGeometry(.6,.25,3).translate(0,.125,0),new THREE.BoxGeometry(.4,.55,3).translate(0,.52,0),new THREE.BoxGeometry(.26,.2,3).translate(0,.9,0)]),std({color:0x9a9a94,roughness:.9}),jb)}
 // parking meters in a short row on the right sidewalk (grey pole, rounded head with a dark window)
 {const pm=everyTile((z0,o)=>{for(let z=33;z<P_LEN;z+=130)if(!inGap(z))for(let k=0;k<3;k++)o.push(M4(13.75,0,z0-z-k*5.5))}),gm=std({color:0x8d949b,roughness:.45,metalness:.6});
   inst(new THREE.CylinderGeometry(.04,.04,1.05,6).translate(0,.52,0),gm,pm);
