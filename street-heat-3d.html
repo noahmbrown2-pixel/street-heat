@@ -613,6 +613,11 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const dm=everyTile((z0,o)=>{for(let z=57;z<P_LEN;z+=197)if(!inGap(z)&&!inGap(z+2))for(let k=0;k<2;k++)o.push(M4(15.3,0,z0-z-k*.75,0,k*1.7))});
   inst(mergeGeometries([new THREE.CylinderGeometry(.3,.3,.9,12).translate(0,.45,0),new THREE.CylinderGeometry(.32,.32,.05,12).translate(0,.3,0),new THREE.CylinderGeometry(.32,.32,.05,12).translate(0,.6,0)]),std({color:0x1d4f8c,roughness:.5,metalness:.5}),dm);
   inst(new THREE.CylinderGeometry(.27,.27,.04,12).translate(0,.91,0),std({color:0x2a2d31,roughness:.5,metalness:.6}),dm,false)}
+// wooden cable reels lying on their side on the right sidewalk (two flanges around a wound-cable drum)
+{const cr=everyTile((z0,o)=>{for(let z=127;z<P_LEN;z+=211)if(!inGap(z))o.push(M4(15.6,0,z0-z,0,rnd(0,6.28)))});
+  inst(mergeGeometries([new THREE.CylinderGeometry(.55,.55,.06,14).translate(0,.03,0),new THREE.CylinderGeometry(.55,.55,.06,14).translate(0,.57,0)]),std({color:0x8a6238,roughness:.9}),cr);
+  inst(new THREE.CylinderGeometry(.38,.38,.48,12).translate(0,.3,0),std({color:0x1c1d20,roughness:.6}),cr,false);
+  inst(new THREE.CylinderGeometry(.12,.12,.62,8).translate(0,.3,0),std({color:0x6b4a2a,roughness:.9}),cr,false)}
 // stop signs on the right sidewalk (grey pole, white-rimmed red octagon facing the road, pale lettering bar)
 {const sg=everyTile((z0,o)=>{for(let z=91;z<P_LEN;z+=173)if(!inGap(z))o.push(M4(14.0,0,z0-z))});
   inst(new THREE.CylinderGeometry(.04,.04,2.3,6).translate(0,1.15,0),poleMat,sg);
