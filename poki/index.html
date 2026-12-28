@@ -1637,7 +1637,8 @@ function update(dt){time+=state==='play'?dt:0;
   if(msgT>0&&(msgT-=dt)<=0)$('msg').style.opacity=0;
   shake*=Math.exp(-5*dt);dmgFlash*=Math.exp(-3*dt);dhT=Math.max(0,dhT-dt*1.4);{const h=$('dh');if(h){h.style.opacity=dhT.toFixed(2);if(dhT>0)h.style.transform=`rotate(${dhA}rad)`}}
   // audio
-  if(AC){const sp=Math.abs(P.f),g=Math.floor(sp/15),fr=sp%15/15;eng.frequency.setTargetAtTime(55+fr*95+g*10,AC.currentTime,.05);eng2.frequency.setTargetAtTime((55+fr*95+g*10)*.5,AC.currentTime,.05);
+  if(AC){const sp=Math.abs(P.f),g=Math.floor(sp/15),fr=sp%15/15;if(g>lastGear&&!onFoot&&state==='play'&&!P.dead&&keys.KeyW)blip(1500,600,.05,.012);lastGear=g;   // short turbo-flutter chirp on each upshift
+    eng.frequency.setTargetAtTime(55+fr*95+g*10,AC.currentTime,.05);eng2.frequency.setTargetAtTime((55+fr*95+g*10)*.5,AC.currentTime,.05);
     engG.gain.setTargetAtTime(muted||P.dead||onFoot||state==='menu'?0:.035+(keys.KeyW?.025:0),AC.currentTime,.1);
     const slip=onFoot||P.dead||muted||state!=='play'?0:keys.Space&&sp>9?.9:clamp((Math.abs(P.lat||0)-3)/8,0,1)*(sp>5?1:0);scrG.gain.setTargetAtTime(slip*.05,AC.currentTime,.06);scr.playbackRate.setTargetAtTime(.8+Math.min(sp,60)/120,AC.currentTime,.1);
     wndG.gain.setTargetAtTime(onFoot||P.dead||muted||state!=='play'?0:clamp((sp-22)/50,0,1)**2*.07,AC.currentTime,.15);wnd.playbackRate.setTargetAtTime(.7+Math.min(sp,75)/90,AC.currentTime,.2);
@@ -1646,7 +1647,7 @@ function update(dt){time+=state==='play'?dt:0;
     sirG.gain.setTargetAtTime(muted||state==='menu'?0:clamp(1-nd/140,0,1)*.03,AC.currentTime,.2)}}
 
 // ================= camera + render =================
-let sirPh=0,menuA=0;
+let sirPh=0,menuA=0,lastGear=0;
 let camRoll=0,camPF=0,camAc=0;function updateCamera(dt){
   if(state==='menu'){menuA+=dt*.12;const r=9.5;camera.position.set(P.x+Math.sin(menuA)*r,2.4+Math.sin(menuA*.7)*.6,P.z+Math.cos(menuA)*r);camera.lookAt(P.x,1,P.z);camera.fov=55;camera.updateProjectionMatrix();return}
   if(onFoot&&me.dead)fallHuman(me,dt);
