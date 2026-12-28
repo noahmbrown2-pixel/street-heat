@@ -415,6 +415,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 // sidewalk bike racks: a row of galvanised inverted-U loops
 {const br=everyTile((z0,o)=>{for(let z=88;z<P_LEN;z+=170)if(!inGap(z)&&!inGap(z+4))for(let k=0;k<3;k++)o.push(M4(14.5,0,z0-z-k*.7))});
   inst(mergeGeometries([new THREE.CylinderGeometry(.025,.025,.7,6).translate(0,.35,.3),new THREE.CylinderGeometry(.025,.025,.7,6).translate(0,.35,-.3),new THREE.CylinderGeometry(.025,.025,.6,6).rotateX(Math.PI/2).translate(0,.7,0)]),std({color:0xb8bec4,roughness:.35,metalness:.7}),br,false)}
+// red newspaper vending boxes on the left sidewalk (body, dark window, top lip), window facing the road
+{const nb=everyTile((z0,o)=>{for(let z=62;z<P_LEN;z+=190)if(!inGap(z)&&!inGap(z+1))for(let k=0;k<2;k++)o.push(M4(-14.3,0,z0-z-k*.6))});
+  inst(new THREE.BoxGeometry(.42,.9,.5).translate(0,.7,0),std({color:0xb3261e,roughness:.45,metalness:.2}),nb);
+  inst(new THREE.BoxGeometry(.03,.4,.36).translate(.215,.95,0),std({color:0x14181c,roughness:.2,metalness:.3}),nb,false);
+  inst(new THREE.BoxGeometry(.46,.05,.54).translate(0,1.17,0),std({color:0x8c1c16,roughness:.5}),nb,false);
+  inst(new THREE.BoxGeometry(.06,.25,.06).translate(0,.125,0),std({color:0x26282b,roughness:.5}),nb,false)}
 // short steel bollards in a row on the right curb (yellow reflective band)
 {const bo=everyTile((z0,o)=>{for(let z=75;z<P_LEN;z+=150)if(!inGap(z))for(let k=0;k<4;k++)o.push(M4(13.2,0,z0-z-k*1.4))});
   inst(new THREE.CylinderGeometry(.08,.09,.8,8).translate(0,.4,0),std({color:0x4a4e55,roughness:.5,metalness:.5}),bo);
