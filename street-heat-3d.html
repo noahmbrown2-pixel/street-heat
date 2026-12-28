@@ -1123,7 +1123,7 @@ function reset(startStars){
   ents=[];onc=[];exitReq=false;helis=[];rockets=[];
   for(const p of FX){p.s.visible=false;p.pool.push(p.s)}FX.length=0;for(const d of debris){d.t=0;d.m.visible=false}for(const m of decals){m.visible=false}for(const b of bloodPools)b.m.visible=false;for(const c of casings){c.t=0;c.m.visible=false}
   P=mkEnt('player',2,0,0,state==='menu'?36:28);rkts=5;
-  lotDone.clear();for(const p of peds)drop(p.mesh);peds=[];for(const n of nades)scene.remove(n.m);nades.length=0;nadeT=0;if(me)scene.remove(me.mesh);me=mkMe();onFoot=false;if(document.pointerLockElement)document.exitPointerLock();
+  lotDone.clear();for(const p of peds)drop(p.mesh);peds=[];for(const n of nades)scene.remove(n.m);nades.length=0;nadeT=0;for(const v of vests)v.m.visible=false;if(me)scene.remove(me.mesh);me=mkMe();onFoot=false;if(document.pointerLockElement)document.exitPointerLock();
   heat=startStars+.02;time=0;dist=0;kills=0;shake=0;dmgFlash=0;ddT=0;spawnT=2;blockT=12;heliT=4;caughtT=0;deadT=0;rocketT=0;lastStars=stars();
   for(let i=0;i<16;i++)spawnTraffic(rnd(-620,-40),true);
   for(let i=0;i<10;i++)spawnOnc(rnd(-900,100));
@@ -1467,7 +1467,7 @@ for(let i=0;i<10;i++){const m=new THREE.Mesh(dGunGeo,dGunMat);m.visible=false;m.
 function dropGun(p,vx,vz){const g=dGuns[dgI++%dGuns.length];g.m.visible=true;g.m.position.set(p.x,1.1,p.z);g.m.rotation.set(0,Math.random()*TAU,0);g.vx=vx*.6+rnd(-1,1);g.vz=vz*.6+rnd(-1,1);g.vy=rnd(1.5,3);g.rest=false}
 function updGuns(dt){for(const g of dGuns){if(g.rest||!g.m.visible)continue;const m=g.m;g.vy-=20*dt;m.position.x+=g.vx*dt;m.position.y+=g.vy*dt;m.position.z+=g.vz*dt;m.rotation.y+=g.vx*dt*3;
     if(m.position.y<.04){m.position.y=.04;{const dv=Math.max(0,1-Math.hypot(m.position.x-P.x,m.position.z-P.z)/40);if(g.vy<-2){g.vy*=-.3;g.vx*=.5;g.vz*=.5;sfx('tink',.9*dv);sfx('step',.5*dv)}else{sfx('tink',.4*dv);g.rest=true;m.rotation.x=0;m.rotation.z=0}}}else{m.rotation.x+=dt*9}}}
-function killPed(p,vx,vy,vz){if(p.dead)return;p.dead=true;dropGun(p,vx,vz);p.pool=.6;if(p.marker)p.marker.visible=false;p.vx=vx;p.vy=vy;p.vz=vz;p.y=p.y||0;p.fx=Math.random()<.5?-1.5:1.5;kills++;if(time-lastKT<3.5)ksN++;else ksN=1;lastKT=time;if(ksN>1){popup(['','','DOUBLE TAKEDOWN','TRIPLE TAKEDOWN','QUAD TAKEDOWN'][Math.min(ksN,4)]+(ksN>4?' x'+ksN:''));blip(700+ksN*180,1400+ksN*200,.14,.05)}heat=Math.min(6.99,heat+.1);p.mesh.userData.gun.visible=false;for(const q of peds)if(!q.dead&&Math.hypot(q.x-p.x,q.z-p.z)<14)q.sup=Math.max(q.sup||0,rnd(.5,1.1))}
+function killPed(p,vx,vy,vz){if(p.dead)return;p.dead=true;dropGun(p,vx,vz);p.pool=.6;if((p.type==='cop'||p.type==='swat')&&Math.random()<.3)dropVest(p);if(p.marker)p.marker.visible=false;p.vx=vx;p.vy=vy;p.vz=vz;p.y=p.y||0;p.fx=Math.random()<.5?-1.5:1.5;kills++;if(time-lastKT<3.5)ksN++;else ksN=1;lastKT=time;if(ksN>1){popup(['','','DOUBLE TAKEDOWN','TRIPLE TAKEDOWN','QUAD TAKEDOWN'][Math.min(ksN,4)]+(ksN>4?' x'+ksN:''));blip(700+ksN*180,1400+ksN*200,.14,.05)}heat=Math.min(6.99,heat+.1);p.mesh.userData.gun.visible=false;for(const q of peds)if(!q.dead&&Math.hypot(q.x-p.x,q.z-p.z)<14)q.sup=Math.max(q.sup||0,rnd(.5,1.1))}
 function aiPed(p,dt){if(p.dead){fallHuman(p,dt);p.deadT+=dt;if(p.pool>0&&(p.pool-=dt)<=0){p.pool=-1;bloodPool(p.x-Math.sin(p.h)*(p.fx>0?-.7:.7),p.z-Math.cos(p.h)*(p.fx>0?-.7:.7),rnd(1.6,2.3))}return}
   if(!p.marker){p.marker=new THREE.Sprite(mkMat);p.marker.scale.set(.016,.016,1);p.marker.position.y=2.25;p.marker.renderOrder=9;p.mesh.add(p.marker)}p.marker.visible=onFoot;
   const d=Math.hypot(P.x-p.x,P.z-p.z);p.t-=dt;
@@ -1490,7 +1490,13 @@ function aiPed(p,dt){if(p.dead){fallHuman(p,dt);p.deadT+=dt;if(p.pool>0&&(p.pool
   if(wnd&&d<35&&(p.gn=(p.gn??rnd(.5,2))-dt)<=0){p.gn=rnd(2.5,5);const v=.035*(1-d/35),f0=rnd(150,210);blip(f0,f0*.6,.3,v);setTimeout(()=>blip(f0*1.5,f0*.8,.18,v*.6),90)}   // badly wounded cops groan
   if(p.f>1.5&&d<40){p.stp=(p.stp||0)+p.f*dt;if(p.stp>2){p.stp=0;sfx('step',.5*(1-d/40)*rnd(.7,1));if(p.f>5&&d<35)emit('smoke',p.x-p.vx/p.f*.3,.08,p.z-p.vz/p.f*.3,rnd(-.3,.3)-p.vx*.08,rnd(.3,.6),rnd(-.3,.3)-p.vz*.08,rnd(.35,.6),.12,.55,{col:0xb5aa96,a:.28,drag:2})}}
   if(p.flinch>0){p.flinch-=dt;const u=p.mesh.userData,k=Math.sin(p.flinch/.22*Math.PI)*.35;u.torso.rotation.x-=k;u.torso.rotation.z=k*.4*(p.fdx>0?1:-1)}else{const u=p.mesh.userData;u.torso.rotation.z=wnd?Math.sin(p.anim*.5)*.12*Math.min(1,p.f/2):0;if(wnd){u.torso.rotation.x+=.18;u.body.position.y-=.04*(.5+.5*Math.sin(p.anim))*Math.min(1,p.f/2)}}}
-function updPeds(dt){for(const p of peds)aiPed(p,dt);updGuns(dt);
+// body-armor vest pickups dropped by cops shot on foot (4 pooled glowing blue boxes, walk over to grab +35 armor)
+const vestGeo=new THREE.BoxGeometry(.4,.14,.3),vestMat=std({color:0x1c3a78,roughness:.6,emissive:0x2a6cff,emissiveIntensity:.9}),vests=[];let vsI=0;
+for(let i=0;i<4;i++){const m=new THREE.Mesh(vestGeo,vestMat);m.visible=false;scene.add(m);vests.push({m,t:0})}
+function dropVest(p){const v=vests[vsI++%vests.length];v.t=28;v.m.visible=true;v.m.position.set(p.x,.15,p.z)}
+function updVests(dt){for(const v of vests){if(!v.m.visible)continue;v.t-=dt;const m=v.m;m.rotation.y+=dt*2;m.position.y=.3+Math.sin(time*4)*.06;m.visible=v.t>0&&(v.t>4||Math.sin(time*18)>0);
+  if(onFoot&&me&&!me.dead&&me.armor<100&&Math.hypot(m.position.x-me.x,m.position.z-me.z)<1.5){v.t=0;m.visible=false;me.armor=Math.min(100,me.armor+35);flashMsg('BODY ARMOR +35');blip(500,1200,.12,.05);setTimeout(()=>blip(900,1500,.1,.04),70)}}}
+function updPeds(dt){for(const p of peds)aiPed(p,dt);updGuns(dt);updVests(dt);
   // cars run people over
   for(const e of ents){if(e.removed||e.dead)continue;const sp=Math.hypot(e.vx,e.vz);if(sp<5)continue;const c=circles(e);
     for(const p of peds){if(p.dead||Math.abs(p.z-e.z)>e.hl+1)continue;for(let i=0;i<c.length;i+=2)if(Math.hypot(p.x-c[i],p.z-c[i+1])<e.hw+.35){killPed(p,e.vx*.8,sp*.25+2,e.vz*.8);if(e===P)shake+=.2;break}}
