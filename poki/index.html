@@ -589,6 +589,11 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   const wt=canvasTex(64,64,(g,w,h)=>{const d=(r)=>{g.beginPath();g.moveTo(32,32-r);g.lineTo(32+r,32);g.lineTo(32,32+r);g.lineTo(32-r,32);g.closePath()};d(31);g.fillStyle='#111';g.fill();d(27);g.fillStyle='#f27a14';g.fill();g.strokeStyle='#111';g.lineWidth=4;g.beginPath();g.moveTo(22,40);g.lineTo(32,24);g.lineTo(42,40);g.stroke()});
   inst(new THREE.BoxGeometry(.08,1.9,.08).translate(0,.95,0),poleMat,wp);
   inst(new THREE.PlaneGeometry(.85,.85).translate(0,2.2,.05),new THREE.MeshStandardMaterial({map:wt,alphaTest:.5,side:THREE.DoubleSide,roughness:.4,emissive:0xffffff,emissiveMap:wt,emissiveIntensity:.25}),wp,false)}
+// white "SPEED LIMIT 65" regulatory signs on the right shoulder (black border, black text)
+{const sp=everyTile((z0,o)=>{for(let z=45;z<P_LEN;z+=260)if(!inGap(z))o.push(M4(11.9,0,z0-z,0,-.08))});
+  const st=canvasTex(64,80,(g,w,h)=>{g.fillStyle='#111';g.fillRect(0,0,w,h);g.fillStyle='#f4f4ee';g.fillRect(4,4,w-8,h-8);g.fillStyle='#111';g.textAlign='center';g.font='bold 11px sans-serif';g.fillText('SPEED',w/2,17);g.fillText('LIMIT',w/2,29);g.font='bold 34px sans-serif';g.fillText('65',w/2,64)});
+  inst(new THREE.BoxGeometry(.07,1.7,.07).translate(0,.85,0),poleMat,sp);
+  inst(new THREE.PlaneGeometry(.6,.75).translate(0,2.05,.05),new THREE.MeshStandardMaterial({map:st,side:THREE.DoubleSide,roughness:.4,emissive:0xffffff,emissiveMap:st,emissiveIntensity:.25}),sp,false)}
 // green highway exit signs (white border + text + arrow) on the left shoulder
 {const wp=everyTile((z0,o)=>{for(let z=270;z<P_LEN;z+=320)if(!inGap(z))o.push(M4(-12.9,0,z0-z))});
   const wt=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#0b6b3a';g.fillRect(0,0,w,h);g.strokeStyle='#f4f4ee';g.lineWidth=3;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#f4f4ee';g.textAlign='center';g.font='bold 20px sans-serif';g.fillText('EXIT 12',w/2,26);g.font='bold 14px sans-serif';g.fillText('1 MILE',w/2,46);g.fillRect(100,38,14,4);g.beginPath();g.moveTo(118,40);g.lineTo(108,33);g.lineTo(108,47);g.fill()});
