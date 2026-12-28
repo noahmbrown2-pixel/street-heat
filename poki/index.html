@@ -515,6 +515,9 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 // dark tar-patch repairs on the asphalt (flat glossy rectangles, varied lanes)
 {const tp=everyTile((z0,o)=>{for(let z=37,k=0;z<P_LEN;z+=61,k++)if(!inGap(z))o.push(M4(((k*37)%13)-6,.008,z0-z,0,((k*53)%7)*.05-.15,0,1+(k%3)*.4,1,1+(k%2)*.6))});
   inst(new THREE.BoxGeometry(1.6,.01,2.4),std({color:0x0b0c0d,roughness:.35}),tp,false)}
+// old faded tire skid streaks on the asphalt (pairs of long thin dark strips, slightly angled)
+{const sk=everyTile((z0,o)=>{for(let z=83,k=0;z<P_LEN;z+=127,k++)if(!inGap(z)){const x=((k*29)%13)-6,r=((k*17)%9-4)*.012;for(const s of[-.8,.8])o.push(M4(x+s,.007,z0-z,0,r,0))}});
+  inst(new THREE.BoxGeometry(.2,.004,9),new THREE.MeshStandardMaterial({color:0x0a0a0b,roughness:.9,transparent:true,opacity:.45,depthWrite:false}),sk,false)}
 // orange traffic cones in small groups on the right shoulder (white reflective band)
 {const cp=everyTile((z0,o)=>{for(let z=70;z<P_LEN;z+=140)if(!inGap(z))for(let k=0;k<3;k++)o.push(M4(11.4,0,z0-z-k*2.2))});
   inst(new THREE.ConeGeometry(.17,.6,10).translate(0,.3,0),std({color:0xf26a14,roughness:.6}),cp);
