@@ -1571,6 +1571,7 @@ function update(dt){time+=state==='play'?dt:0;
   if(civ<20&&Math.random()<.2)spawnTraffic(-rnd(480,720));
   if(civ<20&&Math.abs(P.f)<18&&Math.random()<.02)spawnTraffic(rnd(130,180));
   if(onc.length<14&&Math.random()<.12)spawnOnc(-rnd(800,1000));
+  if(!onFoot&&state==='play'&&!P.dead&&Math.hypot(P.vx,P.vz)>26){for(const o of ents){if(o===P||o.nm||o.dead||o.removed||o.parked||isCop(o)||Math.abs(o.z-P.z)>2.2)continue;const g=Math.abs(o.x-P.x)-o.hw-P.hw;if(g>.05&&g<.8&&Math.abs(o.vx-P.vx)<9){o.nm=true;if(msgT<=0){flashMsg('CLOSE CALL');blip(260,900,.18,.05);blip(180,620,.2,.03)}shake+=.05;break}}}   // near miss: squeeze past traffic at speed
   // ---------- AI + physics ----------
   for(const e of ents){if(e===P||e.removed)continue;
     if(e.dead)continue;if(e.parked){drive(e,0,0,true,dt);continue}if(isCop(e))aiCop(e,dt);else aiTraffic(e,dt)}
