@@ -633,6 +633,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const dm=everyTile((z0,o)=>{for(let z=57;z<P_LEN;z+=197)if(!inGap(z)&&!inGap(z+2))for(let k=0;k<2;k++)o.push(M4(15.3,0,z0-z-k*.75,0,k*1.7))});
   inst(mergeGeometries([new THREE.CylinderGeometry(.3,.3,.9,12).translate(0,.45,0),new THREE.CylinderGeometry(.32,.32,.05,12).translate(0,.3,0),new THREE.CylinderGeometry(.32,.32,.05,12).translate(0,.6,0)]),std({color:0x1d4f8c,roughness:.5,metalness:.5}),dm);
   inst(new THREE.CylinderGeometry(.27,.27,.04,12).translate(0,.91,0),std({color:0x2a2d31,roughness:.5,metalness:.6}),dm,false)}
+// grey parking meters on the left sidewalk in pairs (slim pole, rounded head with a dark dial window facing the road)
+{const pm=everyTile((z0,o)=>{for(let z=71;z<P_LEN;z+=151)if(!inGap(z)&&!inGap(z+3))for(let k=0;k<2;k++)o.push(M4(-14.6,0,z0-z-k*3.2))});
+  inst(mergeGeometries([new THREE.CylinderGeometry(.04,.04,1,6).translate(0,.5,0),new THREE.BoxGeometry(.2,.3,.14).translate(0,1.12,0),new THREE.CylinderGeometry(.1,.1,.14,10).rotateX(Math.PI/2).translate(0,1.27,0)]),std({color:0x8b9097,roughness:.4,metalness:.7}),pm);
+  inst(new THREE.BoxGeometry(.02,.14,.1).translate(.11,1.14,0),std({color:0x101418,roughness:.2,metalness:.3}),pm,false)}
 // black garbage-bag piles on the right sidewalk (three squashed glossy sacks with a pinched knot on top)
 {const gb=everyTile((z0,o)=>{for(let z=83;z<P_LEN;z+=173)if(!inGap(z)&&!inGap(z+1))o.push(M4(15.2,0,z0-z,0,rnd(0,6.28)))});
   inst(mergeGeometries([new THREE.SphereGeometry(.32,8,6).scale(1,.85,1).translate(0,.27,0),new THREE.SphereGeometry(.27,8,6).scale(1,.85,1).translate(.4,.23,.15),new THREE.SphereGeometry(.25,8,6).scale(1,.85,1).translate(-.12,.21,.42),new THREE.ConeGeometry(.06,.14,5).translate(0,.62,0),new THREE.ConeGeometry(.05,.12,5).translate(.4,.52,.15)]),std({color:0x16181b,roughness:.35,metalness:.1}),gb)}
