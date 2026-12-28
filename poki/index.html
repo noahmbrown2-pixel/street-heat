@@ -604,6 +604,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(mergeGeometries([new THREE.CylinderGeometry(.04,.06,7,6).translate(0,3.5,0),new THREE.SphereGeometry(.09,6,5).translate(0,7.05,0)]),poleMat,fp);
   inst(new THREE.BoxGeometry(.02,.7,1.2).translate(0,6.55,-.65),std({color:0x1c8f8a,roughness:.7}),fp,false);
   inst(new THREE.BoxGeometry(.03,.14,1.2).translate(0,6.55,-.65),std({color:0xf0e6c8,roughness:.7}),fp,false)}
+// stop signs on the right sidewalk (grey pole, white-rimmed red octagon facing the road, pale lettering bar)
+{const sg=everyTile((z0,o)=>{for(let z=91;z<P_LEN;z+=173)if(!inGap(z))o.push(M4(14.0,0,z0-z))});
+  inst(new THREE.CylinderGeometry(.04,.04,2.3,6).translate(0,1.15,0),poleMat,sg);
+  inst(new THREE.CylinderGeometry(.46,.46,.03,8).rotateY(Math.PI/8).rotateZ(Math.PI/2).translate(.01,2.3,0),std({color:0xf2f2f2,roughness:.5}),sg,false);
+  inst(new THREE.CylinderGeometry(.4,.4,.03,8).rotateY(Math.PI/8).rotateZ(Math.PI/2).translate(-.01,2.3,0),std({color:0xc4161c,roughness:.45,emissive:0xc4161c,emissiveIntensity:.1}),sg,false);
+  inst(new THREE.BoxGeometry(.02,.1,.5).translate(-.03,2.3,0),std({color:0xf2f2f2,roughness:.5}),sg,false)}
 // pedestrian crossing signals on the right sidewalk (grey pole, black signal box, glowing orange hand panel + push button)
 {const km=std({color:0x1c1f24,roughness:.5,metalness:.4}),hm=new THREE.MeshBasicMaterial({color:0xff9a2a}),cs=everyTile((z0,o)=>{for(let z=19;z<P_LEN;z+=67)if(!inGap(z))o.push(M4(14.4,0,z0-z))});
   inst(new THREE.CylinderGeometry(.045,.045,2.9,6).translate(0,1.45,0),poleMat,cs);
