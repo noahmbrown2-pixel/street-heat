@@ -526,6 +526,15 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.ConeGeometry(.17,.6,10).translate(0,.3,0),std({color:0xf26a14,roughness:.6}),cp);
   inst(new THREE.CylinderGeometry(.095,.115,.1,10).translate(0,.3,0),std({color:0xf2f2ea,emissive:0xf2f2ea,emissiveIntensity:.3,roughness:.4}),cp,false);
   inst(new THREE.BoxGeometry(.4,.04,.4).translate(0,.02,0),std({color:0x1c1c1e,roughness:.8}),cp,false)}
+// road-work barricades on the left shoulder (two orange/white striped rails on A-frame legs, amber warning lamp)
+{const bb=everyTile((z0,o)=>{for(let z=109;z<P_LEN;z+=179)if(!inGap(z))o.push(M4(-11.6,0,z0-z,0,rnd(-.08,.08)))});
+  inst(mergeGeometries([new THREE.BoxGeometry(.06,.9,.06).translate(-.9,.45,0),new THREE.BoxGeometry(.06,.9,.06).translate(.9,.45,0)]),std({color:0x2a2c30,roughness:.6,metalness:.4}),bb);
+  const rc=[],rg=[];for(let i=0;i<8;i++)(i%2?rc:rg).push(new THREE.BoxGeometry(.25,.2,.04).translate(-.875+i*.25,0,0));
+  const rail=y=>[mergeGeometries(rc).translate(0,y,.03),mergeGeometries(rg).translate(0,y,.03)];
+  const [r1,w1]=rail(.8),[r2,w2]=rail(.5);
+  inst(mergeGeometries([r1,r2]),std({color:0xf26a14,roughness:.6}),bb,false);
+  inst(mergeGeometries([w1,w2]),std({color:0xf2f2ea,roughness:.5}),bb,false);
+  inst(new THREE.SphereGeometry(.07,8,6).translate(0,1,0),new THREE.MeshBasicMaterial({color:0xffb020}),bb,false)}
 // discarded tire stacks on the right shoulder (three stacked black tori, slightly offset)
 {const ts=everyTile((z0,o)=>{for(let z=93;z<P_LEN;z+=173)if(!inGap(z))for(let k=0;k<3;k++)o.push(M4(11.9+(k==1?.06:0),.14+k*.27,z0-z+(k==2?.05:0),Math.PI/2,k*.9,0))});
   inst(new THREE.TorusGeometry(.3,.13,6,14),std({color:0x151516,roughness:.95}),ts)}
