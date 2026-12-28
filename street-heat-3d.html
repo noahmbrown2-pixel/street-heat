@@ -502,6 +502,9 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const br=everyTile((z0,o)=>{for(let z=120;z<P_LEN;z+=265)if(!inGap(z))o.push(M4(rnd(9.7,10.9),.06,z0-z,rnd(-.1,.1),rnd(0,6.28),rnd(-.1,.1)))});
   inst(mergeGeometries([new THREE.CylinderGeometry(.045,.07,1.6,5).rotateZ(Math.PI/2),new THREE.CylinderGeometry(.02,.035,.6,4).rotateZ(1.1).translate(.3,.12,.15),new THREE.CylinderGeometry(.02,.03,.5,4).rotateZ(-1.0).translate(-.3,.1,-.12)]),std({color:0x4a3524,roughness:.95}),br,false);
   inst(mergeGeometries([[.55,.2,.25],[.45,.2,.1],[-.5,.17,-.2],[-.15,.1,.05]].map(([x,y,z])=>new THREE.SphereGeometry(.12,5,4).scale(1.4,.4,1).translate(x,y,z))),std({color:0x4c7a2c,roughness:.9}),br,false)}
+// roadside rock clusters on the left shoulder (three squashed grey boulders, merged)
+{const rk=everyTile((z0,o)=>{for(let z=75;z<P_LEN;z+=190)if(!inGap(z))o.push(M4(rnd(-11.6,-10.4),0,z0-z,0,rnd(0,6.28),0))});
+  inst(mergeGeometries([[0,0,0,.55],[.7,0,.3,.34],[-.5,0,.45,.26]].map(([x,y,z,r])=>new THREE.IcosahedronGeometry(r,0).scale(1.2,.7,1).translate(x,r*.45,z))),std({color:0x7b7872,roughness:.95,flatShading:true}),rk)}
 // green mile-marker posts on the shoulder (post + white reflective plate)
 {const mm=everyTile((z0,o)=>{for(let z=100;z<P_LEN;z+=160)if(!inGap(z))o.push(M4(9.5,0,z0-z))});
   inst(new THREE.BoxGeometry(.12,1.2,.06).translate(0,.6,0),std({color:0x1f6b3a,roughness:.7}),mm,false);
