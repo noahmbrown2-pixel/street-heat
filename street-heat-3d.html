@@ -637,6 +637,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const pm=everyTile((z0,o)=>{for(let z=71;z<P_LEN;z+=151)if(!inGap(z)&&!inGap(z+3))for(let k=0;k<2;k++)o.push(M4(-14.6,0,z0-z-k*3.2))});
   inst(mergeGeometries([new THREE.CylinderGeometry(.04,.04,1,6).translate(0,.5,0),new THREE.BoxGeometry(.2,.3,.14).translate(0,1.12,0),new THREE.CylinderGeometry(.1,.1,.14,10).rotateX(Math.PI/2).translate(0,1.27,0)]),std({color:0x8b9097,roughness:.4,metalness:.7}),pm);
   inst(new THREE.BoxGeometry(.02,.14,.1).translate(.11,1.14,0),std({color:0x101418,roughness:.2,metalness:.3}),pm,false)}
+// red fire hydrants on the left sidewalk (squat body, domed cap, side nozzles, chained pale-yellow top nut)
+{const fh=everyTile((z0,o)=>{for(let z=37;z<P_LEN;z+=167)if(!inGap(z))o.push(M4(-14.3,0,z0-z))});
+  inst(mergeGeometries([new THREE.CylinderGeometry(.2,.24,.14,10).translate(0,.07,0),new THREE.CylinderGeometry(.14,.16,.55,10).translate(0,.42,0),new THREE.SphereGeometry(.15,10,6,0,TAU,0,Math.PI/2).translate(0,.7,0),new THREE.CylinderGeometry(.07,.07,.46,8).rotateZ(Math.PI/2).translate(0,.48,0)]),std({color:0xc0211b,roughness:.45,metalness:.3}),fh);
+  inst(new THREE.CylinderGeometry(.05,.05,.1,6).translate(0,.88,0),std({color:0xd9c25a,roughness:.35,metalness:.6}),fh,false)}
 // black garbage-bag piles on the right sidewalk (three squashed glossy sacks with a pinched knot on top)
 {const gb=everyTile((z0,o)=>{for(let z=83;z<P_LEN;z+=173)if(!inGap(z)&&!inGap(z+1))o.push(M4(15.2,0,z0-z,0,rnd(0,6.28)))});
   inst(mergeGeometries([new THREE.SphereGeometry(.32,8,6).scale(1,.85,1).translate(0,.27,0),new THREE.SphereGeometry(.27,8,6).scale(1,.85,1).translate(.4,.23,.15),new THREE.SphereGeometry(.25,8,6).scale(1,.85,1).translate(-.12,.21,.42),new THREE.ConeGeometry(.06,.14,5).translate(0,.62,0),new THREE.ConeGeometry(.05,.12,5).translate(.4,.52,.15)]),std({color:0x16181b,roughness:.35,metalness:.1}),gb)}
