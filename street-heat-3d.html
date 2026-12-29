@@ -697,6 +697,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.CylinderGeometry(.27,.22,.85,10).translate(0,.43,0),std({color:0x2f6b44,roughness:.55,metalness:.3}),lb);
   inst(mergeGeometries([new THREE.CylinderGeometry(.29,.29,.07,10).translate(0,.88,0),new THREE.CylinderGeometry(.2,.2,.06,8).translate(0,.94,0)]),std({color:0x1a1c20,roughness:.6}),lb,false);
   inst(new THREE.CylinderGeometry(.268,.262,.08,10).translate(0,.6,0),std({color:0xd8d8cc,roughness:.6}),lb,false)}
+// yellow safety bollards in a row on the right sidewalk (steel post with a domed cap and a white reflective band)
+{const bo=everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=191)if(!inGap(z)&&!inGap(z+3.2))for(let k=0;k<4;k++)o.push(M4(14.4,0,z0-z-k*1.1))});
+  inst(mergeGeometries([new THREE.CylinderGeometry(.09,.09,.85,8).translate(0,.43,0),new THREE.SphereGeometry(.09,8,5,0,TAU,0,Math.PI/2).translate(0,.85,0)]),std({color:0xe8b400,roughness:.5,metalness:.2}),bo);
+  inst(new THREE.CylinderGeometry(.093,.093,.1,8).translate(0,.62,0),std({color:0xf2f2ee,roughness:.35,emissive:0xf2f2ee,emissiveIntensity:.12}),bo,false)}
 // yield signs on the left sidewalk (grey pole, red downward triangle with a smaller white one on top, facing the road)
 {const ys=everyTile((z0,o)=>{for(let z=103;z<P_LEN;z+=223)if(!inGap(z))o.push(M4(-15.9,0,z0-z))});
   inst(new THREE.CylinderGeometry(.04,.04,2.2,6).translate(0,1.1,0),poleMat,ys);
