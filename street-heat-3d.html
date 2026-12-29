@@ -686,6 +686,11 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.CylinderGeometry(.3,.25,.95,8).scale(1,1,.85).translate(0,.5,0),std({color:0x1f5fb0,roughness:.6}),rb);
   inst(mergeGeometries([new THREE.BoxGeometry(.64,.06,.55).translate(0,1,0),new THREE.BoxGeometry(.05,.1,.5).translate(.3,.25,0)]),std({color:0x16181c,roughness:.7}),rb);
   inst(new THREE.BoxGeometry(.02,.2,.2).translate(.27,.62,0),std({color:0xe8ece8,roughness:.5}),rb)}
+// brick pallets on the left sidewalk (wooden pallet, stacked red bricks with a pale strap band)
+{const bp=everyTile((z0,o)=>{for(let z=137;z<P_LEN;z+=251)if(!inGap(z)&&!inGap(z+1.5))o.push(M4(-15.3,0,z0-z,0,rnd(-.2,.2)))});
+  inst(new THREE.BoxGeometry(1.2,.12,.9).translate(0,.06,0),std({color:0x8a6a44,roughness:.9}),bp);
+  inst(new THREE.BoxGeometry(1.05,.7,.76).translate(0,.47,0),std({color:0xa04a35,roughness:.85}),bp);
+  inst(new THREE.BoxGeometry(1.08,.05,.8).translate(0,.5,0),std({color:0xd8d2bc,roughness:.6}),bp)}
 // tan sandbag walls on the left sidewalk (two stacked rows of squashed sacks, upper row offset)
 // stacked concrete drainage pipes on the left sidewalk (two lying side by side + one on top, dark open ends)
 {const cp=everyTile((z0,o)=>{for(let z=19;z<P_LEN;z+=193)if(!inGap(z)&&!inGap(z+2))o.push(M4(-15.4,0,z0-z,0,rnd(-.12,.12)))}),ps=[[-.52,.47],[.52,.47],[0,1.3]];
