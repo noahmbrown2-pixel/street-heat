@@ -651,6 +651,11 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   for(let k=0;k<=12;k++)g.push(new THREE.BoxGeometry(.04,.85,.1).translate(0,.45,-k*.4-.1),new THREE.ConeGeometry(.07,.12,4).rotateY(Math.PI/4).translate(0,.93,-k*.4-.1));
   g.push(new THREE.BoxGeometry(.12,1,.12).translate(0,.5,0),new THREE.BoxGeometry(.12,1,.12).translate(0,.5,-5));
   inst(mergeGeometries(g),std({color:0xe9e6dc,roughness:.7}),pf)}
+// A-frame sandwich-board signs on the left sidewalk (two tilted chalkboard panels, pale frame, warm sign stripe)
+{const sb=everyTile((z0,o)=>{for(let z=19;z<P_LEN;z+=131)if(!inGap(z))o.push(M4(-15.4,0,z0-z,0,-.3))}),t=.2;
+  inst(mergeGeometries([new THREE.BoxGeometry(.6,.85,.04).rotateX(-t).translate(0,.45,.14),new THREE.BoxGeometry(.6,.85,.04).rotateX(t).translate(0,.45,-.14)]),std({color:0xe8e2d0,roughness:.7}),sb);
+  inst(mergeGeometries([new THREE.BoxGeometry(.5,.62,.03).rotateX(-t).translate(0,.47,.158),new THREE.BoxGeometry(.5,.62,.03).rotateX(t).translate(0,.47,-.158)]),std({color:0x1d2a24,roughness:.9}),sb,false);
+  inst(mergeGeometries([new THREE.BoxGeometry(.4,.07,.03).rotateX(-t).translate(0,.62,.164),new THREE.BoxGeometry(.4,.07,.03).rotateX(t).translate(0,.62,-.164)]),std({color:0xf2b84a,roughness:.6}),sb,false)}
 // blue steel oil drums in pairs on the right sidewalk (ribbed body, dark lid ring)
 {const dm=everyTile((z0,o)=>{for(let z=57;z<P_LEN;z+=197)if(!inGap(z)&&!inGap(z+2))for(let k=0;k<2;k++)o.push(M4(15.3,0,z0-z-k*.75,0,k*1.7))});
   inst(mergeGeometries([new THREE.CylinderGeometry(.3,.3,.9,12).translate(0,.45,0),new THREE.CylinderGeometry(.32,.32,.05,12).translate(0,.3,0),new THREE.CylinderGeometry(.32,.32,.05,12).translate(0,.6,0)]),std({color:0x1d4f8c,roughness:.5,metalness:.5}),dm);
