@@ -662,6 +662,10 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.CylinderGeometry(.46,.46,.03,8).rotateY(Math.PI/8).rotateZ(Math.PI/2).translate(.01,2.3,0),std({color:0xf2f2f2,roughness:.5}),sg,false);
   inst(new THREE.CylinderGeometry(.4,.4,.03,8).rotateY(Math.PI/8).rotateZ(Math.PI/2).translate(-.01,2.3,0),std({color:0xc4161c,roughness:.45,emissive:0xc4161c,emissiveIntensity:.1}),sg,false);
   inst(new THREE.BoxGeometry(.02,.1,.5).translate(-.03,2.3,0),std({color:0xf2f2f2,roughness:.5}),sg,false)}
+// stacked cardboard boxes on the left sidewalk (two boxes side by side, a smaller one on top, pale tape strip)
+{const cb=everyTile((z0,o)=>{for(let z=83;z<P_LEN;z+=211)if(!inGap(z)&&!inGap(z+2))o.push(M4(-14.7,0,z0-z,0,rnd(-.25,.25)))});
+  inst(mergeGeometries([new THREE.BoxGeometry(.7,.5,.6).translate(-.4,.25,0),new THREE.BoxGeometry(.6,.4,.6).translate(.35,.2,.05),new THREE.BoxGeometry(.5,.35,.45).translate(-.3,.675,0)]),std({color:0xa9824f,roughness:.95}),cb);
+  inst(mergeGeometries([new THREE.BoxGeometry(.72,.02,.1).translate(-.4,.505,0),new THREE.BoxGeometry(.62,.02,.1).translate(.35,.405,.05)]),std({color:0xd8c9a0,roughness:.6}),cb,false)}
 // tan sandbag walls on the left sidewalk (two stacked rows of squashed sacks, upper row offset)
 {const sb=everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=229)if(!inGap(z)&&!inGap(z+2))o.push(M4(-14.8,0,z0-z,0,rnd(-.15,.15)))}),gs=[];
   for(let r=0;r<2;r++)for(let k=0;k<4-r;k++)gs.push(new THREE.SphereGeometry(.28,7,5).scale(1.1,.55,.75).translate(-.9+k*.6+r*.3,.16+r*.3,0));
