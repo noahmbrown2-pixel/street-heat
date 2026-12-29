@@ -724,6 +724,11 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const sb=everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=229)if(!inGap(z)&&!inGap(z+2))o.push(M4(-14.8,0,z0-z,0,rnd(-.15,.15)))}),gs=[];
   for(let r=0;r<2;r++)for(let k=0;k<4-r;k++)gs.push(new THREE.SphereGeometry(.28,7,5).scale(1.1,.55,.75).translate(-.9+k*.6+r*.3,.16+r*.3,0));
   inst(mergeGeometries(gs),std({color:0xa8946a,roughness:.95}),sb)}
+// striped roadwork barricades on the left sidewalk (white rails with red bands on A-frame legs, amber lamp)
+{const rb=everyTile((z0,o)=>{for(let z=83;z<P_LEN;z+=211)if(!inGap(z)&&!inGap(z+2))o.push(M4(-14.3,0,z0-z,0,rnd(-.2,.2)))}),bx=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z);
+  inst(mergeGeometries([bx(.06,.9,.06,-.8,.45,0),bx(.06,.9,.06,.8,.45,0),bx(1.9,.2,.04,0,.72,0),bx(1.9,.2,.04,0,.42,0)]),std({color:0xe8e6e0,roughness:.7}),rb);
+  inst(mergeGeometries([-.7,-.1,.5].flatMap(x=>[.72,.42].map(y=>bx(.2,.2,.05,x,y,0)))),std({color:0xd02020,roughness:.7}),rb,false);
+  inst(new THREE.SphereGeometry(.07,8,6).translate(.8,.97,0),new THREE.MeshBasicMaterial({color:0xffb020}),rb,false)}
 // pedestrian crossing signals on the right sidewalk (grey pole, black signal box, glowing orange hand panel + push button)
 {const km=std({color:0x1c1f24,roughness:.5,metalness:.4}),hm=new THREE.MeshBasicMaterial({color:0xff9a2a}),cs=everyTile((z0,o)=>{for(let z=19;z<P_LEN;z+=67)if(!inGap(z))o.push(M4(14.4,0,z0-z))});
   inst(new THREE.CylinderGeometry(.045,.045,2.9,6).translate(0,1.45,0),poleMat,cs);
