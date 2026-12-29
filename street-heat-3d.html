@@ -39,6 +39,7 @@ body.playing{cursor:none}
 #rk{position:absolute;right:28px;bottom:86px;font-size:14px;font-weight:700;text-shadow:0 1px 3px #000}
 #msg{position:absolute;left:0;right:0;top:22%;text-align:center;font-size:30px;font-weight:800;letter-spacing:2px;text-shadow:0 3px 8px rgba(0,0,0,.8);opacity:0;transition:opacity .3s}
 #warn{position:absolute;left:0;right:0;bottom:16%;text-align:center;font-size:17px;font-weight:700;color:#ffd0d0;text-shadow:0 2px 6px #000}
+#dn{position:fixed;pointer-events:none;font:800 15px system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8);z-index:5;white-space:nowrap}#dn.h{color:#ffd23a;font-size:20px}#dn.k{color:#ff5a4a}
 #xh{position:fixed;width:0;height:0;pointer-events:none;display:none}
 #xh b{position:absolute;background:#fff;box-shadow:0 0 2px rgba(0,0,0,.9)}
 #xh .t,#xh .d{width:2px;height:8px;left:-1px}#xh .l,#xh .r{height:2px;width:8px;top:-1px}
@@ -1486,7 +1487,8 @@ function unload(e){if(peds.filter(p=>!p.dead).length>=16){e.unloaded=true;return
   for(const s of[-1,1]){if(e.kind!=='cop'&&s>0)break;const dg=new THREE.Group();dg.position.set(s*(e.hw-.02),.75,-.5);const d=new THREE.Mesh(new THREE.BoxGeometry(.06,.72,1.05).translate(0,0,.52),e.mesh.userData.body);d.castShadow=true;dg.add(d);dg.rotation.y=s*1.05;e.mesh.userData.inner.add(dg)}}
 function mkPed(type,x,z){const p={isPed:true,type,kind:type,x,z,h:0,vx:0,vz:0,f:0,y:0,hp:type==='swat'?150:90,dead:false,mesh:buildHuman(type),t:0,tx:x,tz:z,cd:rnd(.8,2),burst:0,bt:0,crouch:false,anim:Math.random()*6,fall:0,deadT:0,pitch:0};
   scene.add(p.mesh);peds.push(p);return p}
-function hurtPed(p,d,dx=0,dz=0,head=false){if(p.dead)return false;p.hp-=d;const y=aimPt.y;sfx('flesh',head?.9:.6);
+function dmgNum(x,y,z,d,head,kill){_v.set(x,y,z).project(camera);if(_v.z>1)return;const e=document.createElement('div');e.id='dn';e.className=kill?'k':head?'h':'';e.textContent=Math.round(d);e.style.left=(_v.x*.5+.5)*innerWidth+rnd(-14,14)+'px';e.style.top=(-_v.y*.5+.5)*innerHeight+'px';document.body.appendChild(e);if(e.animate)e.animate([{transform:'translateY(0) scale(1.3)',opacity:1},{transform:'translateY(-42px) scale(1)',opacity:0}],{duration:650,easing:'ease-out'}).onfinish=()=>e.remove();else setTimeout(()=>e.remove(),650)}
+function hurtPed(p,d,dx=0,dz=0,head=false){if(p.dead)return false;p.hp-=d;const y=aimPt.y;dmgNum(aimPt.x,y,aimPt.z,d,head,p.hp<=0);sfx('flesh',head?.9:.6);
   for(let i=0;i<(head?3:2);i++)emit('smoke',aimPt.x,y,aimPt.z,dx*rnd(1,3),rnd(.2,1),dz*rnd(1,3),rnd(.25,.4),.12,head?.7:.45,{col:0x6e0b0b,a:.85});
   if(head)for(let i=0;i<3;i++)emit('smoke',aimPt.x,y,aimPt.z,dx*rnd(3,6)+rnd(-1,1),rnd(1.5,3.5),dz*rnd(3,6)+rnd(-1,1),rnd(.35,.55),.05,.2,{col:0x8a0f0f,a:.9,drag:1});   // headshots spray a fine blood mist
   if(p.hp>0&&p.hp<(p.type==='swat'?150:90)*.8&&P){const gd=Math.hypot(p.x-P.x,p.z-P.z);if(gd<45){const g0=rnd(170,240),gv=.05*(1-gd/45);blip(g0,g0*.55,.16,gv);setTimeout(()=>blip(g0*1.3,g0*.7,.1,gv*.6),50)}}   // wounded cops grunt when hit
