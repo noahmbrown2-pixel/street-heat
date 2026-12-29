@@ -733,6 +733,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(mergeGeometries([bx(.06,.9,.06,-.8,.45,0),bx(.06,.9,.06,.8,.45,0),bx(1.9,.2,.04,0,.72,0),bx(1.9,.2,.04,0,.42,0)]),std({color:0xe8e6e0,roughness:.7}),rb);
   inst(mergeGeometries([-.7,-.1,.5].flatMap(x=>[.72,.42].map(y=>bx(.2,.2,.05,x,y,0)))),std({color:0xd02020,roughness:.7}),rb,false);
   inst(new THREE.SphereGeometry(.07,8,6).translate(.8,.97,0),new THREE.MeshBasicMaterial({color:0xffb020}),rb,false)}
+// parked scooters on the right sidewalk (two wheels, teal body with a dark seat, handlebar and a pale headlight)
+{const sc=everyTile((z0,o)=>{for(let z=71;z<P_LEN;z+=233)if(!inGap(z)&&!inGap(z+1))o.push(M4(13.6,0,z0-z,0,rnd(-.25,.25)))}),wg=(z)=>new THREE.CylinderGeometry(.19,.19,.1,10).rotateZ(Math.PI/2).translate(0,.19,z);
+  inst(mergeGeometries([wg(.55),wg(-.55),new THREE.BoxGeometry(.05,.55,.05).translate(0,.5,.5).rotateX(-.2),new THREE.BoxGeometry(.5,.05,.05).translate(0,.85,.56)]),std({color:0x16181c,roughness:.7}),sc);
+  inst(mergeGeometries([new THREE.BoxGeometry(.32,.3,.7).translate(0,.42,-.15),new THREE.BoxGeometry(.28,.5,.2).translate(0,.5,.42).rotateX(-.2)]),std({color:0x1f8a86,roughness:.4,metalness:.3}),sc,false);
+  inst(new THREE.BoxGeometry(.3,.08,.5).translate(0,.62,-.2),std({color:0x24201c,roughness:.8}),sc,false);
+  inst(new THREE.SphereGeometry(.07,8,6).translate(0,.8,.64),new THREE.MeshBasicMaterial({color:0xfff2c0}),sc,false)}
 // pedestrian crossing signals on the right sidewalk (grey pole, black signal box, glowing orange hand panel + push button)
 {const km=std({color:0x1c1f24,roughness:.5,metalness:.4}),hm=new THREE.MeshBasicMaterial({color:0xff9a2a}),cs=everyTile((z0,o)=>{for(let z=19;z<P_LEN;z+=67)if(!inGap(z))o.push(M4(14.4,0,z0-z))});
   inst(new THREE.CylinderGeometry(.045,.045,2.9,6).translate(0,1.45,0),poleMat,cs);
