@@ -244,12 +244,13 @@ const sky=skyMesh();sky.renderOrder=-10;scene.add(sky);
 }
 const SUN=new THREE.Vector3(-.42,.78,-.46).normalize();
 const skyGroup=new THREE.Group();scene.add(skyGroup);
+const cloudG=new THREE.Group();skyGroup.add(cloudG);   // clouds drift slowly around the sky
 {const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xfff3d8,fog:false,toneMapped:false,depthWrite:false,blending:THREE.AdditiveBlending}));s.material.color.multiplyScalar(1.6);
   s.position.copy(SUN).multiplyScalar(2600);s.scale.set(700,700,1);skyGroup.add(s);
   const s2=s.clone();s2.material=s.material.clone();s2.material.color.setRGB(6,5.6,5);s2.scale.set(130,130,1);skyGroup.add(s2);
   for(let i=0;i<46;i++){const a=srnd(0,TAU),d=srnd(900,2300),cs=srnd(320,820);
     const c=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,fog:false,toneMapped:false,depthWrite:false,opacity:srnd(.75,1)}));
-    c.position.set(Math.cos(a)*d,srnd(140,520)*(d/1500),Math.sin(a)*d);c.scale.set(cs,cs*srnd(.45,.6),1);skyGroup.add(c)}
+    c.position.set(Math.cos(a)*d,srnd(140,520)*(d/1500),Math.sin(a)*d);c.scale.set(cs,cs*srnd(.45,.6),1);cloudG.add(c)}
   // faint daytime moon: pale disc with a soft halo, opposite the sun
   {const md=new THREE.Vector3(.55,.38,-.74).normalize().multiplyScalar(2500);for(const[sz,op,c]of[[260,.18,0xdfe8ff],[62,.55,0xf2f5ff]]){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:c,fog:false,toneMapped:false,depthWrite:false,opacity:op}));m.position.copy(md);m.scale.set(sz,sz,1);skyGroup.add(m)}}
   // high jet contrail: thin additive streak with a brighter head, rotated to run diagonally across the sky
@@ -1797,7 +1798,7 @@ let camRoll=0,camPF=0,camAc=0;function updateCamera(dt){
   const fov=60+Math.min(sp,75)*.17;if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,.08);camera.updateProjectionMatrix()}
   {const vg=$('vig'),vo=(.6+clamp((sp-30)/50,0,1)*.6).toFixed(2);if(vg&&vg._o!==vo){vg._o=vo;vg.style.opacity=vo;vg.style.setProperty('--sl',clamp((sp-48)/26,0,1).toFixed(2))}}}   // speed vignette: edges darken at high speed
 function syncWorld(){world.position.z=Math.round(P.z/P_LEN)*P_LEN;
-  skyGroup.position.set(camera.position.x,0,camera.position.z);updBirds(performance.now()/1000);sky.position.copy(camera.position);
+  skyGroup.position.set(camera.position.x,0,camera.position.z);updBirds(performance.now()/1000);cloudG.rotation.y=performance.now()*2e-6;sky.position.copy(camera.position);
   sun.position.set(P.x+SUN.x*150,SUN.y*150,P.z+SUN.z*150);sun.target.position.set(P.x,0,P.z-15)}
 
 // ================= HUD =================
