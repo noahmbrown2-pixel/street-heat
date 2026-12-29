@@ -414,6 +414,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.BoxGeometry(.9,1.15,.55).translate(0,.575,0),std({color:0x8d9399,roughness:.55,metalness:.3}),jp);
   inst(new THREE.BoxGeometry(.04,.95,.02).translate(0,.6,.28),std({color:0x2a2d31,roughness:.6}),jp,false);
   inst(new THREE.BoxGeometry(.16,.12,.02).translate(.28,.9,.28),std({color:0xf2c200,roughness:.5}),jp,false)}
+// blue street mailboxes on the left sidewalk (rounded top, dark mail slot)
+{const mx=everyTile((z0,o)=>{for(let z=109;z<P_LEN;z+=197)if(!inGap(z)&&!inGap(z+2))o.push(M4(-14.5,0,z0-z,0,Math.PI/2))});
+  inst(new THREE.BoxGeometry(.55,.95,.5).translate(0,.7,0),std({color:0x1f4fa8,roughness:.45,metalness:.2}),mx);
+  inst(new THREE.CylinderGeometry(.25,.25,.55,10,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2).translate(0,1.175,0),std({color:0x1f4fa8,roughness:.45,metalness:.2}),mx,false);
+  inst(new THREE.BoxGeometry(.04,.07,.34).translate(-.28,1.0,0),std({color:0x101214,roughness:.6}),mx,false);
+  inst(new THREE.BoxGeometry(.5,.2,.5).translate(0,.1,0),std({color:0x2a2d31,roughness:.7}),mx,false)}
 // green mile-marker posts on the left shoulder (grey post, green plate with a white stripe)
 {const mp=everyTile((z0,o)=>{for(let z=95;z<P_LEN;z+=160)o.push(M4(-12.4,0,z0-z,0,Math.PI/2))});
   inst(new THREE.BoxGeometry(.07,1.3,.07).translate(0,.65,0),std({color:0x8d949b,roughness:.5,metalness:.4}),mp);
