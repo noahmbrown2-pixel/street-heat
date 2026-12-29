@@ -686,6 +686,11 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.CylinderGeometry(.3,.25,.95,8).scale(1,1,.85).translate(0,.5,0),std({color:0x1f5fb0,roughness:.6}),rb);
   inst(mergeGeometries([new THREE.BoxGeometry(.64,.06,.55).translate(0,1,0),new THREE.BoxGeometry(.05,.1,.5).translate(.3,.25,0)]),std({color:0x16181c,roughness:.7}),rb);
   inst(new THREE.BoxGeometry(.02,.2,.2).translate(.27,.62,0),std({color:0xe8ece8,roughness:.5}),rb)}
+// green street litter bins on the right sidewalk (tapered drum, dark rim and lid, pale band)
+{const lb=everyTile((z0,o)=>{for(let z=89;z<P_LEN;z+=181)if(!inGap(z)&&!inGap(z+1))o.push(M4(13.2,0,z0-z))});
+  inst(new THREE.CylinderGeometry(.27,.22,.85,10).translate(0,.43,0),std({color:0x2f6b44,roughness:.55,metalness:.3}),lb);
+  inst(mergeGeometries([new THREE.CylinderGeometry(.29,.29,.07,10).translate(0,.88,0),new THREE.CylinderGeometry(.2,.2,.06,8).translate(0,.94,0)]),std({color:0x1a1c20,roughness:.6}),lb,false);
+  inst(new THREE.CylinderGeometry(.268,.262,.08,10).translate(0,.6,0),std({color:0xd8d8cc,roughness:.6}),lb,false)}
 // yield signs on the left sidewalk (grey pole, red downward triangle with a smaller white one on top, facing the road)
 {const ys=everyTile((z0,o)=>{for(let z=103;z<P_LEN;z+=223)if(!inGap(z))o.push(M4(-15.9,0,z0-z))});
   inst(new THREE.CylinderGeometry(.04,.04,2.2,6).translate(0,1.1,0),poleMat,ys);
