@@ -679,6 +679,9 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const cb=everyTile((z0,o)=>{for(let z=83;z<P_LEN;z+=211)if(!inGap(z)&&!inGap(z+2))o.push(M4(-14.7,0,z0-z,0,rnd(-.25,.25)))});
   inst(mergeGeometries([new THREE.BoxGeometry(.7,.5,.6).translate(-.4,.25,0),new THREE.BoxGeometry(.6,.4,.6).translate(.35,.2,.05),new THREE.BoxGeometry(.5,.35,.45).translate(-.3,.675,0)]),std({color:0xa9824f,roughness:.95}),cb);
   inst(mergeGeometries([new THREE.BoxGeometry(.72,.02,.1).translate(-.4,.505,0),new THREE.BoxGeometry(.62,.02,.1).translate(.35,.405,.05)]),std({color:0xd8c9a0,roughness:.6}),cb,false)}
+// steel bike racks on the left sidewalk (a row of four inverted-U hoops)
+{const br=everyTile((z0,o)=>{for(let z=61;z<P_LEN;z+=239)if(!inGap(z)&&!inGap(z+2))o.push(M4(-15.1,0,z0-z,0,rnd(-.1,.1)))});
+  inst(mergeGeometries([0,1,2,3].map(k=>new THREE.TorusGeometry(.36,.025,6,12,Math.PI).translate(0,.42,0).rotateY(Math.PI/2).translate(0,0,-.9+k*.6))),std({color:0x8d949b,metalness:.7,roughness:.35}),br)}
 // tan sandbag walls on the left sidewalk (two stacked rows of squashed sacks, upper row offset)
 // stacked concrete drainage pipes on the left sidewalk (two lying side by side + one on top, dark open ends)
 {const cp=everyTile((z0,o)=>{for(let z=19;z<P_LEN;z+=193)if(!inGap(z)&&!inGap(z+2))o.push(M4(-15.4,0,z0-z,0,rnd(-.12,.12)))}),ps=[[-.52,.47],[.52,.47],[0,1.3]];
