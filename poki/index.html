@@ -1101,7 +1101,8 @@ function casing(x,y,z,rx,rz,cvx=0,cvz=0,sc=1){const c=casings[csI++%casings.leng
 const mkMat=new THREE.SpriteMaterial({map:dTex((g,n)=>{g.fillStyle='#ff2a2a';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=5;g.beginPath();g.moveTo(n*.18,n*.25);g.lineTo(n*.82,n*.25);g.lineTo(n/2,n*.78);g.closePath();g.stroke();g.fill()}),sizeAttenuation:false,depthTest:false,toneMapped:false,transparent:true});
 const mzLight=new THREE.PointLight(0xffb060,0,14,1.6);scene.add(mzLight);
 for(const[k,c]of[['r',0xff2030],['b',0x3a66ff],['w',0xfff0c8]])HALO[k]=new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:k==='w'?.45:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
-const sirenL=new THREE.PointLight(0xff1130,0,26,1.6);scene.add(sirenL);
+const sirenL=new THREE.PointLight(0xff1130,0,26,1.6);scene.add(sirenL);const burnL=new THREE.PointLight(0xff7a22,0,16,1.7);scene.add(burnL);   // flickering glow from the nearest burning wreck
+
 // steam venting from manholes near the camera
 let steamT=0;function updSteam(dt){if((steamT-=dt)>0)return;steamT=.08;const cz=camera.position.z,kc=Math.round(-cz/P_LEN);for(let k=kc-1;k<=kc+1;k++)for(let i=0;i<3;i+=2){const lz=33+170*i,z=-k*P_LEN-lz;if(Math.abs(z-cz)<80&&!inGap(lz))emit('smoke',[-4,0,4,-8][i%4]+rnd(-.15,.15),.05,z+rnd(-.15,.15),rnd(-.15,.15),rnd(.9,1.4),rnd(-.15,.15),rnd(1.5,2.3),.3,1.7,{col:0xe2e2e2,a:.26,drag:1,buoy:.5})}}
 // wind-blown litter: paper scraps tumble across the road near the camera (one instanced mesh)
@@ -1758,6 +1759,7 @@ function update(dt){time+=state==='play'?dt:0;
   for(const e of live){if(e.dead)continue;const k=e.hp/e.max;{const bm=e.mesh&&e.mesh.userData.body;if(bm&&k<.6){const u=bm.userData;u.c0=u.c0||bm.color.clone();bm.color.copy(u.c0).multiplyScalar(.4+.6*clamp(k/.6,0,1))}}if(k<.45&&(e.smT-=dt)<=0){const[dx,dz]=fwdOf(e);e.smT=k<.2?.04:.09;
       emit('smoke',e.x+dx*e.hl*.6,.9,e.z+dz*e.hl*.6,rnd(-.4,.4)+e.vx*.3,rnd(1,2.5),rnd(-.4,.4)+e.vz*.3,rnd(1,1.8),.7,3.4,{col:k<.2?0x2a2a2a:0x9a9a9a,a:.6,buoy:1});
       if(k<.2){emit('fire',e.x+dx*e.hl*.6,1,e.z+dz*e.hl*.6,e.vx*.8,1,e.vz*.8,.25,.6,1.4,{a:.9});if(Math.random()<.12)spark(e.x+dx*e.hl*.6,.9,e.z+dz*e.hl*.6,3,4,2);if(e!==P&&Math.random()<.025){const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<50){const v=.06*(1-d/50),f=rnd(70,110);blip(f*2,f*.6,.09,v);setTimeout(()=>blip(f*1.6,f*.5,.07,v*.8),90)}}}}}   // burning wrecks sputter and cough   // dying engines throw electrical sparks
+  {let bn=null,bd=1e9;for(const e of live)if(!e.dead&&e.hp/e.max<.2){const d=(e.x-P.x)**2+(e.z-P.z)**2;if(d<bd){bd=d;bn=e}}if(bn&&bd<40*40){burnL.position.set(bn.x,1.4,bn.z);burnL.intensity=(26+14*Math.sin(time*31)+8*Math.sin(time*53+1))*(1-Math.sqrt(bd)/40)}else burnL.intensity=0}
   // cull far entities
   for(const e of ents){if(e===P||e.removed)continue;const rel=e.z-P.z;
     if(rel>(isCop(e)&&!e.dead&&!e.block?420:160)||rel<-950){removeEnt(e)}}
