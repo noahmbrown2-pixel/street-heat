@@ -1575,9 +1575,10 @@ function aiPed(p,dt){if(p.dead){fallHuman(p,dt);p.deadT+=dt;if(p.pool>0&&(p.pool
   p.crouch=ml<=.6&&p.burst<=0&&p.cd>.4&&!!p.cover;if(p.sup>0){p.sup-=dt;p.crouch=true;p.burst=0;p.cd=Math.max(p.cd,.35)}const face=p.f>1&&p.burst<=0?Math.atan2(-p.vx,-p.vz):Math.atan2(-(P.x-p.x),-(P.z-p.z));p.h+=angDiff(face,p.h)*(1-Math.exp(-10*dt));
   if(state==='play'&&!P.dead&&d<80){p.cd-=dt;const moving=ml>.6;
     if(p.burst>0){if((p.bt-=dt)<=0){p.bt=p.type==='swat'?.11:.3;p.burst--;enemyShot(p)}}
-    else if(p.cd<=0&&(!moving||Math.random()<.4)){p.burst=p.type==='swat'?rnd(4,7)|0:rnd(2,4)|0;p.cd=(p.type==='swat'?rnd(1.2,2.2):rnd(1.6,3))*(wnd?1.6:1);if((p.mag=(p.mag??(p.type==='swat'?30:15))-p.burst)<=0){p.mag=p.type==='swat'?30:15;p.cd+=1.8;if(d<45){blip(520,300,.05,.04*(1-d/45));setTimeout(()=>blip(1500,900,.02,.03*(1-d/45)),45)}}}}
+    else if(p.cd<=0&&(!moving||Math.random()<.4)){p.burst=p.type==='swat'?rnd(4,7)|0:rnd(2,4)|0;p.cd=(p.type==='swat'?rnd(1.2,2.2):rnd(1.6,3))*(wnd?1.6:1);if((p.mag=(p.mag??(p.type==='swat'?30:15))-p.burst)<=0){p.mag=p.type==='swat'?30:15;p.cd+=1.8;p.rl=1.6;if(d<45){blip(520,300,.05,.04*(1-d/45));setTimeout(()=>blip(1500,900,.02,.03*(1-d/45)),45)}}}}
   p.pitch=0;poseHuman(p,dt,p.burst>0||d<45,p.f>1,p.crouch);
   if(p.kick>0){p.kick=Math.max(0,p.kick-dt*8);const u=p.mesh.userData;u.gun.rotation.x-=p.kick*.22;u.torso.rotation.x-=p.kick*.06;u.arms[1].sh.rotation.x+=p.kick*.1}   // cop gun kicks up on every shot
+  if(p.rl>0){p.rl-=dt;const u=p.mesh.userData;u.gun.rotation.x+=.55*Math.min(1,p.rl*4);u.torso.rotation.x+=.07*Math.min(1,p.rl*4)}   // cops lower their gun and hunch while swapping magazines
   if(wnd&&p.f>1&&d<40&&(p.bd=(p.bd||0)+p.f*dt)>3.2){p.bd=0;bloodPool(p.x+rnd(-.15,.15),p.z+rnd(-.15,.15),rnd(.18,.3))}   // wounded cops leave a blood trail
   if(wnd&&d<35&&(p.gn=(p.gn??rnd(.5,2))-dt)<=0){p.gn=rnd(2.5,5);const v=.035*(1-d/35),f0=rnd(150,210);blip(f0,f0*.6,.3,v);setTimeout(()=>blip(f0*1.5,f0*.8,.18,v*.6),90)}   // badly wounded cops groan
   if(p.f>1.5&&d<40){p.stp=(p.stp||0)+p.f*dt;if(p.stp>2){p.stp=0;sfx('step',.5*(1-d/40)*rnd(.7,1));if(p.f>5&&d<35)emit('smoke',p.x-p.vx/p.f*.3,.08,p.z-p.vz/p.f*.3,rnd(-.3,.3)-p.vx*.08,rnd(.3,.6),rnd(-.3,.3)-p.vz*.08,rnd(.35,.6),.12,.55,{col:0xb5aa96,a:.28,drag:2})}}
