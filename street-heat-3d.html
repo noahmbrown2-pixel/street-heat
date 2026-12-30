@@ -1818,7 +1818,8 @@ function syncWorld(){world.position.z=Math.round(P.z/P_LEN)*P_LEN;
 // ================= HUD =================
 let arPrev=0,arHit=0;const arSeg=[...document.querySelectorAll('#arbox b')],starsEl=$('stars'),hpSeg=[...document.querySelectorAll('#hpbar b')],mm=$('mm').getContext('2d');
 let lastHud='';
-let wpnKey='',lastSt=0;function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<span class="${i<st?'on'+(st>lastSt&&i===st-1&&lastSt>0?' up':''):''}">★</span>`;if(st>lastSt&&lastSt>0)radio();lastSt=st;
+let wpnKey='',lastSt=0;function hud(){const st=stars();let h='';for(let i=0;i<6;i++)h+=`<span class="${i<st?'on'+(st>lastSt&&i===st-1&&lastSt>0?' up':''):''}">★</span>`;if(st>lastSt&&lastSt>0)radio();else if(st<lastSt&&state==='play'){sfx('hit',.5);blip(980,980,.06,.04);setTimeout(()=>blip(740,740,.09,.04),90)}lastSt=st;   // lower wanted level: descending dispatch chirp
+  
   if(h!==lastHud){starsEl.innerHTML=h;lastHud=h}
   {const f=st>=6?1:heat-st,bi=$('hb').firstChild;bi.style.width=(clamp(f,0,1)*100).toFixed(0)+'%'}
   {const a=onFoot?me.armor/100:0;$('arbox').style.display=onFoot?'flex':'none';arSeg.forEach((b,i)=>{b.style.width=clamp(a*4-i,0,1)*100+'%';b.style.background=a>0&&a<.25?'#ff7a9a':''});if(onFoot){if(a<arPrev-.003)arHit=.25;arPrev=a;arHit=Math.max(0,arHit-.016);$('arbox').style.filter=arHit>0?'brightness(2.2) drop-shadow(0 0 5px #c9b8ff)':''}}
