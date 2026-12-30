@@ -34,7 +34,7 @@ body.playing{cursor:none}
 #wpn{position:absolute;left:22px;bottom:160px;display:flex;gap:8px}
 #wpn div{width:30px;height:30px;border-radius:50%;background:rgba(30,30,36,.6);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
 #wpn div.sel{background:#f4c430;color:#222}
-#spd{position:absolute;right:26px;bottom:22px;text-align:right;text-shadow:0 2px 4px rgba(0,0,0,.8)}
+#spd{background:linear-gradient(#ffd24a,#ffd24a) no-repeat 100% 100%/var(--rl,0%) 3px;padding-bottom:4px;position:absolute;right:26px;bottom:22px;text-align:right;text-shadow:0 2px 4px rgba(0,0,0,.8)}
 #spd b{display:inline-block;transform-origin:100% 100%;font-size:54px;font-style:italic;font-weight:800;line-height:1}
 #spd span{font-size:15px;font-weight:700;margin-left:4px;opacity:.8}
 #rk{position:absolute;right:28px;bottom:86px;font-size:14px;font-weight:700;text-shadow:0 1px 3px #000}
@@ -1830,10 +1830,10 @@ let wpnKey='',lastSt=0;function hud(){const st=stars();let h='';for(let i=0;i<6;
     xh.classList.toggle('lo',onFoot&&me.mag[me.wpn]<=Math.ceil(WPN[me.wpn].mag*.25)&&me.rel<=0);xh.classList.toggle('on',!!aimTarget&&(aimTarget.isPed||isCop(aimTarget)||!!aimTarget.mesh.userData.rotor));b[5].style.opacity=hitT>0?1:0;
     {const r=b[6],on=onFoot&&me.rel>0;r.style.opacity=on?.85:0;if(on)r.style.background=`conic-gradient(#ffd24a ${(1-me.rel/WPN[me.wpn].rel)*360}deg,rgba(255,255,255,.18) 0)`}}
   {const k=onFoot?me.wpn+me.nades:'car';if(k!==wpnKey){wpnKey=k;$('wpn').innerHTML=onFoot?['pistol','rifle','shotgun'].map((w,i)=>`<div class="${w===me.wpn?'sel':''}">${['PST','RFL','SHG'][i]}</div>`).join('')+`<div style="${me.nades<=0?'opacity:.4;color:#ff6a55':me.nades<=1?'color:#ffc861':''}">G×${me.nades}</div>`:'<div class="sel">SMG</div><div>RKT</div>'}}
-  if(onFoot){$('spd').firstChild.textContent=me.rel>0?'…':me.mag[me.wpn];{const k=clamp(1-(time-(me.rdT||-9))/.3,0,1);$('spd').firstChild.style.transform=k>0?`scale(${1+k*.35})`:'';$('spd').firstChild.style.color=me.rel<=0&&me.mag[me.wpn]<=Math.ceil(WPN[me.wpn].mag*.25)?(time*6%1<.5||me.mag[me.wpn]>0?'#ff5a4a':'#ffb0a0'):''}   // ammo counter pops when a reload finishes
+  if(onFoot){$('spd').firstChild.textContent=me.rel>0?'…':me.mag[me.wpn];$('spd').style.setProperty('--rl',me.rel>0?(100-me.rel/WPN[me.wpn].rel*100).toFixed(0)+'%':'0%');{const k=clamp(1-(time-(me.rdT||-9))/.3,0,1);$('spd').firstChild.style.transform=k>0?`scale(${1+k*.35})`:'';$('spd').firstChild.style.color=me.rel<=0&&me.mag[me.wpn]<=Math.ceil(WPN[me.wpn].mag*.25)?(time*6%1<.5||me.mag[me.wpn]>0?'#ff5a4a':'#ffb0a0'):''}   // ammo counter pops when a reload finishes
   $('spd').style.color=me.rel<=0&&me.mag[me.wpn]<=Math.ceil(WPN[me.wpn].mag*.25)?(Math.sin(time*14)>0?'#ff4a3a':'#ffb0a0'):'';$('spd').lastChild.textContent=me.rel>0?'RELOADING':'/ '+WPN[me.wpn].mag;
     $('warn').textContent=!document.pointerLockElement&&!isTouch?'CLICK TO AIM':nearCar()?(isTouch?'TAP CAR TO ':'PRESS F TO ')+'ENTER VEHICLE':me.rel<=0&&me.mag[me.wpn]<=Math.ceil(WPN[me.wpn].mag*.25)?(me.mag[me.wpn]<=0?'EMPTY — ':'LOW AMMO — ')+(isTouch?'TAP RELOAD':'PRESS R TO RELOAD'):''}
-  else{{const mph=Math.abs(P.f)*2.237;$('spd').style.color=mph>115?'#ff6a55':mph>85?'#ffc861':''}$('spd').lastChild.textContent='MPH';if(!$('warn').textContent&&Math.abs(P.f)<3)$('warn').textContent=(isTouch?'TAP CAR TO ':'PRESS F TO ')+'GET OUT AND FIGHT'}
+  else{$('spd').style.setProperty('--rl','0%');{const mph=Math.abs(P.f)*2.237;$('spd').style.color=mph>115?'#ff6a55':mph>85?'#ffc861':''}$('spd').lastChild.textContent='MPH';if(!$('warn').textContent&&Math.abs(P.f)<3)$('warn').textContent=(isTouch?'TAP CAR TO ':'PRESS F TO ')+'GET OUT AND FIGHT'}
   // minimap (player-centred, up = forward along the highway)
   const W=220,H=130,sc=.32,cx=W/2,cy=H*.68,X=x=>cx+(x-P.x)*sc,Z=z=>cy+(z-P.z)*sc;
   mm.fillStyle='rgba(28,40,32,.82)';mm.fillRect(0,0,W,H);
