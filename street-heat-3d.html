@@ -1144,7 +1144,8 @@ function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
   wnd=AC.createBufferSource();wnd.buffer=noiseBuf;wnd.loop=true;{const hp=AC.createBiquadFilter();hp.type='bandpass';hp.frequency.value=420;hp.Q.value=.7;wndG=AC.createGain();wndG.gain.value=0;wnd.connect(hp);hp.connect(wndG);wndG.connect(AC.destination);wnd.start()}}catch(e){AC=null}}
 function blip(f0,f1,dur,vol){if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur)}
-function sfx(kind,vol=1){if(!AC||muted||vol<=.01)return;if(kind==='shot'&&vol>.6)sfx('thump',vol);const t=AC.currentTime,src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;src.connect(f);f.connect(g);g.connect(AC.destination);
+function sfx(kind,vol=1,pan=0){if(!AC||muted||vol<=.01)return;if(kind==='shot'&&vol>.6)sfx('thump',vol,pan);const t=AC.currentTime,src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=noiseBuf;src.connect(f);f.connect(g);if(pan&&AC.createStereoPanner){const sp=AC.createStereoPanner();sp.pan.value=pan;g.connect(sp);sp.connect(AC.destination)}else g.connect(AC.destination);   // pan: -1 left .. 1 right
+
   const S={thump:['lowpass',240,.16,.5],shot:['bandpass',1600,.08,.12],boom:['lowpass',380,1.4,.7],rocket:['lowpass',900,.45,.25],hit:['highpass',2800,.06,.1],crash:['lowpass',650,.35,.35],scrape:['highpass',1800,.12,.05],tink:['highpass',5200,.04,.07],flesh:['lowpass',520,.1,.32],step:['lowpass',420,.07,.22],beat:['lowpass',150,.16,.55],whiz:['bandpass',3600,.15,.2],screech:['bandpass',2300,.2,.1],pass:['bandpass',650,.38,.22],breath:['bandpass',950,.42,.1]}[kind];
   if(kind==='shot'||kind==='boom'||kind==='rocket'){const eg=AC.createGain();eg.gain.value=kind==='boom'?.5:.28;g.connect(eg);eg.connect(echo)}
   f.type=S[0];f.frequency.value=S[1];g.gain.setValueAtTime(S[3]*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+S[2]);src.start(t,Math.random()*.5);src.stop(t+S[2])}
@@ -1308,20 +1309,21 @@ function explosion(x,y,z,big=1,src){const vol=clamp(1-Math.hypot(x-P.x,z-P.z)/70
 function muzzle(x,y,z,s=1){emit('glow',x,y,z,0,0,0,.06,1.2*s,1.8*s,{col:0xffd080,a:1,k:4})}
 function dirHit(x,z){const o=onFoot&&me?me:P;ddA=Math.atan2(x-o.x,z-o.z);ddT=1}
 function enemyShot(e,isHeli){if(e.isPed)e.kick=1;const ox=e.x,oy=isHeli?e.y-1.5:e.isPed?(e.crouch?1.05:1.42):1.4,oz=e.z,d=Math.hypot(P.x-ox,P.z-oz);
+  const lh=onFoot?me.yaw:camH,pn=d>1?clamp(((ox-(onFoot?me.x:P.x))*Math.cos(lh)-(oz-(onFoot?me.z:P.z))*Math.sin(lh))/d*.8,-.8,.8):0;   // stereo pan of the shooter relative to the view
   if(!isHeli&&d<45&&mzLight.intensity<8){mzLight.position.set(ox,oy,oz);mzLight.intensity=40*(1-d/60)}   // enemy gunfire briefly lights the street
   if(e.isPed&&d<45)casing(ox,oy,oz,Math.cos(e.h),-Math.sin(e.h));   // cops eject shells on every shot, incl. on-foot fights
   let hitP=clamp(.5-d/170-Math.abs(P.f)/260-Math.abs(P.vx)/70,.06,.5);let tx,ty,tz;   // weaving sideways makes you harder to hit
   if(onFoot){hitP=clamp(.3-d/140,.04,.3)*(me.f>2?.7:1)*(me.crouch?.6:1)*(e.isPed?(e.hp<(e.type==='swat'?150:90)*.35?.6:1):.8);   // badly wounded cops shoot worse
     const b=!isHeli&&blocker(ox,oz,P.x,P.z,e.isPed?null:e);if(b&&(me.crouch||Math.random()<.6)){const t=rnd(.55,.9);tx=lerp(ox,P.x,t);tz=lerp(oz,P.z,t);ty=rnd(.5,1.2);spark(tx,ty,tz,6,4,2);emit('smoke',tx,ty,tz,rnd(-.3,.3),.4,rnd(-.3,.3),rnd(.3,.5),.18,.8,{col:0xb5aa96,a:.4,drag:2});   // shots into cover kick up dust
-      tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz,.7);sfx('shot',.5*clamp(1-d/220,.05,1));sfx('hit',.2);return}
+      tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz,.7);sfx('shot',.5*clamp(1-d/220,.05,1),pn);sfx('hit',.2);return}
     if(Math.random()<hitP){dirHit(ox,oz);hurt(me,isHeli?7:e.kind==='swat'?7:5);tx=me.x;ty=rnd(.9,1.5);tz=me.z;emit('smoke',tx,ty,tz,0,.5,0,.4,.2,.6,{col:0x6e0b0b,a:.7});sfx('hit',.5);
-      tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz,.7);sfx('shot',.55*clamp(1-d/220,.05,1));return}
+      tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz,.7);sfx('shot',.55*clamp(1-d/220,.05,1),pn);return}
     const a=Math.random()*TAU,r=rnd(.8,4);tx=P.x+Math.cos(a)*r;ty=.03;tz=P.z+Math.sin(a)*r;spark(tx,.05,tz,10,4,5);emit('smoke',tx,.3,tz,0,.8,0,rnd(.5,.9),.3,1.4,{col:0xb5aa96,a:.5,drag:2});
-    tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz,.7);sfx('shot',.55*clamp(1-d/220,.05,1));setTimeout(()=>sfx('whiz',clamp(1.3-r*.25,.3,1)),30+d*1.5);return}
+    tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz,.7);sfx('shot',.55*clamp(1-d/220,.05,1),pn);setTimeout(()=>sfx('whiz',clamp(1.3-r*.25,.3,1)),30+d*1.5);return}
   if(Math.random()<hitP){dirHit(ox,oz);tx=P.x+rnd(-.7,.7);ty=rnd(.6,1.2);tz=P.z+rnd(-1.6,1.6);hurt(P,isHeli?6:e.kind==='swat'?5:4);spark(tx,ty,tz,7,5,2);sfx('hit',.45);if(P.mesh&&!P.dead){P.mesh.updateMatrixWorld();_v.set(ox,0,oz);P.mesh.worldToLocal(_v);const sd=_v.x<0?-1:1;_n.set(sd,0,0);_v2.set(sd*.93,rnd(.55,.95),rnd(-1.4,1.4));decal(P.mesh,_v2,_n,rnd(.09,.14),holeMat)}}   // enemy fire leaves bullet holes in your doors
   else{const a=Math.random()*TAU,r=rnd(2.2,8);tx=P.x+Math.cos(a)*r+P.vx*.12;ty=.03;tz=P.z+Math.sin(a)*r+P.vz*.12;spark(tx,.05,tz,16,6,7);
     emit('fire',tx,.25,tz,0,1,0,.08,.6,1.2,{a:.8});if(Math.random()<.45)emit('smoke',tx,.4,tz,P.vx*.3,1,P.vz*.3,rnd(.6,1.1),.5,2.6,{col:0xb5aa96,a:.55,drag:2});if(r<5)setTimeout(()=>sfx('whiz',clamp(1.1-r*.15,.25,.9)),30+d*1.5);if(r<3)shake+=.06*(3-r)}   // close misses jolt the view
-  tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz);sfx('shot',.55*clamp(1-d/220,.05,1))}
+  tracer(ox,oy,oz,tx,ty,tz,0xffb060);muzzle(ox,oy,oz);sfx('shot',.55*clamp(1-d/220,.05,1),pn)}
 function hurtHeli(h,d){if(h.dead)return;h.hp-=d;if(h.hp<=0){h.dead=true;h.spin=rnd(2,4)*(Math.random()<.5?-1:1);explosion(h.x,h.y,h.z,.7);kills++;heat+=.4;popup('HELICOPTER DOWN')}}
 const ray=new THREE.Raycaster(),_ndc=new THREE.Vector2(),_sph=new THREE.Sphere(),_hit=new THREE.Vector3(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 let aimTarget=null;const aimPt=new THREE.Vector3();
