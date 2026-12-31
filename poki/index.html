@@ -705,6 +705,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const bo=everyTile((z0,o)=>{for(let z=47;z<P_LEN;z+=191)if(!inGap(z)&&!inGap(z+3.2))for(let k=0;k<4;k++)o.push(M4(14.4,0,z0-z-k*1.1))});
   inst(mergeGeometries([new THREE.CylinderGeometry(.09,.09,.85,8).translate(0,.43,0),new THREE.SphereGeometry(.09,8,5,0,TAU,0,Math.PI/2).translate(0,.85,0)]),std({color:0xe8b400,roughness:.5,metalness:.2}),bo);
   inst(new THREE.CylinderGeometry(.093,.093,.1,8).translate(0,.62,0),std({color:0xf2f2ee,roughness:.35,emissive:0xf2f2ee,emissiveIntensity:.12}),bo,false)}
+// newspaper vending boxes on the right sidewalk (red body, dark base, pale window, chrome top)
+{const nb=everyTile((z0,o)=>{for(let z=71;z<P_LEN;z+=167)if(!inGap(z)&&!inGap(z+1))o.push(M4(15.2,0,z0-z,0,Math.PI/2),M4(15.2,0,z0-z-.6,0,Math.PI/2))});
+  inst(new THREE.BoxGeometry(.45,.85,.4).translate(0,.55,0),std({color:0xb3262b,roughness:.45,metalness:.2}),nb);
+  inst(new THREE.BoxGeometry(.4,.14,.36).translate(0,.07,0),std({color:0x2a2c30,roughness:.7}),nb,false);
+  inst(new THREE.BoxGeometry(.3,.3,.02).translate(0,.72,-.2),std({color:0xdfe6e8,roughness:.3,metalness:.3}),nb,false);
+  inst(new THREE.BoxGeometry(.47,.04,.42).translate(0,.99,0),std({color:0xb8bcc2,roughness:.3,metalness:.8}),nb,false)}
 // dark-green sidewalk trash cans on the left (tapered bin, domed lid with a dark opening, light rim band)
 {const tc=everyTile((z0,o)=>{for(let z=29;z<P_LEN;z+=131)if(!inGap(z)&&!inGap(z+1))o.push(M4(-14.7,0,z0-z))});
   inst(new THREE.CylinderGeometry(.3,.24,.85,10).translate(0,.43,0),std({color:0x2d4a3a,roughness:.55,metalness:.3}),tc);
