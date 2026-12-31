@@ -1396,6 +1396,7 @@ function aiCop(e,dt){if(e.block){if(e.ctrl>0)e.ctrl-=dt;drive(e,0,0,true,dt);
   else if(rel>14){tx=P.x+e.side*2.6;want=pf+clamp(rel*.55,6,40)}
   else if(rel>-5){tx=P.x+e.side*.2;want=pf+(rel>3?6:2)}
   else{tx=P.x;want=Math.max(0,pf-7)}
+  if(e.hp<e.max*.3&&state==='play')want=Math.min(want,pf*.8);   // badly damaged cop cars ease off and fall back
   tx=clamp(tx,-7.5,7.5);
   if(e.rev>0){e.rev-=dt;drive(e,-1,-clamp(angDiff(0,e.h),-1,1),false,dt);return}
   const look=Math.max(10,Math.abs(e.f)*.45),hdes=Math.atan2(-(tx-e.x),look);
