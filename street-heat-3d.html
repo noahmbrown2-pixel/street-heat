@@ -1687,7 +1687,7 @@ function updFoot(dt){const aiming=(mR||tch.tAim)&&!me.rel;me.aimK=lerp(me.aimK,a
   if(me.bh>0){me.bh=Math.max(0,me.bh-dt*.18);if(me.bh>.4&&me.shootT<.3&&Math.random()<dt*9){me.mesh.userData.muzzle.getWorldPosition(_v);emit('smoke',_v.x,_v.y,_v.z,rnd(-.05,.05),rnd(.5,.8),rnd(-.05,.05),rnd(.6,.9),.06,.8,{col:0xd8d8d8,a:.22,drag:1.5})}}   // hot barrel wisps after sustained fire
   me.shootT-=dt;if(me.rel>0){const hf=WPN[me.wpn].rel*.45;me.rel-=dt;if(me.rel<=hf&&me.rel+dt>hf){blip(520,300,.05,.05);setTimeout(()=>blip(1500,900,.02,.04),45)}if(me.rel<=0){me.rel=0;me.rdT=time;me.mag[me.wpn]=WPN[me.wpn].mag;blip(900,500,.04,.05);setTimeout(()=>blip(260,180,.07,.06),60)}}
   if(keys.Digit1)setWeapon('pistol');if(keys.Digit2)setWeapon('rifle');if(keys.Digit3)setWeapon('shotgun');
-  if(keys.KeyG&&!me.gHeld&&me.nades>0)throwNade();me.gHeld=!!keys.KeyG;if((nadeT+=dt)>20&&me.nades<5){nadeT=0;me.nades++}
+  if(keys.KeyG&&!me.gHeld&&me.nades>0)throwNade();me.gHeld=!!keys.KeyG;if((nadeT+=dt)>20&&me.nades<5){nadeT=0;me.nades++;flashMsg('GRENADE +1');blip(700,1500,.08,.05);setTimeout(()=>blip(1500,1900,.05,.04),70)}   // grenade resupply cue
   gunCd-=dt;rkCd-=dt;hitT-=dt;{const r=castShot(0,0,0);aimTarget=r.hit&&!r.hit.dead?r.hit:null}
   if(isTouch&&(tch.tSh||tch.tAim)){let bt=null,ba=.38;for(const q of peds){if(q.dead)continue;const dx=q.x-me.x,dz=q.z-me.z,d=Math.hypot(dx,dz);if(d>60)continue;const a=Math.abs(angDiff(Math.atan2(-dx,-dz),me.yaw));if(a<ba){ba=a;bt=q}}
     if(bt){const dx=bt.x-me.x,dz=bt.z-me.z,d=Math.hypot(dx,dz);me.yaw+=clamp(angDiff(Math.atan2(-dx,-dz),me.yaw),-2.2*dt,2.2*dt);me.pitch+=clamp(Math.atan2(1.15-1.5,d)-me.pitch,-1.2*dt,1.2*dt)}}  // touch aim assist
