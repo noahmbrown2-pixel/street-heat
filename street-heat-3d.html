@@ -1191,7 +1191,7 @@ addEventListener('touchend',tEnd);addEventListener('touchcancel',tEnd);
 
 // ================= game state =================
 let mLPress=false,nadeT=0,exitReq=false;const nades=[];
-let dhA=0,dhT=0,revBp=0,lowHp=0,lastKT=-9,ksN=0,hbPh=0,slowT=0,state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,ddT=0,ddA=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,msgT=0,flashOn=0;
+let topMph=0,dhA=0,dhT=0,revBp=0,lowHp=0,lastKT=-9,ksN=0,hbPh=0,slowT=0,state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,ddT=0,ddA=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,msgT=0,flashOn=0;
 let best=JSON.parse(localStorage.sh3d_best||'{"t":0,"mi":0}');
 const TRAFFIC=['sedan','sedan','sedan','suv','suv','van','truck','truck'];
 const CIV=[0xf2f2f2,0xbfc3c7,0x8a8f95,0x222428,0x5a6068,0x9a1b1b,0x1d3d7a,0xc9b48a,0x2f5d3a,0xe8e2d0];
@@ -1211,7 +1211,7 @@ function reset(startStars){
   for(const p of FX){p.s.visible=false;p.pool.push(p.s)}FX.length=0;for(const d of debris){d.t=0;d.m.visible=false}for(const m of decals){m.visible=false}for(const b of bloodPools)b.m.visible=false;for(const c of casings){c.t=0;c.m.visible=false}
   P=mkEnt('player',2,0,0,state==='menu'?36:28);rkts=5;
   lotDone.clear();for(const p of peds)drop(p.mesh);peds=[];for(const n of nades)scene.remove(n.m);nades.length=0;nadeT=0;for(const v of vests)v.m.visible=false;if(me)scene.remove(me.mesh);me=mkMe();onFoot=false;if(document.pointerLockElement)document.exitPointerLock();
-  heat=startStars+.02;time=0;dist=0;kills=0;shake=0;dmgFlash=0;ddT=0;spawnT=2;blockT=12;heliT=4;caughtT=0;deadT=0;rocketT=0;lastStars=stars();
+  topMph=0;heat=startStars+.02;time=0;dist=0;kills=0;shake=0;dmgFlash=0;ddT=0;spawnT=2;blockT=12;heliT=4;caughtT=0;deadT=0;rocketT=0;lastStars=stars();
   for(let i=0;i<16;i++)spawnTraffic(rnd(-620,-40),true);
   for(let i=0;i<10;i++)spawnOnc(rnd(-900,100));
   camH=P.h}
@@ -1786,7 +1786,7 @@ function update(dt){time+=state==='play'?dt:0;
   if(msgT>0&&(msgT-=dt)<=0)$('msg').style.opacity=0;
   shake*=Math.exp(-5*dt);dmgFlash*=Math.exp(-3*dt);dhT=Math.max(0,dhT-dt*1.4);{const h=$('dh');if(h){h.style.opacity=dhT.toFixed(2);if(dhT>0)h.style.transform=`rotate(${dhA}rad)`}}
   // audio
-  if(AC){const sp=Math.abs(P.f),g=Math.floor(sp/15),fr=sp%15/15;if(g>lastGear&&!onFoot&&state==='play'&&!P.dead&&keys.KeyW)blip(1500,600,.05,.012);lastGear=g;   // short turbo-flutter chirp on each upshift
+  if(!onFoot&&state==='play')topMph=Math.max(topMph,Math.abs(P.f)*2.237);if(AC){const sp=Math.abs(P.f),g=Math.floor(sp/15),fr=sp%15/15;if(g>lastGear&&!onFoot&&state==='play'&&!P.dead&&keys.KeyW)blip(1500,600,.05,.012);lastGear=g;   // short turbo-flutter chirp on each upshift
     eng.frequency.setTargetAtTime(55+fr*95+g*10,AC.currentTime,.05);eng2.frequency.setTargetAtTime((55+fr*95+g*10)*.5,AC.currentTime,.05);
     engG.gain.setTargetAtTime(muted||P.dead||onFoot||state==='menu'?0:.035+(keys.KeyW?.025:0),AC.currentTime,.1);
     const slip=onFoot||P.dead||muted||state!=='play'?0:keys.Space&&sp>9?.9:clamp((Math.abs(P.lat||0)-3)/8,0,1)*(sp>5?1:0);scrG.gain.setTargetAtTime(slip*.05,AC.currentTime,.06);scr.playbackRate.setTargetAtTime(.8+Math.min(sp,60)/120,AC.currentTime,.1);
@@ -1863,7 +1863,7 @@ function showBest(){$('best').textContent=best.t?`BEST RUN: ${best.t/60|0}:${Str
 function start(st){$('menu').style.display='none';$('over').style.display='none';state='play';reset(st);paused=false;
   $('hud').style.display='block';document.body.classList.add('playing');if(isTouch)$('touch').style.display='block';flashMsg('WANTED LEVEL '+'★'.repeat(st))}
 function showOver(){$('over').style.display='flex';$('overT').textContent=state==='caught'?'CAUGHT':onFoot?'FLATLINED':'TOTALED';
-  const s=time|0,mi=dist/1609;$('overS').textContent=`Survived ${s/60|0}:${String(s%60).padStart(2,'0')} · ${mi.toFixed(2)} mi · ${kills} takedowns · ${stars()}★`;
+  const s=time|0,mi=dist/1609;$('overS').textContent=`Survived ${s/60|0}:${String(s%60).padStart(2,'0')} · ${mi.toFixed(2)} mi · ${kills} takedowns · ${stars()}★${topMph>20?` · top ${Math.round(topMph)} mph`:''}`;
   if(time>best.t){best={t:time,mi};localStorage.sh3d_best=JSON.stringify(best);$('overS').textContent+='  ·  NEW BEST'}showBest()}
 
 // ================= loop =================
