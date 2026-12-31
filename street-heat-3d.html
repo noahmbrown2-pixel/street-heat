@@ -1540,8 +1540,9 @@ function blocker(x0,z0,x1,z1,ignore){const dx=x1-x0,dz=z1-z0,L2=dx*dx+dz*dz||1;
 function nearCar(){let best=null,bd=1e9;for(const e of ents){if(e.dead||e.removed)continue;const d=Math.hypot(e.x-me.x,e.z-me.z)-e.hl;if(d<2.4&&d<bd){bd=d;best=e}}return best}
 function exitCar(){fPress=false;const c=P;c.parked=true;c.cruise=0;const rx=Math.cos(c.h),rz=-Math.sin(c.h);
   me.x=c.x-rx*(c.hw+.75);me.z=c.z-rz*(c.hw+.75);me.vx=c.vx*.3;me.vz=c.vz*.3;me.yaw=c.h;me.h=c.h;me.pitch=-.08;me.dead=false;me.fall=0;me.mesh.rotation.set(0,0,0);
-  scene.add(me.mesh);P=me;onFoot=true;caughtT=0;if(!isTouch)renderer.domElement.requestPointerLock();flashMsg('ON FOOT')}
-function enterCar(c){scene.remove(me.mesh);c.parked=false;c.block=false;c.ctrl=0;c.panic=false;P=c;onFoot=false;camH=c.h;if(document.pointerLockElement)document.exitPointerLock();
+  scene.add(me.mesh);P=me;onFoot=true;caughtT=0;if(!isTouch)renderer.domElement.requestPointerLock();flashMsg('ON FOOT');doorSlam()}
+function doorSlam(){sfx('thump',.5);blip(210,90,.07,.05);setTimeout(()=>{sfx('hit',.3);blip(1500,700,.04,.025)},45)}   // car door slam when getting in or out
+function enterCar(c){doorSlam();scene.remove(me.mesh);c.parked=false;c.block=false;c.ctrl=0;c.panic=false;P=c;onFoot=false;camH=c.h;if(document.pointerLockElement)document.exitPointerLock();
   if(c.kind!=='player'){heat=Math.min(6.99,heat+.08);flashMsg(isCop(c)?'STOLE A POLICE CRUISER':'CAR JACKED')}}
 function unload(e){if(peds.filter(p=>!p.dead).length>=16){e.unloaded=true;return}e.unloaded=true;
   const n=e.kind==='swat'?4:2,rx=Math.cos(e.h),rz=-Math.sin(e.h),fx=-Math.sin(e.h),fz=-Math.cos(e.h);
