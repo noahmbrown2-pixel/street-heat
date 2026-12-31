@@ -261,8 +261,9 @@ const BIRDS=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',n
   const m=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:0x2a2e36,side:THREE.DoubleSide,fog:false}),14);m.frustumCulled=false;skyGroup.add(m);
   const b=[];for(let i=0;i<14;i++){const c=i<7?0:1;b.push({c,r:srnd(380,520)+c*180,a:srnd(0,TAU)+c*2,h:srnd(150,210)+c*60,o:srnd(0,TAU),ph:srnd(0,TAU),dx:srnd(-30,30),dz:srnd(-30,30),sp:c?.05:-.04})}
   return{m,b}})();
-const _bm=new THREE.Matrix4(),_bq=new THREE.Quaternion(),_bs=new THREE.Vector3(),_bp=new THREE.Vector3(),_bu=new THREE.Vector3(0,1,0);
-function updBirds(t){BIRDS.b.forEach((k,i)=>{const a=k.a+t*k.sp;_bp.set(Math.cos(a)*k.r+k.dx,k.h+Math.sin(t*.7+k.o)*8,Math.sin(a)*k.r+k.dz);_bq.setFromAxisAngle(_bu,-a+(k.sp>0?0:Math.PI));const f=Math.sin(t*(7+k.ph)+k.ph);_bs.set(7,.4+f*.9,7);_bm.compose(_bp,_bq,_bs);BIRDS.m.setMatrixAt(i,_bm)});BIRDS.m.instanceMatrix.needsUpdate=true}
+const _bm=new THREE.Matrix4(),_bq=new THREE.Quaternion(),_br=new THREE.Quaternion(),_bz=new THREE.Vector3(0,0,1),_bs=new THREE.Vector3(),_bp=new THREE.Vector3(),_bu=new THREE.Vector3(0,1,0);
+function updBirds(t){BIRDS.b.forEach((k,i)=>{const a=k.a+t*k.sp;_bp.set(Math.cos(a)*k.r+k.dx,k.h+Math.sin(t*.7+k.o)*8,Math.sin(a)*k.r+k.dz);_bq.setFromAxisAngle(_bu,-a+(k.sp>0?0:Math.PI));_bq.multiply(_br.setFromAxisAngle(_bz,(k.sp>0?.3:-.3)+Math.sin(t*.9+k.o)*.12));   // birds bank into their circling turn and rock gently
+  const f=Math.sin(t*(7+k.ph)+k.ph);_bs.set(7,.4+f*.9,7);_bm.compose(_bp,_bq,_bs);BIRDS.m.setMatrixAt(i,_bm)});BIRDS.m.instanceMatrix.needsUpdate=true}
 const hemi=new THREE.HemisphereLight(0xcfe3ff,0x5a5a3e,.55);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1dc,2.6);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-55,right:55,top:55,bottom:-55,near:1,far:320});
