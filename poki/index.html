@@ -1237,7 +1237,7 @@ function spawnRoadblock(st){const z=P.z-rnd(430,480);for(const e of ents)if(!e.r
   const gap=Math.random()*4|0,xs=[-6.5,-2.2,2.2,6.5];
   xs.forEach((x,i)=>{if(i===gap)return;const kind=st>=5&&Math.random()<.5?'swat':'cop';const e=mkEnt(kind,x+rnd(-.4,.4),z+rnd(-2,2),Math.PI/2*(i%2?1:-1)+rnd(-.35,.35),0);e.block=true;e.cd=rnd(.5,2)});
   if(st>=6){const e=mkEnt('swat',xs[gap],z-26,rnd(-.2,.2)+Math.PI/2,0);e.block=true}
-  flashMsg('ROADBLOCK AHEAD')}
+  flashMsg('ROADBLOCK AHEAD');radio()}   // dispatch squelch when a roadblock is called in
 function spawnHeli(){const m=buildHeli();scene.add(m);helis.push({mesh:m,x:P.x+rnd(-20,20),y:60,z:P.z-260,vx:0,vz:0,h:0,hp:420,max:420,dead:false,t:0,off:Math.random()*TAU,cd:rnd(2,4),burst:0,bt:0,vy:0,spin:0,pitch:0,roll:0})}
 
 // ================= physics =================
