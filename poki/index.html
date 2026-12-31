@@ -1468,7 +1468,7 @@ const humGeo={leg:new THREE.CapsuleGeometry(.085,.38,4,10).translate(0,-.25,0),s
   capCrown:new THREE.CylinderGeometry(.128,.108,.085,16),capBand:new THREE.CylinderGeometry(.109,.109,.035,16),capBrim:new THREE.CylinderGeometry(.1,.1,.012,16,1,false,-Math.PI/2-1,2).scale(1,1,1.1),capBadge:new THREE.BoxGeometry(.035,.04,.01),
   helm:new THREE.SphereGeometry(.13,16,10,0,TAU,0,1.55),goggle:new THREE.BoxGeometry(.17,.04,.05),shades:new THREE.BoxGeometry(.15,.028,.02),
   belt:new THREE.CylinderGeometry(.175,.175,.055,16).scale(1.12,1,.68),holster:new THREE.BoxGeometry(.05,.15,.09),grip:new THREE.BoxGeometry(.035,.06,.04),cuffs:new THREE.TorusGeometry(.025,.007,5,10),pouch2:new THREE.BoxGeometry(.06,.07,.03),radio:new THREE.BoxGeometry(.04,.08,.03),
-  plate:new THREE.BoxGeometry(.36,.36,.06),knee:new THREE.BoxGeometry(.11,.1,.05),epaul:new THREE.BoxGeometry(.06,.01,.12),mic:new THREE.BoxGeometry(.03,.04,.015),
+  plate:new THREE.BoxGeometry(.36,.36,.06),knee:new THREE.BoxGeometry(.11,.1,.05),epaul:new THREE.BoxGeometry(.06,.01,.12),mic:new THREE.BoxGeometry(.03,.04,.015),badge:new THREE.CylinderGeometry(.032,.026,.012,6).rotateX(Math.PI/2),tag:new THREE.BoxGeometry(.06,.016,.01),
   gun:new THREE.BoxGeometry(.06,.11,.66),mag:new THREE.BoxGeometry(.05,.17,.08),stock:new THREE.BoxGeometry(.06,.13,.2),pslide:new THREE.BoxGeometry(.04,.05,.2),pgrip:new THREE.BoxGeometry(.035,.1,.05),collar:new THREE.TorusGeometry(.07,.018,6,14).rotateX(Math.PI/2)};
 const BOOT=std({color:0x0c0c0d,roughness:.35,metalness:.1}),GLOSS=std({color:0x0a0a0c,roughness:.15,metalness:.3}),LEATHER=std({color:0x121214,roughness:.45});
 function buildHuman(type){const C=HUM[type],G=new THREE.Group(),body=new THREE.Group();G.add(body);
@@ -1482,7 +1482,7 @@ function buildHuman(type){const C=HUM[type],G=new THREE.Group(),body=new THREE.G
   add(humGeo.pelvis,legM,0,-.02,0,torso);add(humGeo.belt,LEATHER,0,.04,0,torso);
   if(type==='cop'){add(humGeo.holster,LEATHER,.2,-.03,.0,torso,false);add(humGeo.grip,MAT.black,.2,.07,.02,torso,false);add(humGeo.cuffs,MAT.chrome,-.05,.03,.12,torso,false);
     add(humGeo.pouch2,LEATHER,-.12,.03,-.11,torso,false);add(humGeo.pouch2,LEATHER,.1,.03,-.11,torso,false);add(humGeo.radio,MAT.black,-.19,.03,.02,torso,false);
-    add(humGeo.mic,MAT.black,.09,.5,-.12,torso,false);for(const s of[-1,1])add(humGeo.epaul,sleeveM,s*.17,.6,0,torso,false)}
+    add(humGeo.mic,MAT.black,.09,.5,-.12,torso,false);for(const s of[-1,1])add(humGeo.epaul,sleeveM,s*.17,.6,0,torso,false);add(humGeo.badge,MAT.gold,.09,.4,-.128,torso,false);add(humGeo.tag,MAT.chrome,-.08,.4,-.128,torso,false)}
   if(type==='swat'){add(humGeo.plate,std({color:0x2b2e33,roughness:.8}),0,.33,-.08,torso);add(humGeo.plate,std({color:0x2b2e33,roughness:.8}),0,.33,.08,torso);
     add(humGeo.holster,LEATHER,.19,-.12,.0,torso,false)}
   if(type==='player'){add(humGeo.collar,top,0,.6,0,torso)}
