@@ -1201,7 +1201,7 @@ addEventListener('touchend',tEnd);addEventListener('touchcancel',tEnd);
 
 // ================= game state =================
 let mLPress=false,nadeT=0,exitReq=false;const nades=[];
-let topMph=0,dhA=0,dhT=0,revBp=0,lowHp=0,lastKT=-9,ksN=0,hbPh=0,slowT=0,state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,ddT=0,ddA=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,msgT=0,flashOn=0;
+let topMph=0,dhA=0,dhT=0,revBp=0,lowHp=0,lastKT=-9,ksN=0,hbPh=0,slowT=0,state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,ddT=0,ddA=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,stPrev=0,msgT=0,flashOn=0;
 let best={t:0,mi:0};try{best=JSON.parse(localStorage.sh3d_best||'{"t":0,"mi":0}')}catch(e){}
 const TRAFFIC=['sedan','sedan','sedan','suv','suv','van','truck','truck'];
 const CIV=[0xf2f2f2,0xbfc3c7,0x8a8f95,0x222428,0x5a6068,0x9a1b1b,0x1d3d7a,0xc9b48a,0x2f5d3a,0xe8e2d0];
@@ -1221,7 +1221,7 @@ function reset(startStars){
   for(const p of FX){p.s.visible=false;p.pool.push(p.s)}FX.length=0;for(const d of debris){d.t=0;d.m.visible=false}for(const m of decals){m.visible=false}for(const b of bloodPools)b.m.visible=false;for(const c of casings){c.t=0;c.m.visible=false}
   P=mkEnt('player',2,0,0,state==='menu'?36:28);rkts=5;
   lotDone.clear();for(const p of peds)drop(p.mesh);peds=[];for(const n of nades)scene.remove(n.m);nades.length=0;nadeT=0;for(const v of vests)v.m.visible=false;if(me)scene.remove(me.mesh);me=mkMe();onFoot=false;if(document.pointerLockElement)document.exitPointerLock();
-  topMph=0;heat=startStars+.02;time=0;dist=0;kills=0;shake=0;dmgFlash=0;ddT=0;spawnT=2;blockT=12;heliT=4;caughtT=0;deadT=0;rocketT=0;lastStars=stars();
+  topMph=0;heat=startStars+.02;time=0;dist=0;kills=0;shake=0;dmgFlash=0;ddT=0;spawnT=2;blockT=12;heliT=4;caughtT=0;deadT=0;rocketT=0;lastStars=stPrev=stars();
   for(let i=0;i<16;i++)spawnTraffic(rnd(-620,-40),true);
   for(let i=0;i<10;i++)spawnOnc(rnd(-900,100));
   camH=P.h}
@@ -1751,7 +1751,7 @@ function update(dt){time+=state==='play'?dt:0;
     if((spawnT-=dt)<=0&&cops<want){spawnT=[9,5,3.2,2.4,1.9,1.5,1.1][st];spawnCop(st)}
     if(st>=3&&(blockT-=dt)<=0){blockT=[0,0,0,30,23,17,13][st];spawnRoadblock(st)}
     const hw=st>=6?2:st>=5?1:0;if(helis.filter(h=>!h.dead).length<hw&&(heliT-=dt)<=0){heliT=12;spawnHeli()}
-    if(st>lastStars){$('stars').classList.add('flash');setTimeout(()=>$('stars').classList.remove('flash'),2200);flashMsg('WANTED LEVEL '+'★'.repeat(st));if(lastStars>0){if(isTouch&&navigator.vibrate)navigator.vibrate([30,60,30]);blip(520,880,.16,.07);setTimeout(()=>blip(520,880,.16,.07),190);setTimeout(()=>{sfx('hit',.5);blip(1900,1750,.05,.03);setTimeout(()=>{sfx('flesh',.35);sfx('hit',.3);blip(1500,1500,.04,.03)},420);for(let i=0;i<4;i++)setTimeout(()=>blip(rnd(1100,2200),rnd(900,1800),.03,.022),700+i*55);setTimeout(()=>blip(1800,1750,.09,.025),960)},480)}}lastStars=Math.max(lastStars,st);
+    if(st>lastStars){$('stars').classList.add('flash');setTimeout(()=>$('stars').classList.remove('flash'),2200);flashMsg('WANTED LEVEL '+'★'.repeat(st));if(lastStars>0){if(isTouch&&navigator.vibrate)navigator.vibrate([30,60,30]);blip(520,880,.16,.07);setTimeout(()=>blip(520,880,.16,.07),190);setTimeout(()=>{sfx('hit',.5);blip(1900,1750,.05,.03);setTimeout(()=>{sfx('flesh',.35);sfx('hit',.3);blip(1500,1500,.04,.03)},420);for(let i=0;i<4;i++)setTimeout(()=>blip(rnd(1100,2200),rnd(900,1800),.03,.022),700+i*55);setTimeout(()=>blip(1800,1750,.09,.025),960)},480)}}if(st<stPrev){flashMsg(st?'HEAT DOWN — '+'★'.repeat(st):'WANTED LEVEL CLEARED');blip(880,520,.14,.05);setTimeout(()=>blip(660,420,.16,.04),150)}stPrev=st;lastStars=Math.max(lastStars,st);
   }
   const civ=ents.filter(e=>!e.removed&&!e.dead&&e.kind!=='player'&&!isCop(e)).length;
   if(civ<20&&Math.random()<.2)spawnTraffic(-rnd(480,720));
