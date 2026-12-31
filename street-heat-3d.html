@@ -1313,6 +1313,7 @@ function explosion(x,y,z,big=1,src){const vol=clamp(1-Math.hypot(x-P.x,z-P.z)/70
   for(const o of ents){if(o.dead||o===src)continue;const d=Math.hypot(o.x-x,o.z-z);if(d<11*big){const k=1-d/(11*big);hurt(o,(o===P?110:320)*k*big);const a=Math.atan2(o.z-z,o.x-x);o.vx+=Math.cos(a)*14*k;o.vz+=Math.sin(a)*14*k;o.w+=rnd(-2,2)*k;if(!o.dead&&o!==P)o.ctrl=2}}
   for(const h of helis)if(!h.dead&&Math.hypot(h.x-x,h.y-y,h.z-z)<9*big)hurtHeli(h,250);
   for(const p of peds){const d=Math.hypot(p.x-x,p.z-z);if(d<10*big){const a=Math.atan2(p.z-z,p.x-x),k=1-d/(10*big);if(!p.dead)killPed(p,Math.cos(a)*12*k,9*k+3,Math.sin(a)*12*k);}}
+  if(AC&&!muted&&Math.hypot(P.x-x,P.z-z)<(onFoot?14:9)*big){const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=4200;g.gain.setValueAtTime(.001,t+.15);g.gain.exponentialRampToValueAtTime(.035,t+.3);g.gain.exponentialRampToValueAtTime(.001,t+2.2);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+2.3)}   // tinnitus whine after a close blast
   if(onFoot&&!me.dead){const d=Math.hypot(me.x-x,me.z-z);if(d<9*big){const k=1-d/(9*big),a=Math.atan2(me.z-z,me.x-x);hurt(me,170*k*big);me.vx+=Math.cos(a)*9*k;me.vz+=Math.sin(a)*9*k}}}
 function muzzle(x,y,z,s=1){emit('glow',x,y,z,0,0,0,.06,1.2*s,1.8*s,{col:0xffd080,a:1,k:4})}
 function dirHit(x,z){const o=onFoot&&me?me:P;ddA=Math.atan2(x-o.x,z-o.z);ddT=1}
