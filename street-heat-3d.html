@@ -1645,6 +1645,7 @@ function updNades(dt){for(const n of nades){n.t-=dt;n.vy-=20*dt;n.x+=n.vx*dt;n.y
 function footSpread(){const W=WPN[me.wpn];return (mR?W.sp[0]:W.sp[1])+Math.min(me.f,7)*.0028+(me.crouch?-.001:0)+me.bloom}
 function suppress(dir,hit){const o=camera.position,L=aimPt.distanceTo(o);for(const p of peds){if(p.dead||p===hit)continue;const rx=p.x-o.x,ry=1.3-o.y,rz=p.z-o.z,t=rx*dir.x+ry*dir.y+rz*dir.z;if(t<2||t>L)continue;if(rx*rx+ry*ry+rz*rz-t*t<1.2&&(p.sup||0)<.3){p.sup=.9;if(p.cd>0)p.cd+=.3}}}
 function footShoot(){const W=WPN[me.wpn],aiming=mR;me.mag[me.wpn]--;me.ammo=me.mag[me.wpn];if(me.mag[me.wpn]===Math.ceil(W.mag*.25)&&me.mag[me.wpn]>0)setTimeout(()=>{blip(1500,1500,.04,.03);setTimeout(()=>blip(1500,1500,.04,.03),90)},120);   // low-ammo double tick
+  if(W.pel>1&&me.mag[me.wpn]>0)setTimeout(()=>{if(me.dead)return;sfx('scrape',.6);blip(240,130,.04,.07);setTimeout(()=>{sfx('step',.4);blip(420,260,.035,.06)},170)},300);   // shotgun pump-action rack
   if(me.mag[me.wpn]===0&&W.pel===1)setTimeout(()=>{blip(2200,1500,.02,.05);setTimeout(()=>blip(900,600,.03,.04),40)},110);gunCd=W.rate;me.shootT=.6;me.fk=Math.min(1.6,(me.fk||0)+(W.pel>1?1.2:.4));me.bh=Math.min(1,(me.bh||0)+(W.pel>1?.25:.1));
   me.mesh.updateMatrixWorld(true);me.mesh.userData.muzzle.getWorldPosition(_v);const ox=_v.x,oy=_v.y,oz=_v.z;
   const spread=footSpread();let hm=null;
