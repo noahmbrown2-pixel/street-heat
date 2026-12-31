@@ -1688,7 +1688,7 @@ function updFoot(dt){const aiming=(mR||tch.tAim)&&!me.rel;me.aimK=lerp(me.aimK,a
   if(!me.dead&&me.hp<me.max*.3&&(me.hb=(me.hb??0)-dt)<=0){me.hb=.45+.7*me.hp/me.max;blip(62,45,.12,.12);setTimeout(()=>blip(55,40,.1,.08),150)}   // low-health heartbeat
   me.bloom=Math.max(0,me.bloom-dt*.05);{const rc=Math.min(me.rcv,dt*.12);me.pitch-=rc;me.rcv-=rc}
   if(me.bh>0){me.bh=Math.max(0,me.bh-dt*.18);if(me.bh>.4&&me.shootT<.3&&Math.random()<dt*9){me.mesh.userData.muzzle.getWorldPosition(_v);emit('smoke',_v.x,_v.y,_v.z,rnd(-.05,.05),rnd(.5,.8),rnd(-.05,.05),rnd(.6,.9),.06,.8,{col:0xd8d8d8,a:.22,drag:1.5})}}   // hot barrel wisps after sustained fire
-  me.shootT-=dt;if(me.rel>0){const hf=WPN[me.wpn].rel*.45;me.rel-=dt;if(me.rel<=hf&&me.rel+dt>hf){blip(520,300,.05,.05);setTimeout(()=>blip(1500,900,.02,.04),45)}if(me.rel<=0){me.rel=0;me.rdT=time;me.mag[me.wpn]=WPN[me.wpn].mag;blip(900,500,.04,.05);setTimeout(()=>blip(260,180,.07,.06),60)}}
+  me.shootT-=dt;if(me.rel>0){const hf=WPN[me.wpn].rel*.45;me.rel-=dt;if(me.rel<=hf&&me.rel+dt>hf){blip(520,300,.05,.05);setTimeout(()=>blip(1500,900,.02,.04),45)}if(me.rel<=0){me.rel=0;me.rdT=time;me.mag[me.wpn]=WPN[me.wpn].mag;blip(900,500,.04,.05);setTimeout(()=>blip(260,180,.07,.06),60);if(isTouch&&navigator.vibrate)navigator.vibrate([6,40,14])}}   // bolt-home haptic on phones
   if(keys.Digit1)setWeapon('pistol');if(keys.Digit2)setWeapon('rifle');if(keys.Digit3)setWeapon('shotgun');
   if(keys.KeyG&&!me.gHeld&&me.nades>0)throwNade();me.gHeld=!!keys.KeyG;if((nadeT+=dt)>20&&me.nades<5){nadeT=0;me.nades++;flashMsg('GRENADE +1');blip(700,1500,.08,.05);setTimeout(()=>blip(1500,1900,.05,.04),70)}   // grenade resupply cue
   gunCd-=dt;rkCd-=dt;hitT-=dt;{const r=castShot(0,0,0);aimTarget=r.hit&&!r.hit.dead?r.hit:null}
