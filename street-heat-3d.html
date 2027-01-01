@@ -413,6 +413,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
   inst(new THREE.BoxGeometry(.4,.55,.4).translate(0,.5,0),mb,mp);
   inst(new THREE.CylinderGeometry(.2,.2,.4,10,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2).translate(0,.775,0),mb,mp,false);
   inst(new THREE.BoxGeometry(.06,.22,.06).translate(0,.11,0),std({color:0x26282b,roughness:.5}),mp,false)}
+// newspaper vending boxes on the right sidewalk (red body, pale window, dark coin slot, stubby legs)
+{const nm=std({color:0xb3261e,roughness:.45,metalness:.3}),np=everyTile((z0,o)=>{for(let z=23;z<P_LEN;z+=91)if(!inGap(z)&&!inGap(z+2))o.push(M4(13.9,0,z0-z,0,Math.PI/2))});
+  inst(new THREE.BoxGeometry(.42,.78,.4).translate(0,.62,0),nm,np);
+  inst(new THREE.BoxGeometry(.02,.3,.3).translate(-.22,.78,0),std({color:0xdfe6ea,roughness:.2,metalness:.1}),np,false);
+  inst(new THREE.BoxGeometry(.02,.06,.1).translate(-.22,.52,0),std({color:0x101214,roughness:.6}),np,false);
+  inst(new THREE.BoxGeometry(.3,.24,.3).translate(0,.12,0),std({color:0x2a2d31,roughness:.7}),np,false)}
 // grey utility junction cabinets on the right sidewalk (louvred door seam, yellow hazard plate)
 {const jp=everyTile((z0,o)=>{for(let z=57;z<P_LEN;z+=163)if(!inGap(z))o.push(M4(14.6,0,z0-z,0,-Math.PI/2))});
   inst(new THREE.BoxGeometry(.9,1.15,.55).translate(0,.575,0),std({color:0x8d9399,roughness:.55,metalness:.3}),jp);
