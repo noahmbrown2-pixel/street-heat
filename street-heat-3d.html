@@ -1293,7 +1293,7 @@ function collidePair(a,b){if(Math.abs(a.z-b.z)>a.hl+b.hl+1||Math.abs(a.x-b.x)>a.
     if(!a.dead&&a!==P&&!isCop(a)&&imp>5)a.ctrl=rnd(1.5,3);if(!b.dead&&b!==P&&!isCop(b)&&imp>5)b.ctrl=rnd(1.5,3);
     if(imp>9&&(a.block||b.block)){if(a.block)a.ctrl=2;if(b.block)b.ctrl=2}
     spark(px,.7,pz,Math.min(40,imp*2|0),6,3);throwDebris(px,.7,pz,imp>14?3:1,4);
-    sfx('crash',(a===P||b===P)?clamp(imp/20,.3,1):.25);if(a===P||b===P)shake+=Math.min(.8,imp*.03);
+    sfx('crash',(a===P||b===P)?clamp(imp/20,.3,1):.25);if(a===P||b===P){shake+=Math.min(.8,imp*.03);if(isTouch&&navigator.vibrate&&imp>7&&time-(window._cv||-9)>.3){window._cv=time;try{navigator.vibrate(clamp(imp*3|0,20,70))}catch(_){}}}   // phone: crash thump scales with impact
     if((a===P||b===P)&&!(a.dead||b.dead)&&!isCop(a===P?b:a))heat+=.015}}
 
 // ================= combat =================
