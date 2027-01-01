@@ -38,6 +38,7 @@ body.playing{cursor:none}
 #spd b{display:inline-block;transform-origin:100% 100%;font-size:54px;font-style:italic;font-weight:800;line-height:1}
 #spd span{font-size:15px;font-weight:700;margin-left:4px;opacity:.8}
 #rk{position:absolute;right:28px;bottom:86px;font-size:14px;font-weight:700;text-shadow:0 1px 3px #000}
+#pz{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:rgba(6,8,14,.55);backdrop-filter:blur(3px);font-size:42px;font-weight:800;letter-spacing:6px;text-shadow:0 3px 8px rgba(0,0,0,.8);z-index:30;cursor:pointer;pointer-events:auto}#pz small{font-size:14px;font-weight:600;letter-spacing:2px;opacity:.75}
 #msg{position:absolute;left:0;right:0;top:22%;text-align:center;font-size:30px;font-weight:800;letter-spacing:2px;text-shadow:0 3px 8px rgba(0,0,0,.8);opacity:0;transition:opacity .3s}
 #warn{position:absolute;left:0;right:0;bottom:16%;text-align:center;font-size:17px;font-weight:700;color:#ffd0d0;text-shadow:0 2px 6px #000}
 #dn{position:fixed;pointer-events:none;font:800 15px system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8);z-index:5;white-space:nowrap}#dn.h{color:#ffd23a;font-size:20px}#dn.k{color:#ff5a4a}
@@ -88,6 +89,7 @@ body.touch #spd{right:auto;left:50%;bottom:auto;top:10px;transform:translateX(-5
   <div id="rk"></div>
   <div id="spd"><b>0</b><span>MPH</span></div>
   <div id="msg"></div>
+  <div id="pz">PAUSED<small>P / TAP TO RESUME</small></div>
   <div id="warn"></div>
 </div>
 <div id="xh"><b class="t"></b><b class="d"></b><b class="l"></b><b class="r"></b><b class="c"></b><u></u><i></i></div>
@@ -1889,8 +1891,11 @@ function showOver(){pokiStop();$('over').style.display='flex';$('overT').textCon
 state='menu';reset(3);
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const rdt=(now-last)/1000;let dt=Math.min(.05,rdt);last=now;if(rdt<1)adaptQuality(rdt);if(slowT>0){slowT-=rdt;dt*=.35}
+  {const pd=paused&&state==='play'?'flex':'none';if($('pz')._d!==pd)$('pz').style.display=$('pz')._d=pd}
   if(!paused){const n=dt>1/28?2:1;for(let i=0;i<n;i++)update(dt/n)}
   if(!window.__freeCam)updateCamera(dt);syncWorld();if(state!=='menu')hud();grade.uniforms.dmg.value=Math.min(.8,dmgFlash+lowHp*.22);grade.uniforms.tm.value=(time*60%97)|0;grade.uniforms.spd.value=state==='play'&&!onFoot&&P?clamp((Math.abs(P.f)-35)/40,0,1)*(lookBackT>0?0:1):0;composer.render()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')paused=true});   // auto-pause when the tab is hidden
+$('pz').onclick=()=>{paused=false};
 requestAnimationFrame(loop);
 // ---- Poki SDK glue ----
 let pokiPlaying=false,pokiBusy=false;
