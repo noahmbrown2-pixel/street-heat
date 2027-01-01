@@ -677,6 +677,12 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 {const fh=everyTile((z0,o)=>{for(let z=37;z<P_LEN;z+=167)if(!inGap(z))o.push(M4(-14.3,0,z0-z))});
   inst(mergeGeometries([new THREE.CylinderGeometry(.2,.24,.14,10).translate(0,.07,0),new THREE.CylinderGeometry(.14,.16,.55,10).translate(0,.42,0),new THREE.SphereGeometry(.15,10,6,0,TAU,0,Math.PI/2).translate(0,.7,0),new THREE.CylinderGeometry(.07,.07,.46,8).rotateZ(Math.PI/2).translate(0,.48,0)]),std({color:0xc0211b,roughness:.45,metalness:.3}),fh);
   inst(new THREE.CylinderGeometry(.05,.05,.1,6).translate(0,.88,0),std({color:0xd9c25a,roughness:.35,metalness:.6}),fh,false)}
+// parked bicycles on the left sidewalk (two thin tires, diagonal frame, handlebar and saddle, leaning slightly)
+{const bk=everyTile((z0,o)=>{for(let z=149;z<P_LEN;z+=197)if(!inGap(z)&&!inGap(z+1))o.push(M4(-15.4,0,z0-z,0,Math.PI/2+rnd(-.2,.2),rnd(.08,.16)))});
+  const W=new THREE.TorusGeometry(.32,.025,5,14);
+  inst(mergeGeometries([W.clone().translate(-.5,.34,0),W.clone().translate(.5,.34,0)]),std({color:0x0d0d0f,roughness:.8}),bk,false);
+  const bar=(x1,y1,x2,y2)=>{const L=Math.hypot(x2-x1,y2-y1);return new THREE.CylinderGeometry(.02,.02,L,4).rotateZ(Math.atan2(x2-x1,-(y2-y1))+Math.PI).translate((x1+x2)/2,(y1+y2)/2,0)};
+  inst(mergeGeometries([bar(-.5,.34,-.1,.62),bar(-.1,.62,.42,.62),bar(-.5,.34,.05,.34),bar(.05,.34,.42,.62),bar(-.1,.62,.05,.34),bar(.5,.34,.42,.62),new THREE.BoxGeometry(.22,.04,.08).translate(-.15,.7,0),new THREE.BoxGeometry(.04,.04,.4).translate(.45,.7,0)]),std({color:0xc8202a,roughness:.5,metalness:.4}),bk,false)}
 // black garbage-bag piles on the right sidewalk (three squashed glossy sacks with a pinched knot on top)
 {const gb=everyTile((z0,o)=>{for(let z=83;z<P_LEN;z+=173)if(!inGap(z)&&!inGap(z+1))o.push(M4(15.2,0,z0-z,0,rnd(0,6.28)))});
   inst(mergeGeometries([new THREE.SphereGeometry(.32,8,6).scale(1,.85,1).translate(0,.27,0),new THREE.SphereGeometry(.27,8,6).scale(1,.85,1).translate(.4,.23,.15),new THREE.SphereGeometry(.25,8,6).scale(1,.85,1).translate(-.12,.21,.42),new THREE.ConeGeometry(.06,.14,5).translate(0,.62,0),new THREE.ConeGeometry(.05,.12,5).translate(.4,.52,.15)]),std({color:0x16181b,roughness:.35,metalness:.1}),gb)}
