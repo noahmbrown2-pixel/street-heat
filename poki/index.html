@@ -1285,7 +1285,7 @@ function walls(e,dt){const hw=e.hw+.15;let minX=ROAD_L+hw,maxX=ROAD_R-hw,side=0,
   e.vx=-side*Math.max(0,imp)*.25;e.vz*=1-Math.min(.9,1.1*dt);
   if(dx*side>0)e.h+=side*Math.min(.6,(Math.abs(imp)*.03+.4*dt));
   const sp=Math.abs(e.vz);
-  if(sp>12&&Math.random()<.7){spark(side>0?ROAD_R-.1:ROAD_L+.1,.55,e.z,4,5,2);if(e===P&&Math.random()<.3)sfx('scrape',.6)}
+  if(sp>12&&Math.random()<.7){spark(side>0?ROAD_R-.1:ROAD_L+.1,.55,e.z,4,5,2);if(e===P&&Math.random()<.3)sfx('scrape',.6);if(sp>20&&Math.random()<.35)emit('smoke',side>0?ROAD_R-.3:ROAD_L+.3,.4,e.z,-side*rnd(.3,1),rnd(.4,1),-e.vz*.15,rnd(.5,.9),.2,1,{col:0xb5aa96,a:.3,drag:2})}   // rail scrapes kick up a paint/dust trail
   if(imp>6){hurt(e,(imp-6)*3*(e===P?.6:1));spark(e.x+side*e.hw,.6,e.z,12,7,3);sfx('crash',e===P?.8:.3);if(e===P)shake+=imp*.03}}
 function circles(e){const n=e.kind==='truck'?3:2,[dx,dz]=fwdOf(e),span=e.hl-e.hw,o=[];for(let i=0;i<n;i++){const t=-span+2*span*i/(n-1);o.push(e.x+dx*t,e.z+dz*t)}return o}
 function collidePair(a,b){if(Math.abs(a.z-b.z)>a.hl+b.hl+1||Math.abs(a.x-b.x)>a.hw+b.hw+a.hl)return;
