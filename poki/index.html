@@ -1683,7 +1683,7 @@ function footShoot(){const W=WPN[me.wpn],aiming=mR;me.mag[me.wpn]--;me.ammo=me.m
     else if(aimPt.y<.2){spark(aimPt.x,.05,aimPt.z,W.pel>1?3:8,4,4);if(k<2)emit('smoke',aimPt.x,.3,aimPt.z,0,.8,0,rnd(.5,.9),.3,1.3,{col:0xb5aa96,a:.5,drag:2});if(k===0)setTimeout(()=>{blip(rnd(420,700),rnd(120,200),.07,.04);if(Math.random()<.35)blip(rnd(2200,3000),rnd(800,1200),.1,.025)},25+Math.hypot(aimPt.x-ox,aimPt.z-oz)*1.2)}
     else if(Math.hypot(aimPt.x-ox,aimPt.z-oz)<120){spark(aimPt.x,aimPt.y,aimPt.z,W.pel>1?3:6,4,2);if(k<2)emit('smoke',aimPt.x,aimPt.y,aimPt.z,rnd(-.2,.2),rnd(.2,.5),rnd(-.2,.2),rnd(.3,.5),.12,.7,{col:0xb0a898,a:.4,drag:2});if(k===0)setTimeout(()=>{blip(rnd(900,1400),rnd(300,500),.06,.035);if(Math.random()<.5)blip(rnd(3200,4400),rnd(1400,2200),.14,.022)},25+Math.hypot(aimPt.x-ox,aimPt.z-oz)*1.2)}}
   if(hm)hitMark(hm.k,hm.h);if(isTouch&&navigator.vibrate)navigator.vibrate(W.pel>1?30:hm&&hm.h?[10,25,22]:hm&&hm.k?22:8);
-  me.bloom=Math.min(.03,me.bloom+(aiming?.0035:.006)*(W.auto?1:.7));const kick=W.kick[aiming?0:1];me.pitch+=kick;me.rcv+=kick*.85;me.yaw+=rnd(-.0035,.0035);shake+=W.pel>1?.15:.04;
+  me.bloom=Math.min(.03,me.bloom+(aiming?.0035:.006)*(W.auto?1:.7));const kick=W.kick[aiming?0:1];me.kick=W.pel>1?1.5:1;me.pitch+=kick;me.rcv+=kick*.85;me.yaw+=rnd(-.0035,.0035);shake+=W.pel>1?.15:.04;
   muzzle(ox,oy,oz,W.pel>1?1.3:me.wpn==='pistol'?.6:.8);mzLight.position.set(ox,oy,oz);mzLight.intensity=W.pel>1?110:60;if(W.pel>1){const cx=Math.cos(me.h),cz=-Math.sin(me.h);setTimeout(()=>{if(!me.dead&&onFoot){me.mesh.userData.muzzle.getWorldPosition(_v);casing(_v.x,_v.y-.1,_v.z,cx,cz);emit('smoke',_v.x,_v.y,_v.z,rnd(-.1,.1),rnd(.5,.9),rnd(-.1,.1),rnd(.8,1.2),.1,.45,{col:0xd0d0d0,a:.3,drag:1.5})}},380)}else casing(ox,oy,oz,Math.cos(me.h),-Math.sin(me.h));emit('smoke',ox,oy,oz,rnd(-.2,.2),rnd(.3,.7),rnd(-.2,.2),rnd(.5,.9),.08,W.pel>1?.5:.3,{col:0xd0d0d0,a:W.pel>1?.4:.25,drag:2});
   sfx('shot',W.pel>1?1.1:me.wpn==='pistol'?.65:.8);if(W.pel>1){sfx('thump',1.2);setTimeout(()=>blip(160,70,.05,.05),260);setTimeout(()=>blip(380,200,.04,.05),400)}
   for(const e of ents)if(!isCop(e)&&Math.abs(e.z-me.z)<150)e.panic=true}
@@ -1711,7 +1711,7 @@ function updFoot(dt){const aiming=(mR||tch.tAim)&&!me.rel;me.aimK=lerp(me.aimK,a
   if(keys.KeyQ&&rkCd<=0&&rkts>0){centerRay(0);rkCd=.9;rkts--;playerRocket()}
   const face=aiming||me.shootT>0?me.yaw:me.f>.5?Math.atan2(-me.vx,-me.vz):me.h;me.h+=angDiff(face,me.h)*(1-Math.exp(-14*dt));
   if(fPress){const c=nearCar();if(c)enterCar(c)}
-  poseHuman(me,dt,aiming||me.shootT>0,me.f>.5,me.crouch)}
+  poseHuman(me,dt,aiming||me.shootT>0,me.f>.5,me.crouch);if(me.kick>0){me.kick=Math.max(0,me.kick-dt*9);const u=me.mesh.userData;u.gun.rotation.x-=me.kick*.2;u.torso.rotation.x-=me.kick*.05;u.arms[1].sh.rotation.x+=me.kick*.09}}   // player's gun kicks up on every shot
 function footCam(dt){if(me.dead){fallHuman(me,dt)}
   const a=me.aimK,yaw=me.yaw,pt=me.pitch,fx=-Math.sin(yaw)*Math.cos(pt),fy=Math.sin(pt),fz=-Math.cos(yaw)*Math.cos(pt),rx=Math.cos(yaw),rz=-Math.sin(yaw);
   const dist=lerp(3.6,2.05,a),side=lerp(.8,.68,a),h=me.crouch?1.2:1.68;
