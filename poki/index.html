@@ -13,6 +13,7 @@ body.playing{cursor:none}
 #vig::after{content:"";position:absolute;inset:0;opacity:var(--sl,0);background:repeating-conic-gradient(from 0deg at 50% 52%,rgba(255,255,255,.16) 0deg .35deg,transparent .35deg 7deg);-webkit-mask:radial-gradient(ellipse at 50% 52%,transparent 52%,#000 95%);mask:radial-gradient(ellipse at 50% 52%,transparent 52%,#000 95%)}
 #dd{position:fixed;inset:0;pointer-events:none;opacity:0}#dd i{position:absolute;top:7vh;left:50%;width:44vmin;height:10vmin;margin-left:-22vmin;background:radial-gradient(ellipse at 50% 0%,rgba(230,20,20,.85),rgba(230,20,20,0) 70%)}
 #dh{position:fixed;left:50%;top:50%;width:84vmin;height:84vmin;margin:-42vmin 0 0 -42vmin;pointer-events:none;opacity:0}#dh i{position:absolute;left:25%;top:0;width:50%;height:16%;background:radial-gradient(ellipse at 50% 0,rgba(255,30,20,.85),rgba(255,30,20,0) 70%)}
+#spdl{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 52%,rgba(255,255,255,.5) 0 .35deg,rgba(255,255,255,0) .35deg 3.7deg);-webkit-mask:radial-gradient(ellipse at 50% 52%,transparent 52%,#000 100%);mask:radial-gradient(ellipse at 50% 52%,transparent 52%,#000 100%)}
 #dmg{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(160,0,0,0) 45%,rgba(190,0,0,.65) 100%)}
 #hud{position:fixed;inset:0;pointer-events:none;color:#fff;display:none}
 #hpbox{position:absolute;left:22px;top:18px;display:flex;align-items:center;gap:9px}
@@ -78,7 +79,7 @@ body.touch #spd{right:auto;left:50%;bottom:auto;top:10px;transform:translateX(-5
 <script>if(!window.PokiSDK){const ok=()=>Promise.resolve();window.PokiSDK={init:ok,gameLoadingFinished(){},gameplayStart(){},gameplayStop(){},commercialBreak:ok,rewardedBreak:()=>Promise.resolve(false)}}</script>
 </head>
 <body>
-<div id="dmg"></div><div id="vig"></div><div id="dh"><i></i></div><div id="dd"><i></i></div>
+<div id="spdl"></div><div id="dmg"></div><div id="vig"></div><div id="dh"><i></i></div><div id="dd"><i></i></div>
 <div id="hud">
   <div id="arbox"><div><b></b></div><div><b></b></div><div><b></b></div><div><b></b></div></div><div id="hpbox"><div id="heart">&#10084;</div><div id="hpbar"><div><b></b></div><div><b></b></div><div><b></b></div><div><b></b></div></div></div>
   <div id="stars"></div>
@@ -1209,7 +1210,7 @@ addEventListener('touchend',tEnd);addEventListener('touchcancel',tEnd);
 
 // ================= game state =================
 let mLPress=false,nadeT=0,exitReq=false;const nades=[];
-let topMph=0,dhA=0,dhT=0,revBp=0,lowHp=0,lastKT=-9,ksN=0,hbPh=0,slowT=0,state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,ddT=0,ddA=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,stPrev=0,msgT=0,flashOn=0;
+let spdlO=0,topMph=0,dhA=0,dhT=0,revBp=0,lowHp=0,lastKT=-9,ksN=0,hbPh=0,slowT=0,state='menu',paused=false,P=null,me=null,onFoot=false,peds=[],rkts=5,fPress=false,hitT=0,ents=[],onc=[],helis=[],rockets=[],heat=1,time=0,dist=0,kills=0,shake=0,dmgFlash=0,ddT=0,ddA=0,spawnT=0,blockT=20,heliT=0,caughtT=0,deadT=0,rocketT=0,lastStars=0,stPrev=0,msgT=0,flashOn=0;
 let best={t:0,mi:0};try{best=JSON.parse(localStorage.sh3d_best||'{"t":0,"mi":0}')}catch(e){}
 const TRAFFIC=['sedan','sedan','sedan','suv','suv','van','truck','truck'];
 const CIV=[0xf2f2f2,0xbfc3c7,0x8a8f95,0x222428,0x5a6068,0x9a1b1b,0x1d3d7a,0xc9b48a,0x2f5d3a,0xe8e2d0];
@@ -1829,6 +1830,7 @@ let sirPh=0,menuA=0,lastGear=0;
 let camRoll=0,camPF=0,camAc=0;function updateCamera(dt){
   if(state==='menu'){menuA+=dt*.12;const r=9.5;camera.position.set(P.x+Math.sin(menuA)*r,2.4+Math.sin(menuA*.7)*.6,P.z+Math.cos(menuA)*r);camera.lookAt(P.x,1,P.z);camera.fov=55;camera.updateProjectionMatrix();return}
   if(onFoot&&me.dead)fallHuman(me,dt);
+  if((state!=='play'||onFoot)&&spdlO){spdlO=0;$('spdl').style.opacity=0}
   if(state!=='play'){menuA+=dt*.18;const r=13;camera.position.set(P.x+Math.sin(menuA)*r,4.5,P.z+Math.cos(menuA)*r);camera.lookAt(P.x,1,P.z);return}
   if(onFoot){footCam(dt);return}
   const back=(keys.KeyC||mMid)?-1:1;
@@ -1839,6 +1841,7 @@ let camRoll=0,camPF=0,camAc=0;function updateCamera(dt){
   const s=shake*.35+clamp((sp-50)/24,0,1)*.02;camera.position.set(camPos.x+rnd(-s,s),camPos.y+rnd(-s,s),camPos.z+rnd(-s,s));
   camera.lookAt(P.x+dx*9*back,1.25,P.z+dz*9*back);
   camRoll=lerp(camRoll,clamp(P.steer||0,-1,1)*Math.min(sp,60)/60*.028*back,1-Math.exp(-5*dt));camera.rotateZ(camRoll);
+  {const o=clamp((sp-58)/22,0,1)*.32;if(Math.abs(o-(spdlO||0))>.01){spdlO=o;$('spdl').style.opacity=o}}   // faint wind streaks at the screen edges at very high speed
   const fov=60+Math.min(sp,75)*.17;if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,.08);camera.updateProjectionMatrix()}
   {const vg=$('vig'),vo=(.6+clamp((sp-30)/50,0,1)*.6).toFixed(2);if(vg&&vg._o!==vo){vg._o=vo;vg.style.opacity=vo;vg.style.setProperty('--sl',clamp((sp-48)/26,0,1).toFixed(2))}}}   // speed vignette: edges darken at high speed
 function syncWorld(){world.position.z=Math.round(P.z/P_LEN)*P_LEN;
