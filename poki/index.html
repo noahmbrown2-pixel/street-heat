@@ -1549,7 +1549,7 @@ function exitCar(){fPress=false;const c=P;c.parked=true;c.cruise=0;const rx=Math
   scene.add(me.mesh);P=me;onFoot=true;caughtT=0;if(!isTouch)renderer.domElement.requestPointerLock();flashMsg('ON FOOT');doorSlam()}
 function doorSlam(){sfx('thump',.5);blip(210,90,.07,.05);setTimeout(()=>{sfx('hit',.3);blip(1500,700,.04,.025)},45)}   // car door slam when getting in or out
 function enterCar(c){doorSlam();scene.remove(me.mesh);c.parked=false;c.block=false;c.ctrl=0;c.panic=false;P=c;onFoot=false;camH=c.h;if(document.pointerLockElement)document.exitPointerLock();
-  if(c.kind!=='player'){heat=Math.min(6.99,heat+.08);flashMsg(isCop(c)?'STOLE A POLICE CRUISER':'CAR JACKED')}}
+  if(c.kind!=='player'){heat=Math.min(6.99,heat+.08);flashMsg(isCop(c)?'STOLE A POLICE CRUISER':'CAR JACKED');if(isCop(c))setTimeout(()=>{radio();setTimeout(()=>blip(900,700,.09,.04),260)},700)}}   // dispatch squelch: cruiser reported stolen
 function unload(e){if(peds.filter(p=>!p.dead).length>=16){e.unloaded=true;return}e.unloaded=true;
   const n=e.kind==='swat'?4:2,rx=Math.cos(e.h),rz=-Math.sin(e.h),fx=-Math.sin(e.h),fz=-Math.cos(e.h);
   for(let i=0;i<n;i++){const s=i%2?1:-1,f=i<2?.4:-1.6;const p=mkPed(e.kind==='swat'?'swat':'cop',e.x+rx*s*(e.hw+.6)+fx*f,e.z+rz*s*(e.hw+.6)+fz*f);p.car=e;p.t=rnd(.2,1)}
