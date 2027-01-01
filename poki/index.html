@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Street Heat 3D — Highway Chase</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:'Segoe UI',Arial,sans-serif;-webkit-user-select:none;user-select:none}
@@ -65,13 +65,13 @@ body.playing{cursor:none}
 .lv button.hot{background:#ff2e88}
 #over h1{font-size:96px;text-shadow:0 4px 0 #7a0012,0 8px 26px rgba(0,0,0,.7)}
 #over{display:none;background:rgba(40,0,6,.35)}
-#touch{position:fixed;inset:0;pointer-events:none;display:none}
+#touch{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none;display:none}   /* keep buttons clear of phone notches / home bar */
 #touch button{position:absolute;pointer-events:auto;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font:800 15px 'Segoe UI';border-radius:50%;touch-action:none}
 #menu .tp{display:none}@media (pointer:coarse){#menu .kb{display:none}#menu .tp{display:block}}
 #touch.foot .dr,#touch:not(.foot) .ft{display:none}
 body.touch #mm{left:16px;top:48px;bottom:auto;width:140px;height:84px}body.touch #wpn{left:16px;top:140px;bottom:auto}
 body.touch #spd{right:auto;left:50%;bottom:auto;top:10px;transform:translateX(-50%);text-align:center}body.touch #spd b{font-size:34px}body.touch #rk{right:auto;left:50%;bottom:auto;top:52px;transform:translateX(-50%)}
-#joy{position:absolute;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.2);display:none}#joy b{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.45)}
+#joy{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.2);display:none}#joy b{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.45)}
 @media (max-height:520px){.panel h1{font-size:44px!important}.panel p{font-size:12px!important;margin:4px 0!important}}
 </style>
 <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
