@@ -871,6 +871,13 @@ const BLD=[];   // building colliders in tile-local coords {x0,x1,z0,z1,h}
   const sx0=44,sx1=60,sz0=gL.z0+6,sz1=gL.z1-8;
   add(B(sx1-sx0,4.6,sz1-sz0),[stucco,std({color:0x1b2430,metalness:.6,roughness:.1,emissive:0x8a8064,emissiveIntensity:.35}),stucco,stucco,stucco,stucco],(sx0+sx1)/2,2.3,(sz0+sz1)/2);BLD.push({x0:sx0,x1:sx1,z0:sz0,z1:sz1,h:4.6});
   add(B(.3,1.4,sz1-sz0),[trim,std({map:tiled(shop,Math.max(1,(sz1-sz0)/16|0),1)}),trim,trim,trim,trim],sx0-.15,5.2,(sz0+sz1)/2);
+  // spray-paint graffiti tags on the back wall of the gas station shop
+  {const gt=canvasTex(512,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.lineCap=g.lineJoin='round';g.font='italic 900 78px Arial';g.textAlign='center';
+      g.lineWidth=9;g.strokeStyle='rgba(20,20,30,.85)';g.strokeText('KRYPT',170,88);g.fillStyle='#ff3fa4';g.fillText('KRYPT',170,88);
+      g.font='italic 900 44px Arial';g.lineWidth=6;g.strokeStyle='rgba(20,20,30,.85)';g.strokeText('NOVA',410,62);g.fillStyle='#38e0c8';g.fillText('NOVA',410,62);
+      g.strokeStyle='#ffe14a';g.lineWidth=4;g.beginPath();g.moveTo(330,96);g.bezierCurveTo(370,80,420,112,470,92);g.stroke();
+      for(let i=0;i<40;i++){g.fillStyle='rgba(255,63,164,.7)';g.fillRect(40+Math.random()*260,88+Math.random()*30,2,rnd(4,18))}});
+    add(new THREE.PlaneGeometry(9,2.25).rotateY(Math.PI/2),std({map:gt,transparent:true,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false}),sx1+.03,1.9,(sz0+sz1)/2,false)}
   add(new THREE.CylinderGeometry(.2,.25,8,8),std({color:0x9aa0a6,metalness:.6}),15.5,4,gL.z1-6);
   add(B(2.4,3,.3),[trim,trim,trim,trim,std({map:textTex(256,320,'#d8282a',[{t:'QUIK',f:'900 60px Arial',x:128,y:60},{t:'GAS',f:'900 60px Arial',x:128,y:120},{t:'3.49',f:'bold 64px Arial',x:128,y:215,c:'#ffe066'},{t:'REGULAR',f:'bold 26px Arial',x:128,y:282}])}),trim],15.5,9,gL.z1-6);
   // rooftop AC units + vent stacks
