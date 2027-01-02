@@ -1610,7 +1610,7 @@ function aiPed(p,dt){if(p.dead){fallHuman(p,dt);p.deadT+=dt;if(p.pool>0&&(p.pool
     if(p.burst>0){if(!p.yl&&d<55&&isCop(p)){p.yl=1;const g0=rnd(130,170)*(p.type==='swat'?.85:1),gv=.06*(1-d/55);blip(g0*1.6,g0*1.1,.14,gv);setTimeout(()=>blip(g0*1.9,g0*.9,.22,gv),110)}   // cop barks a shout the first time he opens fire
       if((p.bt-=dt)<=0){p.bt=p.type==='swat'?.11:.3;p.burst--;enemyShot(p)}}
     else if(p.cd<=0&&(!moving||Math.random()<.4)){p.burst=p.type==='swat'?rnd(4,7)|0:rnd(2,4)|0;p.cd=(p.type==='swat'?rnd(1.2,2.2):rnd(1.6,3))*(wnd?1.6:1);if((p.mag=(p.mag??(p.type==='swat'?30:15))-p.burst)<=0){p.mag=p.type==='swat'?30:15;p.cd+=1.8;p.rl=1.6;if(d<45){blip(520,300,.05,.04*(1-d/45));setTimeout(()=>blip(1500,900,.02,.03*(1-d/45)),45)}}}}
-  p.pitch=0;poseHuman(p,dt,p.burst>0||d<45,p.f>1,p.crouch);
+  p.pitch=0;poseHuman(p,dt,p.burst>0||d<45,p.f>1,p.crouch);  if(wnd&&!p.crouch){const u=p.mesh.userData;u.torso.rotation.x+=.22;if(p.f>1){const l=Math.sin(p.anim),k=l>0?.3:1;u.legs[0].hip.rotation.x*=k;u.legs[0].knee.rotation.x*=k;u.body.position.y-=.04*(1-Math.abs(l))}}   // wounded cops hunch over and limp on one leg
   if(wnd&&Math.random()<dt*4)emit('smoke',p.x+rnd(-.1,.1),.9,p.z+rnd(-.1,.1),rnd(-.1,.1),-.5,rnd(-.1,.1),rnd(.5,.8),.07,.05,{col:0x7a0c0c,a:.8,drag:.5,buoy:-6});   // wounded cops drip blood
   if(p.kick>0){p.kick=Math.max(0,p.kick-dt*8);const u=p.mesh.userData;u.gun.rotation.x-=p.kick*.22;u.torso.rotation.x-=p.kick*.06;u.arms[1].sh.rotation.x+=p.kick*.1}   // cop gun kicks up on every shot
   if(p.rl>0){p.rl-=dt;const u=p.mesh.userData;u.gun.rotation.x+=.55*Math.min(1,p.rl*4);u.torso.rotation.x+=.07*Math.min(1,p.rl*4)}   // cops lower their gun and hunch while swapping magazines
