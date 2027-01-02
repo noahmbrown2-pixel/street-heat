@@ -1402,7 +1402,7 @@ function playerRocket(){const tx=aimPt.x-P.x,ty=aimPt.y-(onFoot?1.4:1.6),tz=aimP
   if(onFoot){me.mesh.updateMatrixWorld(true);me.mesh.userData.muzzle.getWorldPosition(_v)}else _v.set(P.x,1.7,P.z);
   rockets.push({m,x:_v.x,y:_v.y,z:_v.z,vx:tx/d*130+P.vx,vy:ty/d*130,vz:tz/d*130+P.vz,life:3});sfx('rocket');muzzle(_v.x,_v.y,_v.z,1.6);mzLight.position.set(_v.x,_v.y,_v.z);mzLight.intensity=90;shake+=.25;for(let i=0;i<7;i++)emit('smoke',_v.x,_v.y,_v.z,-tx/d*rnd(2,6)+rnd(-1.2,1.2),rnd(.2,1.2),-tz/d*rnd(2,6)+rnd(-1.2,1.2),rnd(.6,1.1),.2,1.1,{col:0xd8d8d8,a:.4,drag:2})}   // launch flash + backblast smoke puff
 function updRockets(dt){for(const r of rockets){if(r.done)continue;r.life-=dt;r.x+=r.vx*dt;r.y+=r.vy*dt;r.z+=r.vz*dt;r.m.position.set(r.x,r.y,r.z);_v.set(r.x+r.vx,r.y+r.vy,r.z+r.vz);r.m.lookAt(_v);
-  emit('fire',r.x,r.y,r.z,0,0,0,.08,.5,.9,{a:1});emit('smoke',r.x,r.y,r.z,rnd(-.5,.5),rnd(0,.6),rnd(-.5,.5),rnd(.8,1.4),.5,2.4,{col:0xcfcfcf,a:.55,drag:2});
+  emit('fire',r.x,r.y,r.z,0,0,0,.08,.5,.9,{a:1});emit('glow',r.x,r.y,r.z,0,0,0,.07,1.4,2.2,{col:0xffa850,a:.6,k:2});emit('smoke',r.x,r.y,r.z,rnd(-.5,.5),rnd(0,.6),rnd(-.5,.5),rnd(.8,1.4),.5,2.4,{col:0xcfcfcf,a:.55,drag:2});
   let hit=r.y<.2||r.life<=0;for(const e of ents)if(!hit&&e!==P&&!e.dead&&Math.hypot(e.x-r.x,e.z-r.z)<Math.max(2.2,e.hw+.8)&&r.y<3.5)hit=true;
   for(const h of helis)if(!hit&&!h.dead&&Math.hypot(h.x-r.x,h.y-r.y,h.z-r.z)<4.2)hit=true;
   for(const p of peds)if(!hit&&!p.dead&&Math.hypot(p.x-r.x,p.z-r.z)<1.1&&r.y<2.2)hit=true;
