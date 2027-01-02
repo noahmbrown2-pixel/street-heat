@@ -1575,6 +1575,7 @@ function doorSlam(){sfx('thump',.5);blip(210,90,.07,.05);setTimeout(()=>{sfx('hi
 function enterCar(c){doorSlam();scene.remove(me.mesh);c.parked=false;c.block=false;c.ctrl=0;c.panic=false;P=c;onFoot=false;camH=c.h;if(document.pointerLockElement)document.exitPointerLock();
   if(c.kind!=='player'){heat=Math.min(6.99,heat+.08);flashMsg(isCop(c)?'STOLE A POLICE CRUISER':'CAR JACKED');if(isCop(c))setTimeout(()=>{radio();setTimeout(()=>blip(900,700,.09,.04),260)},700)}}   // dispatch squelch: cruiser reported stolen
 function unload(e){if(peds.filter(p=>!p.dead).length>=16){e.unloaded=true;return}e.unloaded=true;
+  {const d=P?Math.hypot(e.x-P.x,e.z-P.z):999;if(d<90){const k=1-d/90,pn=clamp((e.x-P.x)/30,-.8,.8);for(let i=0;i<(e.kind==='swat'?3:2);i++)setTimeout(()=>{sfx('thump',.55*k,pn);sfx('hit',.3*k,pn);blip(rnd(190,230),90,.07,.05*k)},i*rnd(110,220))}}   // cops' car doors thunk open as they pile out
   const n=e.kind==='swat'?4:2,rx=Math.cos(e.h),rz=-Math.sin(e.h),fx=-Math.sin(e.h),fz=-Math.cos(e.h);
   for(let i=0;i<n;i++){const s=i%2?1:-1,f=i<2?.4:-1.6;const p=mkPed(e.kind==='swat'?'swat':'cop',e.x+rx*s*(e.hw+.6)+fx*f,e.z+rz*s*(e.hw+.6)+fz*f);p.car=e;p.t=rnd(.2,1)}
   for(const s of[-1,1]){if(e.kind!=='cop'&&s>0)break;const dg=new THREE.Group();dg.position.set(s*(e.hw-.02),.75,-.5);const d=new THREE.Mesh(new THREE.BoxGeometry(.06,.72,1.05).translate(0,0,.52),e.mesh.userData.body);d.castShadow=true;dg.add(d);dg.rotation.y=s*1.05;e.mesh.userData.inner.add(dg)}}
