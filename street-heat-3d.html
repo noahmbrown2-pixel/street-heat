@@ -1392,7 +1392,7 @@ function playerShoot(){let hit,head=false,dir;
   const tx=aimPt.x-P.x,tz=aimPt.z-P.z,dd=Math.hypot(tx,tz)||1;const ox=P.x+tx/dd*1.1,oy=1.25,oz=P.z+tz/dd*1.1;
   shotFX(ox,oy,oz,tz/dd,-tx/dd,P.vx,P.vz);sfx('shot',.7);impactMark(hit);
   if(hit){if(hit.isPed){const k=hurtPed(hit,head?120:30,dir?dir.x:tx/dd,dir?dir.z:tz/dd,head);hitMark(k,head)}
-    else if(hit.mesh&&hit.mesh.userData.rotor){hurtHeli(hit,9);hitMark(hit.dead,false)}else{hurt(hit,9,P);hitMark(hit.dead,false);sfx('hit',.3);emit('smoke',aimPt.x,aimPt.y,aimPt.z,rnd(-.4,.4),rnd(.3,.8),rnd(-.4,.4),rnd(.3,.5),.15,.7,{col:0xa8a49c,a:.4,drag:2})}spark(aimPt.x,aimPt.y,aimPt.z,6,5,2)}   // bullets hitting cars kick up a little paint dust
+    else if(hit.mesh&&hit.mesh.userData.rotor){hurtHeli(hit,9);hitMark(hit.dead,false)}else{hurt(hit,9,P);hitMark(hit.dead,false);dmgNum(aimPt.x,aimPt.y,aimPt.z,9,false,hit.dead);sfx('hit',.3);emit('smoke',aimPt.x,aimPt.y,aimPt.z,rnd(-.4,.4),rnd(.3,.8),rnd(-.4,.4),rnd(.3,.5),.15,.7,{col:0xa8a49c,a:.4,drag:2})}spark(aimPt.x,aimPt.y,aimPt.z,6,5,2)}   // bullets hitting cars kick up a little paint dust
   else if(aimPt.y<.5){spark(aimPt.x,.05,aimPt.z,8,5,4);emit('smoke',aimPt.x,.2,aimPt.z,rnd(-.3,.3),rnd(.5,.9),rnd(-.3,.3),rnd(.4,.7),.2,1,{col:0xb5aa96,a:.4,drag:2});if(time-(window._rc||-9)>.09){window._rc=time;const f=rnd(2600,4200);blip(f,f*rnd(.45,.7),.16,.03);sfx('tink',.35)}}
   else{spark(aimPt.x,aimPt.y,aimPt.z,5,4,2);emit('smoke',aimPt.x,aimPt.y,aimPt.z,rnd(-.3,.3),rnd(.2,.6),rnd(-.3,.3),rnd(.3,.5),.15,.6,{col:0xb8b2a6,a:.35,drag:2})}}   // ricochet whine off the asphalt; shots into walls/props puff masonry dust
 function playerRocket(){const tx=aimPt.x-P.x,ty=aimPt.y-(onFoot?1.4:1.6),tz=aimPt.z-P.z,d=Math.hypot(tx,ty,tz)||1;
