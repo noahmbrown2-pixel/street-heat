@@ -655,8 +655,9 @@ inst(poleGeo,poleMat,poles);inst(armGeo,poleMat,arms);inst(headGeo,lampMat,heads
 // flagpoles on the right sidewalk (slim metal pole, gold ball finial, teal pennant with a pale stripe)
 {const fp=everyTile((z0,o)=>{for(let z=41;z<P_LEN;z+=211)if(!inGap(z))o.push(M4(15.6,0,z0-z))});
   inst(mergeGeometries([new THREE.CylinderGeometry(.04,.06,7,6).translate(0,3.5,0),new THREE.SphereGeometry(.09,6,5).translate(0,7.05,0)]),poleMat,fp);
-  inst(new THREE.BoxGeometry(.02,.7,1.2).translate(0,6.55,-.65),std({color:0x1c8f8a,roughness:.7}),fp,false);
-  inst(new THREE.BoxGeometry(.03,.14,1.2).translate(0,6.55,-.65),std({color:0xf0e6c8,roughness:.7}),fp,false)}
+  const flagU={value:0};window._flagU=flagU;const wav=m=>{m.onBeforeCompile=sh=>{sh.uniforms.uFT=flagU;sh.vertexShader='uniform float uFT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat fw=clamp(-transformed.z-.05,0.,1.2)/1.2;vec4 fwp=instanceMatrix*vec4(transformed,1.);transformed.x+=sin(transformed.z*4.-uFT*5.+fwp.z*.3)*.16*fw;transformed.y+=sin(transformed.z*3.-uFT*4.)*.04*fw;')};return m};   // pennants ripple in the wind
+  inst(new THREE.BoxGeometry(.02,.7,1.2,1,1,10).translate(0,6.55,-.65),wav(std({color:0x1c8f8a,roughness:.7,side:THREE.DoubleSide})),fp,false);
+  inst(new THREE.BoxGeometry(.03,.14,1.2,1,1,10).translate(0,6.55,-.65),wav(std({color:0xf0e6c8,roughness:.7,side:THREE.DoubleSide})),fp,false)}
 // white picket fence runs on the right sidewalk (two rails, pointed pickets every 0.4m, square end posts)
 {const pf=everyTile((z0,o)=>{for(let z=105;z<P_LEN-6;z+=229)if(!inGap(z)&&!inGap(z+5))o.push(M4(16.7,0,z0-z))}),g=[new THREE.BoxGeometry(.06,.05,5).translate(0,.3,-2.5),new THREE.BoxGeometry(.06,.05,5).translate(0,.7,-2.5)];
   for(let k=0;k<=12;k++)g.push(new THREE.BoxGeometry(.04,.85,.1).translate(0,.45,-k*.4-.1),new THREE.ConeGeometry(.07,.12,4).rotateY(Math.PI/4).translate(0,.93,-k*.4-.1));
@@ -1872,7 +1873,7 @@ let camRoll=0,camPF=0,camAc=0;function updateCamera(dt){
   const fov=60+Math.min(sp,75)*.17;if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,.08);camera.updateProjectionMatrix()}
   {const vg=$('vig'),vo=(.6+clamp((sp-30)/50,0,1)*.6).toFixed(2);if(vg&&vg._o!==vo){vg._o=vo;vg.style.opacity=vo;vg.style.setProperty('--sl',clamp((sp-48)/26,0,1).toFixed(2))}}}   // speed vignette: edges darken at high speed
 function syncWorld(){world.position.z=Math.round(P.z/P_LEN)*P_LEN;
-  skyGroup.position.set(camera.position.x,0,camera.position.z);updBirds(performance.now()/1000);cloudG.rotation.y=performance.now()*2e-6;sky.position.copy(camera.position);
+  skyGroup.position.set(camera.position.x,0,camera.position.z);updBirds(performance.now()/1000);if(window._flagU)window._flagU.value=performance.now()/1000;cloudG.rotation.y=performance.now()*2e-6;sky.position.copy(camera.position);
   sun.position.set(P.x+SUN.x*150,SUN.y*150,P.z+SUN.z*150);sun.target.position.set(P.x,0,P.z-15)}
 
 // ================= HUD =================
