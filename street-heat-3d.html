@@ -1526,7 +1526,7 @@ function buildHuman(type){const C=HUM[type],G=new THREE.Group(),body=new THREE.G
   const head=add(humGeo.head,std({map:faceTexFor(skin,hair,type==='swat'),roughness:.65}),0,.77,0,torso);
   for(const s of[-1,1])add(humGeo.ear,skinM,s*.09,.77,.005,torso,false);add(humGeo.nose,type==='swat'?std({color:0x16181b}):skinM,0,.765,-.1,torso,false);
   add(humGeo.neck,skinM,0,.67,0,torso);
-  if(type==='cop'){const capM=std({color:C.hat,roughness:.6});add(humGeo.capCrown,capM,0,.885,.005,torso);add(humGeo.capBand,GLOSS,0,.845,0,torso);add(humGeo.capBrim,GLOSS,0,.83,-.01,torso);add(humGeo.capBadge,MAT.gold,0,.87,-.12,torso,false);
+  let capG=null;if(type==='cop'){const capM=std({color:C.hat,roughness:.6});capG=new THREE.Group();torso.add(capG);add(humGeo.capCrown,capM,0,.885,.005,capG);add(humGeo.capBand,GLOSS,0,.845,0,capG);add(humGeo.capBrim,GLOSS,0,.83,-.01,capG);add(humGeo.capBadge,MAT.gold,0,.87,-.12,capG,false);mergeStatic(capG);
     if(Math.random()<.4)add(humGeo.shades,GLOSS,0,.79,-.098,torso,false)}
   if(type==='swat'){add(humGeo.helm,std({color:C.hat,roughness:.55}),0,.78,.005,torso);add(humGeo.goggle,GLOSS,0,.8,-.095,torso,false)}
   // arms: cops wear short sleeves (bare forearms), others long sleeves
@@ -1544,7 +1544,7 @@ function buildHuman(type){const C=HUM[type],G=new THREE.Group(),body=new THREE.G
       shotgun:mk([[B(.05,.07,.9),0,0,-.05],[B(.065,.06,.26),0,-.065,-.25],[B(.06,.14,.26),0,-.04,.42]],-.5,-.36)}}
   const k=rnd(.95,1.06);G.scale.set(k*rnd(.96,1.05),k,k);
   for(const g of [torso,gun,...legs.flatMap(L=>[L.hip,L.knee]),...arms.flatMap(A=>[A.sh,A.el])])mergeStatic(g);
-  G.userData={body,torso,legs,arms,gun,muzzle:muzzleO,guns};return G}
+  G.userData={body,torso,legs,arms,gun,muzzle:muzzleO,guns,cap:capG};return G}
 function mkMe(){return{kind:'foot',x:0,z:0,h:0,vx:0,vz:0,f:0,y:0,hp:220,max:220,dead:false,hw:.35,hl:.35,mesh:buildHuman('player'),yaw:0,pitch:-.05,ammo:30,armor:100,wpn:'rifle',mag:{pistol:12,rifle:30,shotgun:6},nades:3,rel:0,crouch:false,anim:0,aimK:0,shootT:0,fall:0,bloom:0,rcv:0}}
 function poseHuman(o,dt,aiming,moving,crouch){const u=o.mesh.userData,sp=Math.min(1,o.f/4.5);o.anim+=dt*(4+o.f*1.6);
   const bob=crouch?-.32:0;u.body.position.y=lerp(u.body.position.y,bob,.25);
@@ -1587,13 +1587,14 @@ function hurtPed(p,d,dx=0,dz=0,head=false){if(p.dead)return false;p.hp-=d;const 
   if(p.hp>0&&p.hp<(p.type==='swat'?150:90)*.8&&P){const gd=Math.hypot(p.x-P.x,p.z-P.z);if(gd<45){const g0=rnd(170,240),gv=.05*(1-gd/45);blip(g0,g0*.55,.16,gv);setTimeout(()=>blip(g0*1.3,g0*.7,.1,gv*.6),50)}}   // wounded cops grunt when hit
   p.flinch=.22;p.fdx=dx;p.fdz=dz;p.t=Math.min(p.t,.4);p.stag=head?.7:.45;if(p.burst<=0)p.cd=Math.max(p.cd,head?.9:.55);
   if(Math.random()<.35)bloodPool(p.x+dx*rnd(.6,1.5)+rnd(-.2,.2),p.z+dz*rnd(.6,1.5)+rnd(-.2,.2),rnd(.35,.7));
-  if(p.hp<=0){killPed(p,dx*3,1.5,dz*3);if(head&&ksN<2){flashMsg('HEADSHOT');blip(1800,2600,.1,.05)}if(P){const gd=Math.hypot(p.x-P.x,p.z-P.z);if(gd<50){const g0=rnd(150,210),gv=.07*(1-gd/50);blip(g0*1.4,g0*.4,.38,gv);setTimeout(()=>blip(g0*.9,g0*.35,.3,gv*.6),90)}}   // dying groan
+  if(head&&p.type==='cop')popCap(p);if(p.hp<=0){killPed(p,dx*3,1.5,dz*3);if(head&&ksN<2){flashMsg('HEADSHOT');blip(1800,2600,.1,.05)}if(P){const gd=Math.hypot(p.x-P.x,p.z-P.z);if(gd<50){const g0=rnd(150,210),gv=.07*(1-gd/50);blip(g0*1.4,g0*.4,.38,gv);setTimeout(()=>blip(g0*.9,g0*.35,.3,gv*.6),90)}}   // dying groan
   if(isCop(p)&&P&&Math.hypot(p.x-P.x,p.z-P.z)<90)setTimeout(radio,650);   // dispatch squelch after an officer goes down
   for(let i=0;i<(head?6:4);i++)emit('smoke',aimPt.x,y,aimPt.z,dx*rnd(2,5)+rnd(-.5,.5),rnd(1,3),dz*rnd(2,5)+rnd(-.5,.5),rnd(.3,.5),.1,.5,{col:0x6e0b0b,a:.9,drag:1.5});const fwx=-Math.sin(p.h),fwz=-Math.cos(p.h);p.fx=(dx*fwx+dz*fwz)<0?1.5:-1.5;if(head){popup('HEADSHOT');slowT=.35}return true}return false}
 // dropped weapons: pooled boxes tossed from dead peds, bounce once and lie on the ground
 const dGunGeo=new THREE.BoxGeometry(.06,.07,.3),dGunMat=std({color:0x15171b,roughness:.5,metalness:.4}),dGuns=[];let dgI=0;
-for(let i=0;i<10;i++){const m=new THREE.Mesh(dGunGeo,dGunMat);m.visible=false;m.castShadow=true;scene.add(m);dGuns.push({m,vx:0,vy:0,vz:0,rest:true})}
-function dropGun(p,vx,vz){const g=dGuns[dgI++%dGuns.length];g.m.visible=true;g.m.position.set(p.x,1.1,p.z);g.m.rotation.set(0,Math.random()*TAU,0);g.vx=vx*.6+rnd(-1,1);g.vz=vz*.6+rnd(-1,1);g.vy=rnd(1.5,3);g.rest=false}
+for(let i=0;i<13;i++){const m=new THREE.Mesh(i<10?dGunGeo:humGeo.capCrown,i<10?dGunMat:std({color:0x101828,roughness:.6}));m.visible=false;m.castShadow=true;scene.add(m);dGuns.push({m,vx:0,vy:0,vz:0,rest:true})}
+function dropGun(p,vx,vz){const g=dGuns[dgI++%10];g.m.visible=true;g.m.position.set(p.x,1.1,p.z);g.m.rotation.set(0,Math.random()*TAU,0);g.vx=vx*.6+rnd(-1,1);g.vz=vz*.6+rnd(-1,1);g.vy=rnd(1.5,3);g.rest=false}
+let capI=0;function popCap(p){const c=p.mesh.userData.cap;if(!c||!c.visible)return;c.visible=false;const g=dGuns[10+capI++%3];g.m.visible=true;g.m.position.set(p.x,(p.y||0)+1.75,p.z);g.m.rotation.set(0,0,0);g.vx=rnd(-2,2);g.vz=rnd(-2,2);g.vy=rnd(3,4.5);g.rest=false}   // headshots knock the cop's cap off
 function updGuns(dt){for(const g of dGuns){if(g.rest||!g.m.visible)continue;const m=g.m;g.vy-=20*dt;m.position.x+=g.vx*dt;m.position.y+=g.vy*dt;m.position.z+=g.vz*dt;m.rotation.y+=g.vx*dt*3;
     if(m.position.y<.04){m.position.y=.04;{const dv=Math.max(0,1-Math.hypot(m.position.x-P.x,m.position.z-P.z)/40);if(g.vy<-2){g.vy*=-.3;g.vx*=.5;g.vz*=.5;sfx('tink',.9*dv);sfx('step',.5*dv)}else{sfx('tink',.4*dv);g.rest=true;m.rotation.x=0;m.rotation.z=0}}}else{m.rotation.x+=dt*9}}}
 function killPed(p,vx,vy,vz){if(p.dead)return;p.dead=true;dropGun(p,vx,vz);p.pool=.6;if((p.type==='cop'||p.type==='swat')&&Math.random()<.3)dropVest(p);else if((p.type==='cop'||p.type==='swat')&&Math.random()<.2)dropKit(p);else if((p.type==='cop'||p.type==='swat')&&Math.random()<.15)dropGren(p);if((p.type==='cop'||p.type==='swat')&&time-(window._odT||-9)>6){window._odT=time;setTimeout(()=>{radio();setTimeout(()=>blip(900,700,.09,.04),260)},500)}if(p.marker)p.marker.visible=false;p.vx=vx;p.vy=vy;p.vz=vz;p.y=p.y||0;p.fx=Math.random()<.5?-1.5:1.5;kills++;if(time-lastKT<3.5)ksN++;else ksN=1;lastKT=time;if(ksN>1){popup(['','','DOUBLE TAKEDOWN','TRIPLE TAKEDOWN','QUAD TAKEDOWN'][Math.min(ksN,4)]+(ksN>4?' x'+ksN:''));blip(700+ksN*180,1400+ksN*200,.14,.05)}heat=Math.min(6.99,heat+.1);p.mesh.userData.gun.visible=false;for(const q of peds)if(!q.dead&&Math.hypot(q.x-p.x,q.z-p.z)<14)q.sup=Math.max(q.sup||0,rnd(.5,1.1))}
